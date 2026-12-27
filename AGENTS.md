@@ -10,7 +10,7 @@ Reference for writing about AI-assisted development. Keeps story details consist
 |-----------|---------|
 | `_posts/` | Published posts (live on site) |
 | `_linkedin/` | Short teaser post + first-comment link to Medium. 3 items, one per topic group |
-| `_medium/` | Expanded story per LinkedIn topic with inline links back to blog. 3 items. Original content — no canonical URL |
+| `_medium/` | Expanded story per LinkedIn topic with inline links back to blog. 3 items. Medium import sets canonical URL to the blog post |
 
 **State criteria**
 
