@@ -55,11 +55,15 @@ Then CI failed. The deploy step assumed the pinned repo's default branch was `ma
 3. **A perimeter is not a boundary by itself.** The tunnel plus Basic auth worked once interactive login was gone.
 4. **Measure before you trust a "sidecar."** 84 MB and 273 scripts turned out to be one 51 KB rulebook.
 5. **Pinning a SHA still resolves a ref.** CI broke on `main` vs `master`.
-6. **Containment is still unsolved** — see below.
+6. **Containment is still unsolved in my own setup** — narrower credentials, no real boundary yet; see below.
 
 ## The part I still haven't solved
 
-The sandbox is smaller now. Containment is the part I still haven't solved. My `permissions` block denies the agent editing `~/.config/**`, `~/.ssh/**`, and the usual env-dump primitives (`printenv`, `env`, `cat /proc/*/environ`). That is a speed bump, not a boundary. The real containment is scoped credentials — I dropped `GITLAB_TOKEN` and the `AWS_*` set so the sandbox only holds `GH_TOKEN` and the 9router keys. Less convenient, and honest about what the sandbox is actually allowed to touch.
+The sandbox is smaller now. Containment is the open item for my own setup — the thing I still owe this box, not a plan I'm proposing for anyone else's.
+
+What I've done so far is narrow the blast radius. My `permissions` block denies the agent editing `~/.config/**`, `~/.ssh/**`, and the usual env-dump primitives (`printenv`, `env`, `cat /proc/*/environ`), but I treat that as a speed bump, not a boundary. I also dropped `GITLAB_TOKEN` and the `AWS_*` set, so the sandbox now holds only `GH_TOKEN` and the 9router keys — a deliberate trade I made: less convenient, and honest about what this sandbox is actually allowed to touch.
+
+What I haven't done is give it a real boundary. True isolation — a box that stays contained even if the agent does something I didn't anticipate — is still missing, and I don't have a solution I trust yet.
 
 One container, one rulebook, 84 MB lighter. I'll take it.
 

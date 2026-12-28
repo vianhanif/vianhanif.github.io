@@ -48,11 +48,15 @@ A folder I assumed was a running service, `~/.firstmate`, turned out to be a ven
 3. A perimeter is not a boundary by itself — the tunnel plus Basic auth worked once interactive login was gone.
 4. Measure before you trust a "sidecar" — 84 MB and 273 scripts were one 51 KB rulebook.
 5. Pinning a SHA still resolves a ref — CI broke on `main` vs `master`.
-6. Containment is still unsolved — see below.
+6. Containment is still unsolved in my own setup — see below.
 
 ### The part I still haven't solved
 
-My permissions block stops the agent editing its own config and the usual env-dump commands, but it is a speed bump, not a boundary. The real containment is scoped credentials: the sandbox now holds only a GitHub token and the 9router keys.
+Containment is the open item for my own sandbox — the thing I still owe this box, not a plan I'm proposing for anyone else's setup.
+
+What I've done so far is narrow the blast radius: my permissions block stops the agent editing its own config and the usual env-dump commands, but I treat that as a speed bump, not a boundary. I also dropped the GitLab token and the AWS credentials, so the sandbox now holds only a GitHub token and the 9router keys — a deliberate trade I made, less convenient but honest about what this box can actually touch.
+
+What I haven't done is give it a real boundary. True isolation — staying contained even if the agent does something I didn't anticipate — is still missing, and I don't have a solution I trust yet.
 
 → Full story: https://vianhanif.link/posts/rebuilding-my-agent-sandbox/
 
