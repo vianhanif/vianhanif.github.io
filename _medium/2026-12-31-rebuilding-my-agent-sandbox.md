@@ -13,7 +13,7 @@ status: draft
 
 ## Content to Copy
 
-My agent sandbox is the piece of infrastructure I demo and never maintain. It is one OpenCode container on a Tencent Cloud VPS, behind a Cloudflare tunnel, routing model calls through 9router. This week, one afternoon broke it in three places. For each one: the problem, what I did, and what I actually learned — then the final findings, including the one still unsolved.
+My agent sandbox is the piece of infrastructure I demo and never maintain. It is one OpenCode container on a Tencent Cloud VPS, behind a Cloudflare tunnel, routing model calls through 9router. This week, one afternoon broke it in three places. For each one: the problem, what I did, and what I actually learned — then the final findings, including the limitation I'm accepting for now.
 
 ### Problem 1: the client couldn't see the server
 
@@ -48,15 +48,15 @@ A folder I assumed was a running service, `~/.firstmate`, turned out to be a ven
 3. A perimeter is not a boundary by itself — the tunnel plus Basic auth worked once interactive login was gone.
 4. Measure before you trust a "sidecar" — 84 MB and 273 scripts were one 51 KB rulebook.
 5. Pinning a SHA still resolves a ref — CI broke on `main` vs `master`.
-6. Containment is still unsolved in my own setup — see below.
+6. Containment is an accepted interim limitation — see below.
 
-### The part I still haven't solved
+### The limitation I'm putting on the agentic server for now
 
-Containment is the open item for my own sandbox — the thing I still owe this box, not a plan I'm proposing for anyone else's setup.
+Containment is the limitation I've chosen to accept in the meantime — a constraint on my own agentic server, not a plan I'm proposing for anyone else's setup.
 
-What I've done so far is narrow the blast radius: my permissions block stops the agent editing its own config and the usual env-dump commands, but I treat that as a speed bump, not a boundary. I also dropped the GitLab token and the AWS credentials, so the sandbox now holds only a GitHub token and the 9router keys — a deliberate trade I made, less convenient but honest about what this box can actually touch.
+Right now the boundary is shallow, and I know it. My permissions block stops the agent editing its own config and the usual env-dump commands, but I treat that as a speed bump, not a boundary. The part that actually does the work is scoped credentials: I dropped the GitLab token and the AWS credentials, so the sandbox now holds only a GitHub token and the 9router keys. Less convenient, and honest about what this box is actually allowed to touch.
 
-What I haven't done is give it a real boundary. True isolation — staying contained even if the agent does something I didn't anticipate — is still missing, and I don't have a solution I trust yet.
+That's the whole limitation: a narrow credential surface plus a permissions speed bump, and no hard isolation yet. It's not where I want it to end, but it's the trade I'm willing to run with in the meantime.
 
 → Full story: https://vianhanif.link/posts/rebuilding-my-agent-sandbox/
 

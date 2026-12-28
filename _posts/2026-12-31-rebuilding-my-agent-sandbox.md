@@ -10,7 +10,7 @@ image:
 
 My agent sandbox is the piece of infrastructure I demo and never maintain. It sits on a Tencent Cloud VPS, serves OpenCode's web UI through a Cloudflare tunnel, and routes every model call through [9router](https://github.com/vianhanif/9router). For months it just worked.
 
-This week, one afternoon broke it in three places. For each one I'll lay out the problem, what I did, and what I actually learned — then the final findings I walked away with, including the one I still haven't solved.
+This week, one afternoon broke it in three places. For each one I'll lay out the problem, what I did, and what I actually learned — then the final findings I walked away with, including the limitation I'm accepting for now.
 
 ## Problem 1: the client couldn't see the server
 
@@ -55,15 +55,15 @@ Then CI failed. The deploy step assumed the pinned repo's default branch was `ma
 3. **A perimeter is not a boundary by itself.** The tunnel plus Basic auth worked once interactive login was gone.
 4. **Measure before you trust a "sidecar."** 84 MB and 273 scripts turned out to be one 51 KB rulebook.
 5. **Pinning a SHA still resolves a ref.** CI broke on `main` vs `master`.
-6. **Containment is still unsolved in my own setup** — narrower credentials, no real boundary yet; see below.
+6. **Containment is an accepted interim limitation** — narrower credentials, no hard boundary yet; see below.
 
-## The part I still haven't solved
+## The limitation I'm putting on the agentic server for now
 
-The sandbox is smaller now. Containment is the open item for my own setup — the thing I still owe this box, not a plan I'm proposing for anyone else's.
+The sandbox is smaller now. Containment is the limitation I've chosen to accept in the meantime — a constraint on my own agentic server, not a plan I'm proposing for anyone else's.
 
-What I've done so far is narrow the blast radius. My `permissions` block denies the agent editing `~/.config/**`, `~/.ssh/**`, and the usual env-dump primitives (`printenv`, `env`, `cat /proc/*/environ`), but I treat that as a speed bump, not a boundary. I also dropped `GITLAB_TOKEN` and the `AWS_*` set, so the sandbox now holds only `GH_TOKEN` and the 9router keys — a deliberate trade I made: less convenient, and honest about what this sandbox is actually allowed to touch.
+Right now the boundary is shallow, and I know it. My `permissions` block denies the agent editing `~/.config/**`, `~/.ssh/**`, and the usual env-dump primitives (`printenv`, `env`, `cat /proc/*/environ`), but I treat that as a speed bump, not a boundary. The part that actually does the work is scoped credentials: I dropped `GITLAB_TOKEN` and the `AWS_*` set, so the sandbox now holds only `GH_TOKEN` and the 9router keys. Less convenient, and honest about what this box is actually allowed to touch.
 
-What I haven't done is give it a real boundary. True isolation — a box that stays contained even if the agent does something I didn't anticipate — is still missing, and I don't have a solution I trust yet.
+That's the whole limitation: a narrow credential surface plus a permissions speed bump, and no hard isolation yet. It's not where I want it to end, but it's the trade I'm willing to run with in the meantime.
 
 One container, one rulebook, 84 MB lighter. I'll take it.
 
