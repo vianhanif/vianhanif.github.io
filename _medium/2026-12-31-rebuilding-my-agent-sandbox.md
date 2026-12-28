@@ -13,50 +13,19 @@ status: draft
 
 ## Content to Copy
 
-My agent sandbox is the piece of infrastructure I demo and never maintain. It is one OpenCode container on a Tencent Cloud VPS, behind a Cloudflare tunnel, routing model calls through 9router. This week, one afternoon broke it in three places. For each one: the problem, what I did, and what I actually learned — then the final findings, including the limitation I'm accepting for now.
+My agent sandbox is the one box I demo and never maintain: a single OpenCode container on a Tencent Cloud VPS, serving its web UI through a Cloudflare tunnel, with every model call routed through [9router](https://github.com/vianhanif/9router). For months it just worked. Then one afternoon broke it in three places — and left one thing I haven't solved.
 
-### Problem 1: the client couldn't see the server
+The first was version drift. My desktop app runs OpenCode 2.6.7 (V2); the sandbox ran 1.18.30 (V1). V1→V2 is an intentional breaking change to the server API, so a V2 client cannot attach to a V1 server. What fooled me was the browser: it worked the whole time, because the V1 server was serving its own web UI, and a server can always talk to itself. The fix was small — install `@opencode/cli`, run `opencode serve --hostname 0.0.0.0 --port 4096`, point the in-container TUI at the same server, and pair the desktop app with a one-time `opencode pair` link that expires in five minutes. The lesson: a self-hosted web UI proves nothing about your API clients. ([The client-side half of this story](https://vianhanif.link/posts/opencode-v2-upgrade-decision/).)
 
-My desktop app runs OpenCode 2.6.7; the sandbox ran 1.18.30, which is V1. OpenCode V1→V2 is an intentional breaking change to the server API, so a V2 client cannot attach to a V1 server.
+The second was a lock that locked out the only clients I wanted. I added Cloudflare Access — an email allowlist — in front of the tunnel, and the CLI and desktop app immediately stopped working while the browser kept loading. Access answers unauthenticated requests with a 302 to an SSO login page; a browser follows it, an API client does not. I had built a door only the wrong visitors could open. I removed Access and kept a simpler perimeter: the token-managed tunnel, no published host ports, and HTTP Basic auth. SSO is browser-shaped; for APIs you want a service token or a WAF/IP rule, never an interactive login.
 
-What fooled me: the browser worked the whole time. That web UI was served by the V1 server itself — it could never fail to talk to itself. It hid the mismatch for months.
+The third was a rulebook that wasn't mine. `~/.firstmate` looked like a sidecar — something running in the background — the way I'd once assumed a PID file meant a live process ([that trap, in the tunnel post](https://vianhanif.link/posts/your-pid-file-is-a-lie-what-cloudflare-tunnel-taught-me-about-process-supervision/)). It was an 84 MB checkout with 273 scripts and no daemon; its real job was a 51 KB `AGENTS.md`, a tmux working directory, and some dead configs. I replaced it with my own [`vianhanif/agents`](https://github.com/vianhanif/agents) repo, cloned during the image build, its `AGENTS.md` copied to `~/.config/opencode` at boot. The image dropped 84 MB and 273 scripts, and sessions now open in `~/projects`. Then CI failed: the deploy step assumed the repo's default branch was `main`, but it is `master` — a one-line fix, and a reminder that pinning a SHA also pins the ref you resolve it from.
 
-**What I did.** Migrated the server to V2. V2 ships as `@opencode/cli`; the old `opencode-ai` name stops at 1.19.x. I installed the new package, ran `opencode serve --hostname 0.0.0.0 --port 4096`, pointed the in-container tmux TUI at `http://127.0.0.1:4096`, and paired the desktop app with a one-time link from `opencode pair` (links expire in five minutes).
+So: test with the real client, treat SSO as browser-only, measure before trusting a "sidecar," and remember that a pinned SHA still resolves a ref.
 
-**Finding.** A self-hosted V1 web UI looks healthy while every V2 client is refused. The web UI proves nothing about API compatibility — test with the client you actually use.
+What I haven't solved is containment, and I'm not going to pretend otherwise. My `permissions` block denies the agent editing `~/.config/**`, `~/.ssh/**`, and the usual env-dump commands (`printenv`, `env`, `cat /proc/*/environ`), but that's a speed bump, not a boundary. The part doing real work is scoped credentials: I dropped the GitLab token and the AWS keys, so the box now holds only a GitHub token and the 9router keys. That's the trade I'm accepting for now — on my own agentic server, not a plan I'm proposing for anyone else's.
 
-### Problem 2: the lock locked out the only client I wanted
-
-While in there, I added Cloudflare Access as an email allowlist on the tunnel. The CLI and desktop app immediately stopped working. The browser still loaded.
-
-**What I did.** Removed Access and kept a simpler perimeter: a token-managed tunnel, no published host ports, and HTTP Basic auth. Both the desktop app and the CLI attached again.
-
-**Finding.** Access answers unauthenticated requests with a 302 to `/cdn-cgi/access/login`. A browser follows that. An API client does not — it gets the 302, lands on HTML, and hangs. I had added a lock that only the wrong visitors had a key to. SSO is browser-shaped: for non-browser clients use an Access service token or a WAF/IP rule, never an interactive login.
-
-### Problem 3: the rulebook came with 84 MB of baggage
-
-A folder I assumed was a running service, `~/.firstmate`, turned out to be a vendored checkout I'd forgotten about.
-
-**What I did.** Measured it instead of assuming: an 84 MB checkout with 273 scripts and no daemon. Its real job was supplying a 51 KB `AGENTS.md`, a tmux working directory, and some dead configs. I replaced it with my own pinned agents repository, cloned during the image build, its `AGENTS.md` copied to `~/.config/opencode` at boot. The image dropped 84 MB and 273 scripts, and sessions now open in `~/projects`. Then CI failed: the deploy step assumed the repo's default branch was `main`, but it is `master` — a one-line fix.
-
-**Finding.** "Sidecar" is an assumption, not a fact — a directory with a pile of scripts is not a running service until you prove it is. And pinning a SHA also pins the ref you resolve it from; check the default branch before the pipeline does.
-
-### Final findings
-
-1. V1→V2 breaks server and client together — test with the real client, not the self-hosted web UI.
-2. SSO is browser-shaped — Cloudflare Access stalls API clients; use service tokens or WAF/IP rules for APIs.
-3. A perimeter is not a boundary by itself — the tunnel plus Basic auth worked once interactive login was gone.
-4. Measure before you trust a "sidecar" — 84 MB and 273 scripts were one 51 KB rulebook.
-5. Pinning a SHA still resolves a ref — CI broke on `main` vs `master`.
-6. Containment is an accepted interim limitation — see below.
-
-### The limitation I'm putting on the agentic server for now
-
-Containment is the limitation I've chosen to accept in the meantime — a constraint on my own agentic server, not a plan I'm proposing for anyone else's setup.
-
-Right now the boundary is shallow, and I know it. My permissions block stops the agent editing its own config and the usual env-dump commands, but I treat that as a speed bump, not a boundary. The part that actually does the work is scoped credentials: I dropped the GitLab token and the AWS credentials, so the sandbox now holds only a GitHub token and the 9router keys. Less convenient, and honest about what this box is actually allowed to touch.
-
-That's the whole limitation: a narrow credential surface plus a permissions speed bump, and no hard isolation yet. It's not where I want it to end, but it's the trade I'm willing to run with in the meantime.
+One container, one rulebook, 84 MB lighter. I'll take it.
 
 → Full story: https://vianhanif.link/posts/rebuilding-my-agent-sandbox/
 
