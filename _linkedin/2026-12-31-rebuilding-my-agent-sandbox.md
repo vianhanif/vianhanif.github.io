@@ -12,13 +12,15 @@ status: draft
 
 I put a security lock on my AI agent sandbox. Then I couldn't get in.
 
-The sandbox is one OpenCode container on a VPS. My desktop app was on V2, the server was on V1, and V1→V2 changes the server API — so the desktop client couldn't attach. The browser worked only because the old server was serving its own web UI. That hid the mismatch for months.
+Three problems, three fixes, one afternoon:
 
-I fixed the version, then added Cloudflare Access for safety. That broke the CLI and the desktop app: Access redirects every request to an SSO login page, and an API client does not know how to log in. It just hangs. I had built a door only the wrong visitors could open.
+1. **My client couldn't see the server.** Desktop app on OpenCode V2, sandbox on V1 — V1→V2 breaks the server API, so the client couldn't attach. The browser worked only because the V1 server was serving its own web UI, which hid the mismatch for months. Fix: migrate the server to `@opencode/cli` and pair the desktop app again. Finding: a self-hosted web UI proves nothing about your API clients — test with the client you actually use.
 
-Last find: a folder I assumed was a service was an 84 MB vendor checkout with 273 scripts, and its only real job was supplying one rules file. I swapped it for my own pinned agents repo. The sandbox got 84 MB smaller and now has exactly one rulebook.
+2. **The lock locked out the only client I wanted.** I added Cloudflare Access as a safety layer, and the CLI + desktop app hung. Access answers unauthenticated requests with a 302 to an SSO login page — browsers follow it, API clients don't. Fix: drop Access, keep the token-managed tunnel, no published ports, Basic auth. Finding: SSO is browser-shaped. For APIs, use a service token or WAF rule, not an interactive login.
 
-A server upgrade, a lock that backfired, and a rulebook that wasn't mine — all in one afternoon.
+3. **The rulebook wasn't mine.** A folder I assumed was a running service was an 84 MB checkout with 273 scripts and no daemon — its real job was one 51 KB rules file. Fix: replace it with my own pinned agents repo. Finding: "sidecar" is an assumption, not a fact — measure it. (And pin the ref, not just the SHA.)
+
+Final findings: test with the real client, SSO won't secure an API, measure before you trust, and scoped credentials beat a permissions block for containment.
 
 #OpenCode #AI #DeveloperTools #SelfHosted #Infrastructure
 
@@ -34,7 +36,7 @@ Full story on Medium → https://medium.com/@vianhanif/rebuilding-my-agent-sandb
 
 - [ ] Schedule via Fedica for D+1 (blog/Medium publish day + 1)
   - Post text-only (no links in main body)
-  - CTA: teaser ends with the three-lesson hook
+  - CTA: teaser ends with the final-findings hook
   - Comment: "Full story on Medium → https://medium.com/@vianhanif/rebuilding-my-agent-sandbox"
   - Schedule comment to post immediately after LinkedIn post goes live
   - Wait 10-15 minutes before engaging with comments
