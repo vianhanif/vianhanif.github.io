@@ -1,0 +1,38 @@
+---
+layout: page
+title: "Port 22 Was Shut, CI Had No Key, and the Build Blamed an Optional Dependency"
+date: 2027-01-09
+linked_posts:
+  - /posts/port-22-shut-ci-had-no-key-and-the-build-blamed-an-optional-dependency/
+medium_post: https://medium.com/@vianhanif/port-22-shut-ci-had-no-key-and-the-build-blamed-an-optional-dependency
+status: draft
+---
+
+# LinkedIn Post (Text-Only, Teaser)
+
+I hardened my VPS firewall to tailnet-only and locked my own CI out of SSH. The fix for that then failed its build on a dependency npm was allowed to skip. Two failures, two root causes.
+
+I'd set `ufw` to `22/tcp ALLOW 100.64.0.0/10` with `INPUT DROP` — SSH open only to the tailnet. GitHub-hosted runners aren't on my tailnet, so their packets to the public IP got silently dropped. The tell was the error: `dial tcp ...:22: i/o timeout`. Not refused. Dropped.
+
+**What I did:** joined the runner to the tailnet (`tailscale/github-action@v3`, `tag:ci`) before any SSH step. Then the required build check failed on `@aws-sdk/credential-providers` — an `optionalDependencies` entry npm had silently skipped, with no lockfile to fall back to.
+
+What stuck: a firewall rule is an auth decision, and "optional" means npm may skip it — not that your build tolerates its absence.
+
+#AI #DevOps #CI #Tailscale #DeveloperTools
+
+---
+
+# Comment (First Comment)
+
+Full story on Medium → https://medium.com/@vianhanif/port-22-shut-ci-had-no-key-and-the-build-blamed-an-optional-dependency
+
+---
+
+## Notes
+
+- [ ] Schedule via Fedica for D+1 (blog/Medium publish day + 1)
+  - Post text-only (no links in main body)
+  - CTA: teaser ends with a hook
+  - Comment: "Full story on Medium → https://medium.com/@vianhanif/port-22-shut-ci-had-no-key-and-the-build-blamed-an-optional-dependency"
+  - Schedule comment to post immediately after LinkedIn post goes live
+  - Wait 10-15 minutes before engaging with comments
