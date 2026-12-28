@@ -4,7 +4,9 @@ title: "Rebuilding My Agent Sandbox: OpenCode V2, a Backfiring Lock, and One Rul
 date: 2026-12-31
 linked_posts:
   - /posts/rebuilding-my-agent-sandbox/
-medium_post: https://medium.com/@vianhanif/rebuilding-my-agent-sandbox
+  - /posts/opencode-v2-upgrade-decision/
+  - /posts/your-pid-file-is-a-lie-what-cloudflare-tunnel-taught-me-about-process-supervision/
+medium_post: https://medium.com/@vianhanif/[slug]
 status: draft
 ---
 
@@ -28,7 +30,7 @@ Final findings: test with the real client, SSO won't secure an API, measure befo
 
 # Comment (First Comment)
 
-Full story on Medium → https://medium.com/@vianhanif/rebuilding-my-agent-sandbox
+Full story on Medium → https://medium.com/@vianhanif/[slug]
 
 ---
 
@@ -37,6 +39,6 @@ Full story on Medium → https://medium.com/@vianhanif/rebuilding-my-agent-sandb
 - [ ] Schedule via Fedica for D+1 (blog/Medium publish day + 1)
   - Post text-only (no links in main body)
   - CTA: teaser ends with the final-findings hook
-  - Comment: "Full story on Medium → https://medium.com/@vianhanif/rebuilding-my-agent-sandbox"
+  - Comment: "Full story on Medium → https://medium.com/@vianhanif/[slug]"
   - Schedule comment to post immediately after LinkedIn post goes live
   - Wait 10-15 minutes before engaging with comments

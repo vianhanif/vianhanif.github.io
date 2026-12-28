@@ -5,7 +5,7 @@ date: 2026-12-31
 linked_posts:
   - /posts/rebuilding-my-agent-sandbox/
   - /posts/opencode-v2-upgrade-decision/
-  - /posts/your-mcp-server-isnt-timing-out-your-laptop-is-asleep/
+  - /posts/your-pid-file-is-a-lie-what-cloudflare-tunnel-taught-me-about-process-supervision/
 status: draft
 ---
 
