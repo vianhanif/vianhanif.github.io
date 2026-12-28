@@ -4,7 +4,7 @@ title: "Checking Upstream: What v0.5.50 Gained for 9router"
 date: 2026-08-09
 linked_posts:
   - /posts/checking-upstream-what-v0-5-50-gained-for-9router/
-medium_post: https://alvian.medium.com/checking-upstream-what-v0-5-50-gained-for-9router
+medium_post: https://medium.com/@vianhanif/checking-upstream-what-v0-5-50-gained-for-9router
 status: draft
 ---
 
@@ -22,7 +22,7 @@ It's a humbling lesson: maintaining a fork is tax. But it's also how you learn w
 
 # Comment (First Comment)
 
-Full story on Medium → https://alvian.medium.com/checking-upstream-what-v0-5-50-gained-for-9router
+Full story on Medium → https://medium.com/@vianhanif/checking-upstream-what-v0-5-50-gained-for-9router
 
 ---
 
@@ -31,6 +31,6 @@ Full story on Medium → https://alvian.medium.com/checking-upstream-what-v0-5-5
 - [ ] Schedule via Fedica for D+1 (Aug 10)
   - Post text-only
   - CTA: "It's a humbling lesson: maintaining a fork is tax."
-  - Comment: "Full story on Medium → https://alvian.medium.com/checking-upstream-what-v0-5-50-gained-for-9router"
+  - Comment: "Full story on Medium → https://medium.com/@vianhanif/checking-upstream-what-v0-5-50-gained-for-9router"
   - Schedule comment to post immediately after
   - Wait 10-15 minutes before engaging

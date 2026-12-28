@@ -4,7 +4,7 @@ title: "When the Dashboard Became Optional"
 date: 2026-10-19
 linked_posts:
   - /posts/when-the-dashboard-became-optional/
-medium_post: https://viumeda.medium.com/when-the-dashboard-became-optional
+medium_post: https://medium.com/@vianhanif/when-the-dashboard-became-optional
 status: draft
 ---
 
@@ -22,7 +22,7 @@ Optionality in a development environment isn't just about resources. It's about 
 
 # Comment (First Comment)
 
-Full story on Medium → https://viumeda.medium.com/when-the-dashboard-became-optional
+Full story on Medium → https://medium.com/@vianhanif/when-the-dashboard-became-optional
 
 ---
 
@@ -31,6 +31,6 @@ Full story on Medium → https://viumeda.medium.com/when-the-dashboard-became-op
 - [ ] Schedule via Fedica for D+1 (blog/Medium publish day + 1)
   - Post text-only (no links in main body)
   - CTA: teaser ends with a hook
-  - Comment: "Full story on Medium → https://viumeda.medium.com/when-the-dashboard-became-optional"
+  - Comment: "Full story on Medium → https://medium.com/@vianhanif/when-the-dashboard-became-optional"
   - Schedule comment to post immediately after LinkedIn post goes live
   - Wait 10-15 minutes before engaging with comments

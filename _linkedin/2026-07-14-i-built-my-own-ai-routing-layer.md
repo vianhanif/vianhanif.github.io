@@ -6,7 +6,7 @@ linked_posts:
   - /posts/tools-i-built-around-opencode/
   - /posts/the-router-my-colleague-showed-me/
   - /posts/what-i-changed-in-9router/
-medium_post: https://alvian.medium.com/i-built-my-own-ai-routing-layer
+medium_post: https://medium.com/@vianhanif/i-built-my-own-ai-routing-layer
 status: draft
 ---
 
@@ -34,7 +34,7 @@ The router became what the failures demanded.
 
 # Comment (First Comment)
 
-Full story on Medium → https://alvian.medium.com/i-built-my-own-ai-routing-layer
+Full story on Medium → https://medium.com/@vianhanif/i-built-my-own-ai-routing-layer
 
 ---
 
@@ -43,6 +43,6 @@ Full story on Medium → https://alvian.medium.com/i-built-my-own-ai-routing-lay
 - [ ] Schedule on Fedica: https://fedica.com/
   - Post text-only (no links in main body)
   - CTA: teaser ends with a hook
-  - Comment: "Full story on Medium → https://alvian.medium.com/i-built-my-own-ai-routing-layer"
+  - Comment: "Full story on Medium → https://medium.com/@vianhanif/i-built-my-own-ai-routing-layer"
   - Schedule comment to post immediately after post goes live
   - Wait 10-15 minutes before engaging with comments
