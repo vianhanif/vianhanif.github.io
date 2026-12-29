@@ -20,11 +20,11 @@ One afternoon, three problems:
 
 2. **The lock locked out the clients.** I added Cloudflare Access as an email allowlist and the CLI + desktop app hung, while the browser still loaded. Access answers with a 302 to an SSO login page — browsers follow it, API clients don't. Fix: remove Access, keep the token-managed tunnel, no published ports, Basic auth. Finding: SSO is browser-shaped — for APIs use a service token or WAF/IP rule, never an interactive login.
 
-3. **The rulebook wasn't mine.** A folder I assumed was a running service was an 84 MB checkout with 273 scripts and no daemon; its real job was one 51 KB rules file. Fix: swap it for my own pinned agents repo. Then CI failed because that repo's default branch is `master`, not `main` — pinning a SHA also pins the ref you resolve it from. Finding: "sidecar" is an assumption, not a fact. Measure it.
+3. **The rulebook wasn't mine.** A folder I assumed was a running service was an 84 MB checkout with 273 scripts and no daemon; its real job was one 51 KB rules file. Fix: swap it for my own pinned agents repo. Then the image build failed because that repo's default branch is `master`, not `main` — pinning a SHA also pins the ref you resolve it from. Finding: "sidecar" is an assumption, not a fact. Measure it.
 
 And the part I'm not done with: containment. My permissions block stops the agent editing its own config and the usual env-dump commands, but that's a speed bump, not a boundary. The real containment is scoped credentials — I dropped the GitLab token and the AWS keys, so the box holds only a GitHub token and the 9router keys. I'm accepting that as an interim limitation on my own server, not recommending it for anyone else's.
 
-#OpenCode #AI #DeveloperTools #SelfHosted #Infrastructure
+#OpenCode #9router #Infrastructure #Technical #Postmortem
 
 ---
 
