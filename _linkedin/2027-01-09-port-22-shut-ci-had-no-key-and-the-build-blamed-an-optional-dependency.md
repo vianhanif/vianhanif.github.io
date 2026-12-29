@@ -14,7 +14,9 @@ I hardened my VPS firewall to tailnet-only and locked my own CI out of SSH. The 
 
 I'd set `ufw` to `22/tcp ALLOW 100.64.0.0/10` with `INPUT DROP` — SSH open only to the tailnet. GitHub-hosted runners aren't on my tailnet, so their packets to the public IP got silently dropped. The tell was the error: `dial tcp ...:22: i/o timeout`. Not refused. Dropped.
 
-**What I did:** joined the runner to the tailnet (`tailscale/github-action@v3`, `tag:ci`) before any SSH step. Then the required build check failed on `@aws-sdk/credential-providers` — an `optionalDependencies` entry npm had silently skipped, with no lockfile to fall back to.
+**What I did:** joined the runner to the tailnet (`tailscale/github-action@v3`, `tag:ci`) before any SSH step, so it reaches the box over the tailnet while the public IP stays closed.
+
+Then that PR's required build check failed on `@aws-sdk/credential-providers` — an `optionalDependencies` entry npm had silently skipped, with no lockfile to fall back to `npm ci`. I added a `require.resolve` guard that reinstalls the load-bearing deps and fails loudly at install time, not later in the webpack build.
 
 What stuck: a firewall rule is an auth decision, and "optional" means npm may skip it — not that your build tolerates its absence.
 

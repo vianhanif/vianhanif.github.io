@@ -54,3 +54,4 @@ The deploy chain is now merged (`d9e4c4d4`, `c5202c5a`). The next honest step is
 - Build PR: https://github.com/vianhanif/9router-deploy/pull/67
 - npm `optionalDependencies` docs: https://docs.npmjs.com/cli/v11/configuring-npm/package-json#optionaldependencies
 - Tailscale GitHub Action: https://github.com/tailscale/github-action
+- What is a tailnet: https://tailscale.com/kb/1151/what-is-a-tailnet

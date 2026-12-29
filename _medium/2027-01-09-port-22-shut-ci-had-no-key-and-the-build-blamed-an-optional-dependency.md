@@ -11,11 +11,32 @@ status: draft
 
 ## Content to Copy
 
-Late December, I flipped my VPS firewall to tailnet-only and broke my own deploy. The first failure was a timeout — `dial tcp <TENCENT_HOST>:22: i/o timeout` — and that word, "timeout" instead of "refused," was the whole diagnosis. I'd set `ufw` to `22/tcp ALLOW 100.64.0.0/10` with `INPUT DROP`. SSH was open only to the tailnet, and GitHub-hosted runners aren't on it, so their packets to the public IP were dropped silently. Production stayed healthy; only my pipeline lost its keys.
+# Port 22 Was Shut, CI Had No Key, and the Build Blamed an Optional Dependency
 
-I fixed it by joining the runner to the tailnet before any SSH step — `tailscale/github-action@v3` with a `tag:ci` auth key. Clean fix. Then that very pull request's required build check failed: `Module not found: Can't resolve '@aws-sdk/credential-providers'`. The dependency sat in 9router's `optionalDependencies`, which npm treats as best-effort. A fetch hiccup can drop it silently, and there was no lockfile upstream to switch to `npm ci`. So the "optional" package was, in practice, a hard dependency wearing a soft name.
+On December 28 I hardened my VPS firewall to tailnet-only — a tailnet being Tailscale's private mesh VPN — and immediately broke my own deploy. Then the pull request that fixed the deploy failed again, for a completely unrelated reason that took another PR to pin down. Two failures, two root causes, and each one taught a lesson worth carrying forward.
 
-The repair was a `require.resolve` guard that re-installs the deps the app resolves at build or runtime and fails loudly at install time instead of as a confusing webpack error later. What stuck: closing a port is an auth change, and a package marked optional can still be load-bearing.
+## Problem one: port 22 stopped answering
+
+Two deploy runs died at the first SSH step with `dial tcp <TENCENT_HOST>:22: i/o timeout`. That timeout was the tell: the packets were silently dropped, not refused. I had set `ufw` to `22/tcp ALLOW 100.64.0.0/10` with `INPUT DROP`, so SSH was open only to the tailnet. GitHub-hosted runners aren't on my tailnet, so their traffic to the public IP vanished. Production stayed on the previous images — nothing user-facing broke — but the pipeline had lost its way in.
+
+**What I did.** I added a `tailscale/github-action@v3` step right after checkout so the runner joins the tailnet before any SSH step, with `authkey: secrets.TS_AUTHKEY` and `tags: tag:ci`. `TENCENT_HOST` now points at the box's tailnet IP; the public IP stays blocked.
+
+**Finding.** A firewall rule is also an auth decision. Closing the door without provisioning the key is a self-lockout, and the difference between `timeout` and `refused` is the whole diagnosis.
+
+## Problem two: an optional dependency that wasn't optional
+
+The required build check then failed at "Build & push 9router" with `Module not found: Can't resolve '@aws-sdk/credential-providers'`. The Dockerfile copies only `package.json` and runs `npm install`. That package sits in 9router's `optionalDependencies` — npm treats those as best-effort, so a fetch hiccup can silently drop it while the app still resolves it during the build. The obvious fix is `npm ci`, which is deterministic, but there was no lockfile upstream to use.
+
+**What I did.** I kept `npm install` but pinned fetch retries and backoff, then added a repair guard that `require.resolve`s the packages the app actually needs and re-installs them `--no-save` if absent — failing loudly at install time instead of as a confusing webpack error later. The build went green.
+
+**Finding.** "Optional" means npm may skip it, not that the build tolerates its absence. If code imports it unconditionally, it's a hard dependency wearing an optional name.
+
+## Final findings
+
+- Firewall changes are auth changes. Onboard the caller before you close the port.
+- `timeout` vs `refused` tells you whether the packet was dropped or actively rejected.
+- Optional dependencies are best-effort installs, not guarantees — a require-time resolve gate turns a late webpack error into an early, readable one.
+- The repair guard is a stopgap: the durable fix is an upstream lockfile, then `npm ci`.
 
 [→ Full story: https://vianhanif.link/posts/port-22-shut-ci-had-no-key-and-the-build-blamed-an-optional-dependency/]
 
