@@ -6,7 +6,7 @@ linked_posts:
   - /posts/rebuilding-my-agent-sandbox/
   - /posts/opencode-v2-upgrade-decision/
   - /posts/your-pid-file-is-a-lie-what-cloudflare-tunnel-taught-me-about-process-supervision/
-medium_post: https://medium.com/@vianhanif/[slug]
+medium_post: https://medium.com/@vianhanif/rebuilding-my-agent-sandbox
 status: draft
 ---
 
@@ -30,7 +30,7 @@ And the part I'm not done with: containment. My permissions block stops the agen
 
 # Comment (First Comment)
 
-Full story on Medium → https://medium.com/@vianhanif/[slug]
+Full story on Medium → https://medium.com/@vianhanif/rebuilding-my-agent-sandbox
 
 ---
 
@@ -39,6 +39,6 @@ Full story on Medium → https://medium.com/@vianhanif/[slug]
 - [ ] Schedule via Fedica for D+1 (blog/Medium publish day + 1)
   - Post text-only (no links in main body)
   - CTA: teaser ends on the accepted-limitation hook
-  - Comment: "Full story on Medium → https://medium.com/@vianhanif/[slug]"
+  - Comment: "Full story on Medium → https://medium.com/@vianhanif/rebuilding-my-agent-sandbox"
   - Schedule comment to post immediately after LinkedIn post goes live
   - Wait 10-15 minutes before engaging with comments
