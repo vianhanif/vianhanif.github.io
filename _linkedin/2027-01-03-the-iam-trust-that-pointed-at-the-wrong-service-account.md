@@ -4,7 +4,7 @@ title: "The IAM Trust That Pointed at the Wrong Service Account"
 date: 2027-01-03
 linked_posts:
   - /posts/the-iam-trust-that-pointed-at-the-wrong-service-account/
-medium_post: https://medium.com/@vianhanif/[slug]
+medium_post: https://medium.com/@vianhanif/the-iam-trust-that-pointed-at-the-wrong-service-account
 status: draft
 ---
 
@@ -30,7 +30,7 @@ Net: no secret values in Git or CI, tmpfs files only, syncSecret disabled, Cloud
 
 # Comment (First Comment)
 
-Full story on Medium → https://medium.com/@vianhanif/[slug]
+Full story on Medium → https://medium.com/@vianhanif/the-iam-trust-that-pointed-at-the-wrong-service-account
 
 ---
 
@@ -39,6 +39,6 @@ Full story on Medium → https://medium.com/@vianhanif/[slug]
 - [ ] Schedule via Fedica for D+1 (blog/Medium publish day + 1)
   - Post text-only (no links in main body)
   - CTA: teaser ends on the trust-policy lesson
-  - Comment: "Full story on Medium → https://medium.com/@vianhanif/[slug]"
+  - Comment: "Full story on Medium → https://medium.com/@vianhanif/the-iam-trust-that-pointed-at-the-wrong-service-account"
   - Schedule comment to post immediately after LinkedIn post goes live
   - Wait 10-15 minutes before engaging with comments
