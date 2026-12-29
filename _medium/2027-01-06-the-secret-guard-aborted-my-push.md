@@ -17,7 +17,7 @@ That was the guard working. The worse problem sat one line deeper: the same valu
 
 So the leak wasn't new. It had been public for weeks, and the guard catching that day's diff felt like safety while doing nothing about the copy already in history.
 
-**The leak in the diff.** Problem: the sync refused because the diff contained a plaintext password. What I did: replaced the value with `{{OPENCODE_SERVICE_PASSWORD}}` and added the same placeholder to `secrets.zsh.example`, the tracked template for the shell env file. The marker makes `is_template()` treat the file as a template, so future syncs skip it and capture the placeholder, not the secret. Finding: a guard that inspects only the current diff catches new leaks and misses old ones.
+**The leak in the diff.** Problem: the sync refused because the diff contained a plaintext password. What I did: replaced the value with `{% raw %}{{OPENCODE_SERVICE_PASSWORD}}{% endraw %}` and added the same placeholder to `secrets.zsh.example`, the tracked template for the shell env file. The marker makes `is_template()` treat the file as a template, so future syncs skip it and capture the placeholder, not the secret. Finding: a guard that inspects only the current diff catches new leaks and misses old ones.
 
 **The leak in history.** Problem: scrubbing the tree leaves the old value readable in an earlier commit. What I did: considered a history rewrite and rejected it — a downstream repo consumes this one as a SHA-pinned clone (`ENV_REPO_SHA`), and rewriting breaks that contract. Finding: the real fix is rotation at the source. Treat the leaked value as burned; the old commit stays reachable, so the value has to be useless. That follow-up is still pending.
 
@@ -25,7 +25,7 @@ So the leak wasn't new. It had been public for weeks, and the guard catching tha
 
 - A secret guard that only inspects the diff is a boundary check, not a history check.
 - Scrubbing the working tree is not the same as removing a secret. Only rotation makes a leaked value useless.
-- The `{{...}}` template marker is the durable fix: capture-back skips the file entirely.
+- Point the sync at a placeholder, never the live value — then it stores a marker instead of a secret.
 - A SHA-pin contract can make history rewrite worse than rotation.
 
 The thing I keep relearning: security tooling tells you about the leak it can see. The one already in history is invisible until you go looking for it.

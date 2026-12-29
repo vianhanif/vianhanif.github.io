@@ -32,7 +32,7 @@ How it got there isn't mysterious: an early sync captured the live machine confi
 
 - A secret guard that only inspects the diff is a boundary check, not a history check.
 - Scrubbing the working tree is not removal. Rotation is the only fix that makes a leaked value useless.
-- The template marker is the part that keeps working: capture-back skips the file.
+- Point the sync at a placeholder, never the live value — then it stores a marker instead of a secret.
 - After any secret guard fires, run `git log -S` over history for the same pattern. The guard only showed you that day's copy.
 
 The thing I keep relearning: security tooling tells you about the leak it can see. The one already in history is invisible until you go looking for it.
