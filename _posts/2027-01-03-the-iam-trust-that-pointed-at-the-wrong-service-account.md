@@ -8,44 +8,45 @@ image:
   alt: "Title card: The IAM Trust That Pointed at the Wrong Service Account"
 ---
 
-I moved payment credentials out of Kubernetes Secrets and into AWS Secrets Manager, mounted through the Secrets Store CSI driver with IRSA. Midtrans, Xendit, IRIS, VNPay — keys from `k8s` Secrets and, before that, SOPS-encrypted files in Git. The goal: no secret value in Git, no Kubernetes Secret, no env var. Just tmpfs files under `/run/secrets/payments/` — no `secretObjects`, so no Kubernetes Secret ever materializes.
+I moved payment credentials for two workloads — the tez-api services and the website — out of Kubernetes Secrets and into AWS Secrets Manager, mounted through the Secrets Store CSI driver with IRSA.
 
-It worked, eventually. Three problems, each correcting an assumption I'd made about how the CSI driver authenticates.
+The keys — Midtrans, Xendit, IRIS, VNPay — had lived in `k8s` Secrets and, before that, SOPS-encrypted files in Git. The goal: no secret value in Git, no Kubernetes Secret, no environment variable. Just tmpfs files under `/run/secrets/payments/`, with `secretObjects` disabled so no Kubernetes Secret ever materializes.
 
-## Problem 1: I trusted the mount, not the caller
+It worked, eventually. Three problems got in the way, each one correcting an assumption I'd made about how the CSI driver authenticates.
 
-The mount was failing to populate and the workload logs said nothing useful. My trust policy pointed at `system:serviceaccount:kube-system:secrets-store-csi-driver` — the driver DaemonSet whose `volumeMount` references the `SecretProviderClass`. But the driver only mounts. In our install the pod that runs the AWS SDK is the *provider*, running as `aws-secrets-store-csi-driver-provider` in `aws-secrets-manager`.
+## Problem 1: I trusted the pod that mounts, not the pod that calls
 
-**What I did.** Checked on the cluster which pod actually issues the `GetSecretValue` call, then corrected our module's `csi_namespace` and `csi_service_account` defaults so the trust names a pod that exists in this cluster instead of one that never calls AWS.
+The mounted volume came up empty, and the workload logs said nothing useful. My trust policy pointed at `system:serviceaccount:kube-system:secrets-store-csi-driver` — the driver DaemonSet whose `volumeMount` references the `SecretProviderClass`. But the driver only mounts. In our install the AWS SDK runs in the *provider* pod: `aws-secrets-store-csi-driver-provider` in `aws-secrets-manager`.
+
+**What I did.** Checked the cluster to see which pod actually issues the `GetSecretValue` call, then fixed our Terraform module's `csi_namespace` and `csi_service_account` defaults to name a pod that exists instead of one that never calls AWS.
 
 **Finding.** A trust `sub` naming a pod that never calls AWS grants nothing. Naming the right pod is step one; authorizing it is step two.
 
 ## Problem 2: the fetch is authorized as the workload
 
-The provider's trust was one hop, not the chain. Under IRSA the provider assumes the consumer role on the workload's behalf, using the mounting pod's service-account token — so Secrets Manager authorizes the call as the workload identity. Every consumer role needs `secretsmanager:GetSecretValue` on the secret and `kms:Decrypt` on its CMK. Neither of ours had both.
+The trust policy was only the first hop. Under IRSA the provider assumes the consumer role on the workload's behalf, using the mounting pod's service-account token — so Secrets Manager authorizes the call as the workload, not the provider. Every consumer role needs `secretsmanager:GetSecretValue` on the secret and `kms:Decrypt` on its CMK; neither of ours had both.
 
 **What I did.** Created `tez-payments-irsa` for the tez-api workloads with an inline policy scoped to exactly the `tez-api-creds` secret ARN. Attached the equivalent policy to the website's pre-existing `ppweb-sqs-irsa` role, an SQS-era name that now also fronts its payment keys. Added `kms:Decrypt` for both roles to the key policy.
 
-**Finding.** Two layers: the provider's identity must be trusted, the workload's authorized. And a customer-managed key adds its own gate — ours enumerates principals instead of delegating to IAM, so an IAM Allow on the secret alone doesn't grant the decrypt.
+**Finding.** Two layers: trust the provider's identity, authorize the workload's. A customer-managed key gate adds a third — ours enumerates principals instead of delegating to IAM, so an IAM Allow on the secret alone doesn't grant decrypt.
 
 ## Problem 3: the grant Terraform would have reverted
 
-To populate the secrets I granted myself a temporary operator principal on the KMS key policy via the console, for the length of the apply window.
+To populate the secrets during migration, I gave myself a temporary operator principal on the KMS key policy via the console, just for the apply window.
 
-**What I did.** Deleted it in code, not in a runbook: `operator_kms_principal_arns = []`, no `TemporaryOperatorUse` statement, and the stale `temp-operator-*` policy/trust examples and runbook removed.
+**What I did.** Deleted the grant in code, not in a runbook: set `operator_kms_principal_arns = []`, dropped the `TemporaryOperatorUse` statement, and removed the stale `temp-operator-*` policy/trust examples and runbook.
 
-**Finding.** An access window that exists only in the console doesn't expire — it drifts. The next `terraform apply` would quietly revert it, and nothing on disk would say why it had existed. A window that matters belongs in the config that created it.
+**Finding.** Access that exists only in the console doesn't expire — it drifts. The next `terraform apply` would quietly revert the grant, and nothing on disk would say why. If it matters, it belongs in the config that created it.
 
 ## Final findings
 
-- A trust `sub` naming a pod that never calls AWS grants nothing — name the pod that runs the SDK.
-- Under IRSA the fetch is authorized as the mounting pod's role — consumer roles need `GetSecretValue` on the exact secret ARN and `kms:Decrypt` on the CMK.
-- A key policy that enumerates principals is a second gate; IAM Allow is not enough.
-- `syncSecret` disabled, no `secretObjects`: tmpfs files only, no Kubernetes Secret, no etcd copy.
-- Our tez-api workloads parse config at boot — the mounted file updates, the process doesn't re-read it, so rotation needs a rollout restart.
-- Temporary operator access gets deleted in Terraform, not in a checklist.
+- Name the identity that makes the call, not the one that mounts the volume. A trust policy is only the first hop.
+- An IAM Allow is necessary but not sufficient: a principal-enumerating KMS key policy is a second gate.
+- Skip `secretObjects`: if the app can read files, tmpfs leaves no Kubernetes Secret and nothing in etcd to leak.
+- Rotation ends in a restart: the mounted file updates, but a process that parses config at boot doesn't re-read it.
+- Temporary operator access belongs in the config that created it — delete it in code, not in a checklist.
 
-Worth it: zero secret values in Git or CI, per-secret CloudTrail audit, rotation in one place. It only worked once I stopped assuming the pod that mounts is the pod that calls.
+Worth it: zero secrets in Git or CI, per-secret CloudTrail audit, one place to rotate. It only worked once I stopped assuming the pod that mounts is the pod that calls.
 
 ## Sources
 

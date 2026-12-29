@@ -16,9 +16,11 @@ The three failures:
 
 Wrong identity. My trust policy named kube-system:secrets-store-csi-driver — the DaemonSet that mounts the volume. In our install the pod that actually runs the AWS SDK is the provider, aws-secrets-store-csi-driver-provider in the aws-secrets-manager namespace. A trust sub naming a pod that never calls AWS grants nothing; naming the right pod is step one, authorizing it is step two.
 
-Wrong permissions on the right pod. The provider's trust was one hop, not the chain. It assumes the consumer role on the workload's behalf, so the fetch is authorized as that workload — each consumer role needs its own GetSecretValue plus KMS Decrypt on its customer-managed key. Ours had neither, and our key policy enumerates principals instead of delegating to IAM, so an IAM allow alone wasn't enough.
+Wrong permissions on the right pod. The trust policy was only the first hop. The provider assumes the consumer role on the workload's behalf, so the fetch is authorized as that workload — each consumer role needs its own GetSecretValue plus KMS Decrypt on its customer-managed key. Ours had neither, and our key policy enumerates principals instead of delegating to IAM, so an IAM allow alone wasn't enough.
 
 A grant Terraform would have reverted. During migration I granted myself operator access on the KMS key policy via the console. Access that exists only in the console drifts — the next terraform apply quietly reverts it, and nothing says why it existed. I deleted it in code: no operator principals, no example files, no runbook.
+
+Final lesson: trust the identity that makes the call, not the one that mounts the volume; authorize the workload as well as the provider; and keep temporary access in the config that created it.
 
 Net: no secret values in Git or CI, tmpfs files only, syncSecret disabled, CloudTrail audit per secret. One mount, two pods, two identities — and only one of them was ever supposed to hold the key.
 
