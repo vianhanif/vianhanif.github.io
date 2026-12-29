@@ -4,7 +4,7 @@ title: "The Secret Guard Aborted My Push. The Password Was Already Committed."
 date: 2027-01-06
 linked_posts:
   - /posts/the-secret-guard-aborted-my-push/
-medium_post: https://medium.com/@vianhanif/[slug]
+medium_post: https://medium.com/@vianhanif/the-secret-guard-aborted-my-push
 status: draft
 ---
 
@@ -32,7 +32,7 @@ Your guard sees tomorrow's diff. History keeps last month's leak.
 
 # Comment (First Comment)
 
-Full story on Medium → https://medium.com/@vianhanif/[slug]
+Full story on Medium → https://medium.com/@vianhanif/the-secret-guard-aborted-my-push
 
 ---
 
@@ -41,6 +41,6 @@ Full story on Medium → https://medium.com/@vianhanif/[slug]
 - [ ] Schedule via Fedica for D+1 (blog/Medium publish day + 1)
   - Post text-only (no links in main body)
   - CTA: teaser ends with a rule, not a question
-  - Comment: "Full story on Medium → https://medium.com/@vianhanif/[slug]"
+  - Comment: "Full story on Medium → https://medium.com/@vianhanif/the-secret-guard-aborted-my-push"
   - Schedule comment to post immediately after LinkedIn post goes live
   - Wait 10-15 minutes before engaging with comments
