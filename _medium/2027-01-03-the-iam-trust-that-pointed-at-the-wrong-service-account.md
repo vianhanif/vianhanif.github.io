@@ -11,35 +11,28 @@ status: draft
 
 ## Content to Copy
 
-Moving payment credentials out of Kubernetes Secrets sounds like a two-hour task. It took me two days, because two things I believed about the Secrets Store CSI driver were wrong, and one cleanup I thought was done wasn't.
+Moving payment credentials out of Kubernetes Secrets sounds like a two-hour task. It took me two days, because two things I believed about how the Secrets Store CSI driver authenticates to AWS were wrong — and both taught lessons that outlast the migration.
 
 I did this for two workloads: the tez-api services and the website. Their keys — Midtrans, Xendit, IRIS, VNPay — moved into AWS Secrets Manager, read through the Secrets Store CSI driver with IRSA, mounted as tmpfs files under `/run/secrets/payments/`. No secret value in Git, no Kubernetes Secret, no environment variable, and per-secret CloudTrail audit for free.
 
-**Problem one: I trusted the pod that mounts, not the pod that calls.** The volume never mounted, and the errors were explicit. The kubelet reported `FailedMount`, the SecretProviderClass failed to decode (`error unmarshaling JSON ... cannot unmarshal object into Go value of type []*provider.SecretDescriptor`), the provider logged `AccessDeniedException` on `secretsmanager:GetSecretValue` for `arn:aws:sts::…:assumed-role/ppweb-sqs-irsa/…`, and later `Access to KMS is not allowed`. My role's trust policy pointed at `system:serviceaccount:kube-system:secrets-store-csi-driver` — a ServiceAccount that didn't exist in `kube-system` — the driver DaemonSet whose `volumeMount` references the `SecretProviderClass`. But the driver only mounts. In our install the pod running the AWS SDK is the provider, which runs as `aws-secrets-store-csi-driver-provider` in the `aws-secrets-manager` namespace.
+**Problem one: I trusted the pod that mounts, not the pod that calls.** The volume never mounted, and the errors were explicit: kubelet `FailedMount`, a SecretProviderClass decode error (`error unmarshaling JSON ... cannot unmarshal object into Go value of type []*provider.SecretDescriptor`), `AccessDeniedException` on `secretsmanager:GetSecretValue` for `arn:aws:sts::…:assumed-role/ppweb-sqs-irsa/…`, then `Access to KMS is not allowed`. My trust policy pointed at `system:serviceaccount:kube-system:secrets-store-csi-driver` — a ServiceAccount that didn't exist in `kube-system`. The driver only mounts; the AWS SDK runs in the provider pod, `aws-secrets-store-csi-driver-provider` in the `aws-secrets-manager` namespace.
 
-**What I did.** I checked on the cluster which pod actually issues the `GetSecretValue` call, then corrected the Terraform module's namespace and service-account defaults so the trust names a pod that exists instead of one that never calls AWS.
+**What I did.** Verified on the cluster which pod actually issues the `GetSecretValue` call, then corrected the Terraform module's namespace and service-account defaults so the trust names a pod that exists.
 
-**Finding.** A trust `sub` naming a pod that never calls AWS grants nothing; naming the right pod is step one, authorizing it is step two.
+**Finding.** A trust `sub` naming a pod that never calls AWS grants nothing. The identity that consumes the secret is not always the identity that mounts it — find the caller before writing the trust.
 
 **Problem two: the fetch is authorized as the workload.** The trust policy was only the first hop. Under IRSA the provider assumes the consumer role on the workload's behalf, using the mounting pod's service-account token, so Secrets Manager authorizes the call as that workload identity — not the provider's. Every consumer role needs its own `GetSecretValue` on the secret and `kms:Decrypt` on its CMK.
 
-**What I did.** I created a dedicated role for the tez-api workloads scoped to exactly one secret ARN, attached the equivalent policy to the website's pre-existing `ppweb-sqs-irsa` role (an SQS-era name that now also fronts the web deployment's payment keys), and added `kms:Decrypt` for both.
+**What I did.** Created a dedicated role for the tez-api workloads scoped to exactly one secret ARN, attached the equivalent policy to the website's pre-existing `ppweb-sqs-irsa` role, and added `kms:Decrypt` for both.
 
-**Finding.** Two layers: the provider's identity must be trusted, and the workload's identity must be authorized. A customer-managed key is a second gate — our key policy enumerates principals instead of delegating to IAM, so an IAM Allow on the secret alone doesn't grant the decrypt.
-
-**Problem three: the grant Terraform would have reverted.** To populate secrets during the migration I had added myself as an operator principal on the KMS key policy in Terraform (MR !3), just for the apply window.
-
-**What I did.** I removed it in code instead of a checklist: no operator principals, no `TemporaryOperatorUse` statement, and the example policy and runbook deleted so nobody reintroduces the window.
-
-**Finding.** An access window that lives outside the config drifts: the next `terraform apply` would quietly revert it, and nothing on disk would say why it had existed. If it matters, it belongs in the config that created it.
+**Finding.** Trust and authorization are separate layers: trust the identity that assumes the role, authorize the identity that reads the secret. A customer-managed key adds a third gate — our key policy enumerates principals, so an IAM Allow on the secret alone doesn't grant the decrypt.
 
 ## Final findings
 
 - Name the identity that makes the call, not the one that mounts the volume. A trust policy is only the first hop.
-- An IAM Allow is necessary but not sufficient — a KMS key policy that enumerates principals is a second gate.
+- Trust and authorization are distinct; an IAM Allow is necessary but not sufficient when a principal-enumerating KMS key policy is a second gate.
 - Skip `secretObjects`: tmpfs only means no Kubernetes Secret and nothing in etcd to leak.
 - Rotation ends in a restart when the app parses config at boot.
-- Temporary operator access belongs in the config that created it, not in a checklist.
 
 → Full story: https://vianhanif.link/posts/the-iam-trust-that-pointed-at-the-wrong-service-account/
 
