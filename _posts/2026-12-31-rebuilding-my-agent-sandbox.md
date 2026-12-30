@@ -8,72 +8,60 @@ image:
   alt: "Title card: Rebuilding My Agent Sandbox — OpenCode V2, a Backfiring Lock, and One Rulebook"
 ---
 
-My agent sandbox is the piece of infrastructure I demo and never maintain. It sits on a Tencent Cloud VPS, serves OpenCode's web UI through a Cloudflare tunnel, and routes every model call through [9router](https://github.com/vianhanif/9router). For months it just worked.
-
-This week, one afternoon broke it in three places. For each one I'll lay out the problem, what I did, and what I actually learned — then the final findings I walked away with, including the limitation I'm accepting for now.
+My agent sandbox is the infrastructure I demo and never maintain: a Tencent Cloud VPS serving OpenCode's web UI through a Cloudflare tunnel, routing every model call through [9router](https://github.com/vianhanif/9router). One afternoon broke it in three places.
 
 ## Problem 1: the client couldn't see the server
 
-**Problem.** My desktop app runs OpenCode **2.6.7**. The sandbox ran **1.18.30**, which is V1. OpenCode V1→V2 is an intentional breaking change to both the server API and the clients, so a V2 desktop app cannot attach to a V1 server.
+**Problem.** My desktop app runs OpenCode V2; the sandbox ran V1. V1→V2 breaks the server API and clients, so a V2 app cannot attach to a V1 server. The browser worked because the V1 server served its own web UI — it could never fail to talk to itself. Client side: [Deciding to Upgrade](/posts/opencode-v2-upgrade-decision/).
 
-What confused me: the browser worked the whole time. That masked the problem — the web UI was served by the V1 server itself, so it could never fail to talk to itself. The client-side half of that story is in [Deciding to Upgrade](/posts/opencode-v2-upgrade-decision/).
-
-**What I did.** Migrated the server to V2. V2 ships as the npm package `@opencode/cli`; the old `opencode-ai` name stops at 1.19.x — [1.19.6](https://www.npmjs.com/package/opencode-ai) is its last release, while [@opencode/cli](https://www.npmjs.com/package/@opencode/cli) is on 2.6.7. The entrypoint changed, and the in-container tmux TUI now attaches to the same server instead of spawning its own background service:
+**What I did.** Migrated the server to V2. V2 ships as [`@opencode/cli`](https://www.npmjs.com/package/@opencode/cli), replacing the old [`opencode-ai`](https://www.npmjs.com/package/opencode-ai) package. The tmux TUI now attaches to the same server:
 
 ```bash
 opencode serve --hostname 0.0.0.0 --port 4096              # was: opencode web
-opencode --server http://127.0.0.1:4096                    # the tmux TUI
-opencode pair --url https://opencode.vianhanif.link        # one-time desktop link
+opencode --server http://127.0.0.1:4096
+opencode pair --url https://opencode.vianhanif.link        # pair
 ```
 
-Auth picked up the V2 `OPENCODE_PASSWORD` field. Pairing links expire after five minutes, so a stale link just fails and needs regenerating.
+Pairing links expire after five minutes; stale ones just fail.
 
-**Finding.** A V1 server served by its own web UI looks healthy while every external V2 client is refused. The web UI proves nothing about API compatibility — always test with the client you actually use.
+**Finding.** A V1 server with its own web UI looks healthy while external V2 clients are refused. Test with the client you actually use.
 
 ## Problem 2: the security lock locked out the clients
 
-**Problem.** While I was in there, I did the responsible thing and put Cloudflare Access in front of the tunnel — an email allowlist on `opencode.vianhanif.link`. Then the desktop app and the CLI stopped working. The browser still loaded.
+**Problem.** I put Cloudflare Access in front of the tunnel — an email allowlist on `opencode.vianhanif.link`. The desktop app and CLI stopped working; the browser still loaded.
 
-**What I did.** Removed Access and kept a simpler perimeter: the token-managed tunnel, no published host ports, and HTTP Basic auth. Both the desktop app and the CLI attached again.
+**What I did.** Removed Access and kept a simpler perimeter: the token-managed tunnel, no published host ports, and HTTP Basic auth.
 
-**Finding.** Access works by redirecting unauthenticated requests to an SSO login page — a 302 to `/cdn-cgi/access/login`. A browser follows that. An API client does not — it gets the 302, ends up at an HTML login, and stalls. I had added a lock that only the wrong visitors had a key to. SSO is browser-shaped: if you need a perimeter for API clients, use an Access service token or a WAF/IP rule, never an interactive login app.
+**Finding.** Access redirects unauthenticated requests to its SSO login page. Browsers follow; API clients stall on an HTML login. A lock only the wrong visitors had a key to. For APIs, use a service token or WAF/IP rule, not interactive SSO.
 
 ## Problem 3: the rulebook came with 84 MB of baggage
 
-**Problem.** The last discovery was `~/.firstmate`, a checkout I had vendored long ago. I assumed it was a sidecar — something that kept running, the way I'd once assumed a PID file meant a live process in [the tunnel post](/posts/your-pid-file-is-a-lie-what-cloudflare-tunnel-taught-me-about-process-supervision/).
+**Problem.** `~/.firstmate` was an old vendored checkout I assumed was a sidecar — something running, like the PID file I once mistook for a live process in [the tunnel post](/posts/your-pid-file-is-a-lie-what-cloudflare-tunnel-taught-me-about-process-supervision/).
 
-**What I did.** Measured it instead of assuming. `~/.firstmate` was an **84 MB local checkout with 273 scripts and no daemon** — it only supplied a 51 KB `AGENTS.md`, the tmux working directory, and some dead crew configs. I replaced it with my own [`vianhanif/agents`](https://github.com/vianhanif/agents) repo, cloned during the image build and its `AGENTS.md` copied to `~/.config/opencode` at boot. The image dropped 84 MB and 273 scripts, and sessions now open in `~/projects` instead of a vendor directory.
+**What I did.** Measured it: **84 MB, 273 scripts, no daemon** — supplying only a 51 KB `AGENTS.md`, the tmux working directory, and dead crew configs. I replaced it with [`vianhanif/agents`](https://github.com/vianhanif/agents), cloned during the image build, its `AGENTS.md` copied to `~/.config/opencode` at boot; sessions now open in `~/projects`. Then the build failed: the repo's default branch is `master`, not `main`. One line to fix.
 
-Then the image build failed: the pinned repo's default branch was assumed to be `main`, but `git ls-remote` for `main` returned empty — the default branch is `master`. One line to fix.
-
-**Finding.** "Sidecar" is an assumption, not a fact; a directory that ships an `AGENTS.md` and a pile of scripts is not a running service until you prove it is. And pinning a SHA also pins the ref you resolve it from — check the default branch before your build does.
+**Finding.** A "sidecar" is an assumption until you prove it runs. Pinning a SHA also pins the ref you resolve: check the default branch first.
 
 ## Final findings
 
-1. **Test with the client you actually use.** A server's own web UI only proves it can talk to itself.
-2. **Match the auth to the consumer.** Interactive SSO is for browsers; APIs need a service token or a WAF/IP rule.
-3. **Measure before you trust a label.** "Sidecar" is a hypothesis, not a running process.
-4. **A pinned commit still resolves a ref.** Check the default branch your build assumes before it fails.
-5. **Containment starts with least privilege.** Narrow credentials do more than a permissions speed bump.
+1. Test with the client you actually use; a server's web UI only proves it can talk to itself.
+2. Match auth to the consumer: SSO for browsers, a service token or WAF/IP rule for APIs.
+3. Measure before trusting a label: "sidecar" is a hypothesis, not a running process.
+4. A pinned commit still resolves a ref — check the default branch.
+5. Containment starts with least privilege: narrow credentials beat a permissions speed bump.
 
-## The limitation I'm putting on the agentic server for now
+## The limitation I'm accepting for now
 
-The sandbox is smaller now. Containment is the limitation I've chosen to accept in the meantime — a constraint on my own agentic server, not a plan I'm proposing for anyone else's.
-
-Right now the boundary is shallow, and I know it. My `permissions` block denies the agent editing `~/.config/**`, `~/.ssh/**`, and the usual env-dump primitives (`printenv`, `env`, `cat /proc/*/environ`), but I treat that as a speed bump, not a boundary. The part that actually does the work is scoped credentials: I dropped the GitLab and AWS credentials, so the sandbox now holds only a GitHub token and the 9router keys. Less convenient, and honest about what this box is actually allowed to touch.
-
-That's the whole limitation: a narrow credential surface plus a permissions speed bump, and no hard isolation yet. It's not where I want it to end, but it's the trade I'm willing to run with in the meantime.
-
-One container, one rulebook, 84 MB lighter. I'll take it.
+Containment is the limitation I'm accepting on my own agentic server, not a plan for anyone else's. My `permissions` block denies editing `~/.config/**`, `~/.ssh/**`, and env-dump primitives (`printenv`, `env`, `cat /proc/*/environ`) — a speed bump, not a boundary. Scoped credentials do the real work: I dropped GitLab and AWS, so the box holds only a GitHub token and the 9router keys. One container, one rulebook, 84 MB lighter.
 
 ## Sources
 
-- [OpenCode V1 → V2 migration guide](https://opencode.ai/v2/docs/migrate-v1)
-- [`@opencode/cli` on npm](https://www.npmjs.com/package/@opencode/cli)
-- [`opencode-ai` on npm (last release 1.19.6)](https://www.npmjs.com/package/opencode-ai)
-- [OpenCode CLI reference](https://opencode.ai/docs/cli)
-- [OpenCode web / server documentation](https://opencode.ai/docs/web)
-- [Cloudflare Access service tokens](https://developers.cloudflare.com/cloudflare-one/identity/service-tokens/)
-- [Cloudflare Access policies and login redirect](https://developers.cloudflare.com/cloudflare-one/policies/access/)
+- [OpenCode V1 → V2 migration](https://opencode.ai/v2/docs/migrate-v1)
+- [`@opencode/cli`](https://www.npmjs.com/package/@opencode/cli)
+- [`opencode-ai`](https://www.npmjs.com/package/opencode-ai)
+- [OpenCode CLI](https://opencode.ai/docs/cli)
+- [OpenCode web/server](https://opencode.ai/docs/web)
+- [Access service tokens](https://developers.cloudflare.com/cloudflare-one/identity/service-tokens/)
+- [Access policies](https://developers.cloudflare.com/cloudflare-one/policies/access/)
 - [Cloudflare Tunnel](https://developers.cloudflare.com/cloudflare-one/connections/connect-networks/)
 - [OpenCode permissions](https://opencode.ai/docs/permissions)

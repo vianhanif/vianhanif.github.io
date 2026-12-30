@@ -17,9 +17,9 @@ My agent sandbox is the one box I demo and never maintain: a single OpenCode con
 
 ## Problem 1 — the client couldn't see the server
 
-**Problem.** My desktop app runs OpenCode 2.6.7 (V2); the sandbox ran 1.18.30 (V1). V1→V2 is an intentional breaking change to the server API, so a V2 client cannot attach to a V1 server. The browser fooled me: it worked the whole time because the V1 server was serving its own web UI, and a server can always talk to itself.
+**Problem.** My desktop app runs OpenCode V2; the sandbox ran V1. V1→V2 is an intentional breaking change to the server API and clients, so a V2 client cannot attach to a V1 server. The browser fooled me: it worked the whole time because the V1 server was serving its own web UI, and a server can always talk to itself. [The client-side half of this story](https://vianhanif.link/posts/opencode-v2-upgrade-decision/).
 
-**What I did.** Installed `@opencode/cli` — the old `opencode-ai` package stops at 1.19.x — and moved the entrypoint to `opencode serve --hostname 0.0.0.0 --port 4096`. The in-container TUI now attaches to that server instead of spawning its own. The desktop app paired with a one-time `opencode pair` link, which expires in five minutes. [The client-side half of this story](https://vianhanif.link/posts/opencode-v2-upgrade-decision/).
+**What I did.** Installed [`@opencode/cli`](https://www.npmjs.com/package/@opencode/cli) (which replaced the old `opencode-ai` package) and moved the entrypoint to `opencode serve --hostname 0.0.0.0 --port 4096`. The in-container TUI now attaches to that server instead of spawning its own. The desktop app paired with a one-time `opencode pair` link, which expires in five minutes.
 
 **Finding.** A self-hosted web UI proves nothing about your API clients. Test with the client you actually use.
 
@@ -29,7 +29,7 @@ My agent sandbox is the one box I demo and never maintain: a single OpenCode con
 
 **What I did.** Removed Access and kept a simpler perimeter: the token-managed tunnel, no published host ports, and HTTP Basic auth. Both clients attached again.
 
-**Finding.** Access answers unauthenticated requests with a 302 to an SSO login page; a browser follows it, an API client does not. I had built a door only the wrong visitors could open. SSO is browser-shaped: for APIs use a service token or a WAF/IP rule, never an interactive login.
+**Finding.** Access redirects unauthenticated requests to its SSO login page; a browser follows, an API client stalls on an HTML login. I had built a door only the wrong visitors could open. SSO is browser-shaped: for APIs use a service token or a WAF/IP rule, never an interactive login.
 
 ## Problem 3 — the rulebook that wasn't mine
 
@@ -49,7 +49,7 @@ My agent sandbox is the one box I demo and never maintain: a single OpenCode con
 
 ## What I haven't solved
 
-Containment, and I'm not going to pretend otherwise. My `permissions` block denies the agent editing `~/.config/**`, `~/.ssh/**`, and the usual env-dump commands (`printenv`, `env`, `cat /proc/*/environ`), but that's a speed bump, not a boundary. The part doing real work is scoped credentials: I dropped the GitLab and AWS credentials, so the box now holds only a GitHub token and the 9router keys. That's the trade I'm accepting for now — on my own agentic server, not a plan I'm proposing for anyone else's.
+Containment, and I'm not going to pretend otherwise. My `permissions` block denies the agent editing `~/.config/**`, `~/.ssh/**`, and the usual env-dump commands (`printenv`, `env`, `cat /proc/*/environ`), but that's a speed bump, not a boundary. The part doing real work is scoped credentials: I dropped GitLab and AWS, so the box now holds only a GitHub token and the 9router keys. That's the trade I'm accepting for now — on my own agentic server, not a plan for anyone else's.
 
 One container, one rulebook, 84 MB lighter. I'll take it.
 
@@ -72,12 +72,12 @@ opencode, 9router, infrastructure, technical, postmortem
 
 ## Sources
 
-- [OpenCode V1 → V2 migration guide](https://opencode.ai/v2/docs/migrate-v1)
-- [`@opencode/cli` on npm](https://www.npmjs.com/package/@opencode/cli)
-- [`opencode-ai` on npm (last release 1.19.6)](https://www.npmjs.com/package/opencode-ai)
-- [OpenCode CLI reference](https://opencode.ai/docs/cli)
-- [OpenCode web / server documentation](https://opencode.ai/docs/web)
-- [Cloudflare Access service tokens](https://developers.cloudflare.com/cloudflare-one/identity/service-tokens/)
-- [Cloudflare Access policies and login redirect](https://developers.cloudflare.com/cloudflare-one/policies/access/)
+- [OpenCode V1 → V2 migration](https://opencode.ai/v2/docs/migrate-v1)
+- [`@opencode/cli`](https://www.npmjs.com/package/@opencode/cli)
+- [`opencode-ai`](https://www.npmjs.com/package/opencode-ai)
+- [OpenCode CLI](https://opencode.ai/docs/cli)
+- [OpenCode web/server](https://opencode.ai/docs/web)
+- [Access service tokens](https://developers.cloudflare.com/cloudflare-one/identity/service-tokens/)
+- [Access policies](https://developers.cloudflare.com/cloudflare-one/policies/access/)
 - [Cloudflare Tunnel](https://developers.cloudflare.com/cloudflare-one/connections/connect-networks/)
 - [OpenCode permissions](https://opencode.ai/docs/permissions)
