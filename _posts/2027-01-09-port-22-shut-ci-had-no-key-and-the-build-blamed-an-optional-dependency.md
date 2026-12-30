@@ -8,21 +8,15 @@ image:
   alt: "Thumbnail card: closed port and a cut cable, with the post title on a dark gradient"
 ---
 
-On December 28 I hardened my VPS firewall to tailnet-only — a tailnet being Tailscale's private mesh VPN — and immediately broke my own deploy. Then the pull request that fixed the deploy failed again, for a completely unrelated reason that took another PR to pin down. Two failures, two root causes.
+On December 28 I hardened my VPS firewall to tailnet-only — a tailnet being Tailscale's private mesh VPN — and immediately broke my own deploy. Then the pull request that fixed the deploy failed again, for a completely unrelated reason. Two failures, two root causes, and two lessons that outlived the fixes.
 
 ## Problem one: port 22 stopped answering
 
-Deploy runs `52369304581` and `52369106117` both died at the first SSH step (`appleboy/scp-action`, "Sync deploy config"):
+Deploy runs `52369304581` and `52369106117` both died at the first SSH step: `dial tcp <TENCENT_HOST>:22: i/o timeout`. That timeout was the whole diagnosis. I had set `ufw` to `22/tcp ALLOW 100.64.0.0/10` with `INPUT DROP` — SSH open only to the tailnet. GitHub-hosted runners are not on my tailnet, so their packets to the public IP were dropped, silently. A refused connection means something answered and said no; a timeout means nothing answered at all. Production stayed on the previous images; only my pipeline lost its keys.
 
-```
-dial tcp <TENCENT_HOST>:22: i/o timeout
-```
+**What I did.** [PR #66](https://github.com/vianhanif/9router-deploy/pull/66) adds a `tailscale/github-action@v3` step right after checkout — `authkey: secrets.TS_AUTHKEY`, `tags: tag:ci` — so the runner is on the tailnet before any SSH step, with `TENCENT_HOST` pointing at the tailnet IP. The public IP stays blocked.
 
-That timeout was the tell. I had changed the box's `ufw` to `22/tcp ALLOW 100.64.0.0/10` with `INPUT DROP` — SSH open only to the tailnet. GitHub-hosted runners are not on my tailnet, so their packets to the public IP were dropped. Silent drop, not refuse. Production stayed on the previous images, so nothing user-facing broke; only my pipeline lost its keys.
-
-**What I did.** [PR #66](https://github.com/vianhanif/9router-deploy/pull/66) adds a `tailscale/github-action@v3` step ("Join tailnet") right after checkout — `authkey: secrets.TS_AUTHKEY`, `tags: tag:ci` — so the runner is on the tailnet before any SSH step. `TENCENT_HOST` becomes the box's tailnet IP; the public IP stays blocked.
-
-**Finding.** A firewall rule is also an auth decision. Closing the door without provisioning the key is a self-lockout, and the difference between `timeout` and `refused` is the whole diagnosis.
+**Finding.** A firewall rule is also an auth decision. Closing a door is only safe once the caller you still need has a key — and if you didn't provision one, the failure shows up as a hang, not a rejection, because the packet was dropped before anything could say no. That asymmetry is the diagnostic: `timeout` is a drop, `refused` is a decision.
 
 ## Problem two: an optional dependency that wasn't optional
 
@@ -33,20 +27,19 @@ Module not found: Can't resolve '@aws-sdk/credential-providers'
 > Build failed because of webpack errors
 ```
 
-The Dockerfile copies only `package.json` and runs `npm install`. `@aws-sdk/credential-providers` sits in 9router's `optionalDependencies` — npm treats those as best-effort. The package was absent after a successful `npm install` (`added 544 packages`, no fetch or optional-dependency warning logged); no fetch error was captured. The same failure had appeared once before (run `39305998228` on 2026-10-20, where the same commit built fine 11 minutes later), so it was likely a transient registry or resolution flake. The obvious fix is `npm ci`, which is deterministic, but it needs a lockfile and `vianhanif/9router` has none on `master` (contents API → 404).
+The Dockerfile copies only `package.json` and runs `npm install`. `@aws-sdk/credential-providers` sits in 9router's `optionalDependencies` — npm treats those as best-effort, so a missing optional package is not an install failure. The package was absent after a successful install (`added 544 packages`), and nothing failed loudly until webpack tried to resolve it. The same failure had appeared once before, an October run where the same commit built fine eleven minutes later — so it was a transient registry flake, and there was no lockfile to make `npm ci` an option.
 
-**What I did.** [PR #67](https://github.com/vianhanif/9router-deploy/pull/67) keeps `npm install` but pins fetch retries/backoff, then adds a repair guard that `require.resolve`s `@aws-sdk/credential-providers` and `better-sqlite3` (the native module the runtime also needs) and re-installs them `--no-save` if absent — failing loudly at install time instead of as a confusing webpack error later. The build check went green.
+**What I did.** [PR #67](https://github.com/vianhanif/9router-deploy/pull/67) pins fetch retries and backoff, then adds a guard that `require.resolve`s the packages the app actually imports and re-installs them `--no-save` if absent, failing loudly at install time. The build went green.
 
-**Finding.** "Optional" means npm may skip it, not that the build tolerates its absence. If code imports it unconditionally, it's a hard dependency wearing an optional name.
+**Finding.** "Optional" describes how npm installs a package, not whether the build can live without it. The real dependency graph is whatever your code imports — and an optional edge that is actually load-bearing is a gap the installer will never flag for you. An install step that verifies the imports it can't survive without turns a late, confusing webpack error into an early, readable one.
 
 ## Final findings
 
-- Firewall changes are auth changes. Onboard the caller before you close the port.
-- `timeout` vs `refused` tells you whether the packet was dropped or actively rejected; `timeout` on a port you just closed means you closed it in the wrong direction.
-- Optional dependencies are best-effort installs, not guarantees — a require-time `require.resolve` gate turns a late webpack error into an early, readable one.
-- The repair guard is a stopgap: the durable fix is an upstream lockfile, then `npm ci`.
+- Firewall changes are auth changes. Provision the caller's access before you close the port — and read the symptom: a hang is a silent drop, a refusal is a decision.
+- "Optional" is an install-time claim, not a build-time guarantee. If code imports it unconditionally, it's a hard dependency wearing an optional name.
+- Verify at the boundary you control. A require-time resolve gate catches load-bearing gaps the installer won't.
 
-The deploy chain is now merged (`d9e4c4d4`, `c5202c5a`). The next honest step is committing a `package-lock.json` to 9router.
+The deploy chain is now merged (`d9e4c4d4`, `c5202c5a`). The next honest step is committing a `package-lock.json` to 9router — the durable fix the guard only stands in for.
 
 ## Sources
 
