@@ -12,17 +12,15 @@ status: draft
 
 My dotfiles sync aborted with "credential-looking line; nothing written." The guard caught a plaintext password in the diff. Good.
 
-Then I checked history: the same password was already committed on December 4 (December 3 UTC) — three weeks earlier, before the guard existed. In a public repo.
+Then I checked when it actually leaked: the same value was committed on December 4 — three weeks earlier. The guard was added December 15. It was never going to see a value committed before it existed.
 
-The problem it caught wasn't the leak. It was the newest copy of a leak that was already live.
+The guard didn't catch the leak. It caught the newest copy of one.
 
 Field notes:
-- A secret guard that only inspects the diff is a boundary check, not a history check.
-- Scrubbing the working tree to a template marker makes the repo clean and leaves the old value in history.
-- I couldn't rewrite history — a downstream repo SHA-pins this one, and rewriting breaks that contract.
-- So the real fix is rotation at the source. The leaked value has to be treated as burned; the follow-up is still pending (as of 2026-12-30).
-
-The template marker is the part that keeps working: future syncs skip the file instead of capturing the secret back.
+- A guard that inspects only the diff is a boundary check, not a history check. When one fires, run `git log -S` for the same pattern.
+- Clean working tree, still-leaked secret. Only rotation makes the value useless; the old commit stays readable either way.
+- My reflex was a history rewrite. I rejected it — a downstream repo SHA-pins this one, and rewriting breaks that contract. The constraint chose the response, not the severity.
+- So the follow-up is rotation at the source. Still pending (as of 2026-12-30).
 
 Your guard sees tomorrow's diff. History keeps last month's leak.
 

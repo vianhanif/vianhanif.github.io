@@ -11,24 +11,24 @@ status: draft
 
 ## Content to Copy
 
-My dotfiles drift sync refused to run. `env-sync.sh --push` scanned the would-be diff and aborted with `env-sync: ABORT — credential-looking line; nothing written`. A plaintext `"password"` was sitting in an OpenCode service config file — the password guarding my service endpoint — headed for a public GitHub repo.
+My dotfiles drift sync refused to run. `env-sync.sh --push` scanned the would-be diff and aborted with `env-sync: ABORT — credential-looking line; nothing written`. A plaintext service password was sitting in an OpenCode config file, headed for a public GitHub repo.
 
-That was the guard working. The worse problem sat one line deeper: the same value was already committed on December 4 (December 3 UTC) — three weeks before the push. The guard had been added December 15. It was never going to see a secret from the old commits.
+That felt like safety. Then I asked when the leak actually started: the same value was committed on December 4 — three weeks before the abort. The guard was added December 15. It was never going to see a value committed eleven days before it existed. The password had been public the whole time, and the abort only announced the newest copy.
 
-So the leak wasn't new. It had been public for weeks, and the guard catching that day's diff felt like safety while doing nothing about the copy already in history.
+**The fix, compressed.** The working-tree fix was one line: swap the value for a placeholder, and mark the file as a template so the sync stores the marker instead of the live config. Re-run — five files synced, one skipped. That part is a string replacement and does not deserve a section.
 
-**The leak in the diff.** Problem: the sync refused because the diff contained a plaintext password. What I did: replaced the value with `{% raw %}{{OPENCODE_SERVICE_PASSWORD}}{% endraw %}` and added the same placeholder to `secrets.zsh.example`, the tracked template for the shell env file. The marker makes `is_template()` treat the file as a template, so future syncs skip it and capture the placeholder, not the secret. Finding: a guard that inspects only the current diff catches new leaks and misses old ones.
+**The lesson that mattered.** The tree was clean; the old commit was not, and anyone with the repo could read the credential out of it. My reflex was a history rewrite. I rejected it: this repo is consumed downstream as a SHA-pinned clone (`ENV_REPO_SHA`), and rewriting breaks the pin the repo exists to guarantee.
 
-**The leak in history.** Problem: scrubbing the tree leaves the old value readable in an earlier commit. What I did: considered a history rewrite and rejected it — a downstream repo consumes this one as a SHA-pinned clone (`ENV_REPO_SHA`), and rewriting breaks that contract. Finding: the real fix is rotation at the source. Treat the leaked value as burned; the old commit stays reachable, so the value has to be useless. That follow-up is still pending as of 2026-12-30.
+So the changelog got the honest follow-up instead: rotate the service password at the source and treat the leaked value as burned. Still pending as of 2026-12-30.
 
 ## Final findings
 
-- A secret guard that only inspects the diff is a boundary check, not a history check.
-- Scrubbing the working tree is not the same as removing a secret. Only rotation makes a leaked value useless.
-- Point the sync at a placeholder, never the live value — then it stores a marker instead of a secret.
-- A SHA-pin contract can make history rewrite worse than rotation.
+- A guard that inspects only the diff is a boundary check, not a history check. When one fires, run `git log -S` over history for the same pattern.
+- Clean working tree, still-leaked secret. Deletion from the tip is not deletion from history, and neither makes the value useless — only rotation does.
+- When a guard fires, the interesting question is not "what did it catch" but "why didn't it catch this sooner."
+- Let the repo's contracts choose the remediation. A SHA-pin can make a rewrite more dangerous than the leak it removes.
 
-The thing I keep relearning: security tooling tells you about the leak it can see. The one already in history is invisible until you go looking for it.
+Every time a safety tool stops me, I check whether it stopped the first copy or the fourth. A tool that only sees forward is worth having — as long as I stop assuming it looks backward.
 
 → Full story: https://vianhanif.link/posts/the-secret-guard-aborted-my-push/
 
@@ -52,4 +52,3 @@ postmortem, technical, infrastructure
 - [env repo AGENTS.md — "Never commit secrets", SHA-pin contract](https://github.com/vianhanif/env/blob/master/AGENTS.md)
 - [env-sync.sh — secret guard + `is_template()`](https://github.com/vianhanif/env/blob/master/bin/env-sync.sh)
 - [changelog ENV-017 — scrub committed service password](https://github.com/vianhanif/env/blob/master/changelog/20261226-ENV-017-scrub-service-password.md)
-
