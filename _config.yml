@@ -138,5 +138,5 @@ jekyll-archives:
 # See _includes/analytics-tracker.html and _includes/analytics-stats.html.
 # Do NOT rename to `analytics:` — Chirpy uses that key for provider config.
 analytics_beacon:
-  enabled: false
-  endpoint: ""
+  enabled: true
+  endpoint: "https://analytics.vianhanif.link"
