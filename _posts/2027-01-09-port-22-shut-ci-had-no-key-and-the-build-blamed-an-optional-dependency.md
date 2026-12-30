@@ -33,7 +33,7 @@ Module not found: Can't resolve '@aws-sdk/credential-providers'
 > Build failed because of webpack errors
 ```
 
-The Dockerfile copies only `package.json` and runs `npm install`. `@aws-sdk/credential-providers` sits in 9router's `optionalDependencies` — npm treats those as best-effort, so a fetch hiccup can silently drop it while `open-sse/shared/awsCredentials.js` still resolves it during the Next build. The obvious fix is `npm ci`, which is deterministic, but it needs a lockfile and `vianhanif/9router` has none on `master` (contents API → 404).
+The Dockerfile copies only `package.json` and runs `npm install`. `@aws-sdk/credential-providers` sits in 9router's `optionalDependencies` — npm treats those as best-effort. The package was absent after a successful `npm install` (`added 544 packages`, no fetch or optional-dependency warning logged); no fetch error was captured. The same failure had appeared once before (run `39305998228` on 2026-10-20, where the same commit built fine 11 minutes later), so it was likely a transient registry or resolution flake. The obvious fix is `npm ci`, which is deterministic, but it needs a lockfile and `vianhanif/9router` has none on `master` (contents API → 404).
 
 **What I did.** [PR #67](https://github.com/vianhanif/9router-deploy/pull/67) keeps `npm install` but pins fetch retries/backoff, then adds a repair guard that `require.resolve`s `@aws-sdk/credential-providers` and `better-sqlite3` (the native module the runtime also needs) and re-installs them `--no-save` if absent — failing loudly at install time instead of as a confusing webpack error later. The build check went green.
 

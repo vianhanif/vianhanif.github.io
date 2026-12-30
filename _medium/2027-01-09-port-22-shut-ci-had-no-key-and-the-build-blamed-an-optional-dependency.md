@@ -25,7 +25,7 @@ Two deploy runs died at the first SSH step with `dial tcp <TENCENT_HOST>:22: i/o
 
 ## Problem two: an optional dependency that wasn't optional
 
-The required build check then failed at "Build & push 9router" with `Module not found: Can't resolve '@aws-sdk/credential-providers'`. The Dockerfile copies only `package.json` and runs `npm install`. That package sits in 9router's `optionalDependencies` — npm treats those as best-effort, so a fetch hiccup can silently drop it while the app still resolves it during the build. The obvious fix is `npm ci`, which is deterministic, but there was no lockfile upstream to use.
+The required build check then failed at "Build & push 9router" with `Module not found: Can't resolve '@aws-sdk/credential-providers'`. The Dockerfile copies only `package.json` and runs `npm install`. That package sits in 9router's `optionalDependencies` — npm treats those as best-effort. It was absent after a successful `npm install` (`added 544 packages`, no fetch or optional-dependency warning logged), and no fetch error was captured. The same failure had appeared once before — an October run where the same commit built fine eleven minutes later — so it was likely a transient registry or resolution flake. The obvious fix is `npm ci`, which is deterministic, but there was no lockfile upstream to use.
 
 **What I did.** I kept `npm install` but pinned fetch retries and backoff, then added a repair guard that `require.resolve`s the packages the app actually needs and re-installs them `--no-save` if absent — failing loudly at install time instead of as a confusing webpack error later. The build went green.
 
@@ -41,7 +41,7 @@ The required build check then failed at "Build & push 9router" with `Module not 
 [→ Full story: https://vianhanif.link/posts/port-22-shut-ci-had-no-key-and-the-build-blamed-an-optional-dependency/]
 
 ## Tags for Medium
-infrastructure, ci, tailscale, developer-tools, technical
+infrastructure, technical, postmortem
 
 ## Publish Timing
 → Blog series: 2027-01-09
