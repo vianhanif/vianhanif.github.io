@@ -13,13 +13,13 @@ status: draft
 
 My dotfiles drift sync refused to run. `env-sync.sh --push` scanned the would-be diff and aborted with `env-sync: ABORT — credential-looking line; nothing written`. A plaintext `"password"` was sitting in an OpenCode service config file — the password guarding my service endpoint — headed for a public GitHub repo.
 
-That was the guard working. The worse problem sat one line deeper: the same value was already committed on December 3, three weeks before the push. The guard had been added December 15. It was never going to see a secret from the old commits.
+That was the guard working. The worse problem sat one line deeper: the same value was already committed on December 4 (December 3 UTC) — three weeks before the push. The guard had been added December 15. It was never going to see a secret from the old commits.
 
 So the leak wasn't new. It had been public for weeks, and the guard catching that day's diff felt like safety while doing nothing about the copy already in history.
 
 **The leak in the diff.** Problem: the sync refused because the diff contained a plaintext password. What I did: replaced the value with `{% raw %}{{OPENCODE_SERVICE_PASSWORD}}{% endraw %}` and added the same placeholder to `secrets.zsh.example`, the tracked template for the shell env file. The marker makes `is_template()` treat the file as a template, so future syncs skip it and capture the placeholder, not the secret. Finding: a guard that inspects only the current diff catches new leaks and misses old ones.
 
-**The leak in history.** Problem: scrubbing the tree leaves the old value readable in an earlier commit. What I did: considered a history rewrite and rejected it — a downstream repo consumes this one as a SHA-pinned clone (`ENV_REPO_SHA`), and rewriting breaks that contract. Finding: the real fix is rotation at the source. Treat the leaked value as burned; the old commit stays reachable, so the value has to be useless. That follow-up is still pending.
+**The leak in history.** Problem: scrubbing the tree leaves the old value readable in an earlier commit. What I did: considered a history rewrite and rejected it — a downstream repo consumes this one as a SHA-pinned clone (`ENV_REPO_SHA`), and rewriting breaks that contract. Finding: the real fix is rotation at the source. Treat the leaked value as burned; the old commit stays reachable, so the value has to be useless. That follow-up is still pending as of 2026-12-30.
 
 ## Final findings
 
@@ -33,7 +33,7 @@ The thing I keep relearning: security tooling tells you about the leak it can se
 → Full story: https://vianhanif.link/posts/the-secret-guard-aborted-my-push/
 
 ## Tags for Medium
-security, devops, dotfiles, postmortem, technical, infrastructure
+postmortem, technical, infrastructure
 
 ## Publish Timing
 → Blog series: January 6, 2027

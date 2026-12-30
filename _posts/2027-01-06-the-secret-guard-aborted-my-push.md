@@ -12,7 +12,7 @@ image:
 
 On December 26, 2026 my `env-sync.sh --push` aborted with `env-sync: ABORT — credential-looking line; nothing written`. The guard had scanned the would-be diff of my dotfiles repo and found a plaintext `"password"` in an OpenCode service config file — the password guarding my OpenCode service endpoint, headed for a public GitHub repo.
 
-**Problem**: the drift sync refused to run because the diff contained a plaintext service password. That part was the guard working. The worse problem sat one line deeper: the same value was already committed on December 3 — three weeks earlier, before the guard existed. The repo is public, so the credential had been sitting in plain sight on GitHub for weeks.
+**Problem**: the drift sync refused to run because the diff contained a plaintext service password. That part was the guard working. The worse problem sat one line deeper: the same value was already committed on December 4 (December 3 UTC) — three weeks earlier, before the guard existed. The repo is public, so the credential had been sitting in plain sight on GitHub for weeks.
 
 How it got there isn't mysterious: an early sync captured the live machine config straight back into the repo, `service.json` and its real password included. The secret guard came later. It was built to watch the diff, and the diff it watched arrived three weeks after the leak.
 
@@ -24,7 +24,7 @@ How it got there isn't mysterious: an early sync captured the live machine confi
 
 **Problem**: the working-tree fix makes the repo clean but leaves the old value in that earlier commit. Anyone who knows the repo can read it and pull the credential out.
 
-**What I did**: I checked the obvious fix — a history rewrite — and rejected it. My dotfiles repo is consumed by another repo as a SHA-pinned clone (`ENV_REPO_SHA`). Force-pushing or rewriting history breaks that contract and every rollback built on it. So the working tree got the placeholder and the changelog got the real follow-up: rotate the service password at its source and treat the leaked value as burned. I haven't finished that part yet — the changelog marks it as pending, plainly.
+**What I did**: I checked the obvious fix — a history rewrite — and rejected it. My dotfiles repo is consumed by another repo as a SHA-pinned clone (`ENV_REPO_SHA`). Force-pushing or rewriting history breaks that contract and every rollback built on it. So the working tree got the placeholder and the changelog got the real follow-up: rotate the service password at its source and treat the leaked value as burned. I haven't finished that part yet — as of 2026-12-30 the changelog marks it as pending, plainly.
 
 **Finding**: scrubbing the tree is not the same as removing a secret. Only rotation makes a leaked value useless, and a SHA-pin contract can make a history rewrite worse than rotation. The constraints decide the response, not the instinct.
 
