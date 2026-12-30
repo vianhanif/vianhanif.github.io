@@ -13,45 +13,44 @@ status: draft
 
 ## Content to Copy
 
-My agent sandbox is the one box I demo and never maintain: a single OpenCode container on a Tencent Cloud VPS, serving its web UI through a Cloudflare tunnel, with every model call routed through [9router](https://github.com/vianhanif/9router). For months it just worked. Then one afternoon broke it in three places.
+My agent sandbox is the box I demo and never maintain: one OpenCode container on a Tencent Cloud VPS, serving its web UI through a Cloudflare tunnel, every model call routed through [9router](https://github.com/vianhanif/9router). One afternoon, three things broke.
+
+The fixes were forgettable. The lessons weren't — and all three were the same mistake: I trusted what looked healthy instead of testing what mattered.
 
 ## Problem 1 — the client couldn't see the server
 
-**Problem.** My desktop app runs OpenCode V2; the sandbox ran V1. V1→V2 is an intentional breaking change to the server API and clients, so a V2 client cannot attach to a V1 server. The browser fooled me: it worked the whole time because the V1 server was serving its own web UI, and a server can always talk to itself. [The client-side half of this story](https://vianhanif.link/posts/opencode-v2-upgrade-decision/).
+**Problem.** My desktop app runs OpenCode V2; the sandbox ran V1. V1→V2 is an intentional breaking change to the server API, so a V2 client cannot attach to a V1 server. The browser worked the whole time — the V1 server served its own web UI, and a server can always talk to itself. [Client-side half of this story](https://vianhanif.link/posts/opencode-v2-upgrade-decision/).
 
-**What I did.** Installed [`@opencode/cli`](https://www.npmjs.com/package/@opencode/cli) (which replaced the old `opencode-ai` package) and moved the entrypoint to `opencode serve --hostname 0.0.0.0 --port 4096`. The in-container TUI now attaches to that server instead of spawning its own. The desktop app paired with a one-time `opencode pair` link, which expires in five minutes.
+**What I did.** Migrated to V2 ([`@opencode/cli`](https://www.npmjs.com/package/@opencode/cli), which replaced `opencode-ai`), pointed the TUI at `opencode serve`, re-paired the desktop app.
 
-**Finding.** A self-hosted web UI proves nothing about your API clients. Test with the client you actually use.
+**Finding.** A self-hosted web UI proves nothing about your API clients. The browser was the one client that *could not fail*, and I read its success as health. A check only counts when it exercises the client you actually use; anything else measures what the server never gets wrong.
 
 ## Problem 2 — the lock locked out the clients
 
-**Problem.** I added Cloudflare Access — an email allowlist — in front of the tunnel. The CLI and desktop app immediately stopped working while the browser kept loading.
+**Problem.** I put Cloudflare Access — an email allowlist — in front of the tunnel. The CLI and desktop app stopped working; the browser kept loading.
 
-**What I did.** Removed Access and kept a simpler perimeter: the token-managed tunnel, no published host ports, and HTTP Basic auth. Both clients attached again.
+**What I did.** Removed Access, kept the token-managed tunnel, no published host ports, HTTP Basic auth.
 
-**Finding.** Access redirects unauthenticated requests to its SSO login page; a browser follows, an API client stalls on an HTML login. I had built a door only the wrong visitors could open. SSO is browser-shaped: for APIs use a service token or a WAF/IP rule, never an interactive login.
+**Finding.** Access redirects unauthenticated requests to its SSO login page. A browser follows that redirect; an API client stalls on an HTML login it cannot parse. I built a door only the wrong visitors had a key to. Auth has to match the consumer: SSO for humans in browsers, service tokens or WAF/IP rules for machines. The failure mode is inverted: the more automated your client, the worse it breaks, so the humans keep seeing "it works."
 
 ## Problem 3 — the rulebook that wasn't mine
 
-**Problem.** `~/.firstmate` looked like a sidecar — something running in the background — the way I'd once assumed a PID file meant a live process ([that trap, in the tunnel post](https://vianhanif.link/posts/your-pid-file-is-a-lie-what-cloudflare-tunnel-taught-me-about-process-supervision/)).
+**Problem.** `~/.firstmate` was a vendored checkout I assumed was a sidecar — something running, like the PID file I once mistook for a live process ([that trap, in the tunnel post](https://vianhanif.link/posts/your-pid-file-is-a-lie-what-cloudflare-tunnel-taught-me-about-process-supervision/)).
 
-**What I did.** Measured it instead of assuming. It was an 84 MB checkout with 273 scripts and no daemon; its real job was a 51 KB `AGENTS.md`, a tmux working directory, and some dead configs. I replaced it with my own [`vianhanif/agents`](https://github.com/vianhanif/agents) repo, cloned during the image build, its `AGENTS.md` copied to `~/.config/opencode` at boot. The image dropped 84 MB and 273 scripts, and sessions now open in `~/projects`. Then the image build failed: the repo's default branch is `master`, not `main` — a one-line fix.
+**What I did.** Measured instead of assuming: 84 MB, 273 scripts, no daemon. Its real job was a 51 KB `AGENTS.md`, a tmux working directory, and dead configs. Replaced it with my own pinned [`vianhanif/agents`](https://github.com/vianhanif/agents) repo, cloned at image build, `AGENTS.md` copied into `~/.config/opencode` at boot.
 
-**Finding.** "Sidecar" is an assumption, not a fact. Measure it. And pinning a SHA still pins the ref you resolve it from.
+**Finding.** "Sidecar" is a hypothesis, not a process. One command turned an 84 MB assumption into three files worth keeping. Measuring is cheaper than the belief it replaces — if you measure before you keep maintaining the thing.
 
 ## Final findings
 
-1. Test with the client you actually use; a server's own web UI proves nothing about its API.
-2. Match the auth to the consumer — interactive SSO for browsers, service tokens or WAF/IP rules for APIs.
-3. Measure before trusting a label: "sidecar" is a hypothesis, not a process.
-4. A pinned commit still resolves a ref; check the default branch your build assumes.
-5. Containment starts with least privilege — narrow credentials beat a permissions speed bump.
+1. Test with the client you actually use; a server's own web UI only proves it can talk to itself.
+2. Match auth to the consumer: SSO for browsers, service tokens or WAF/IP rules for APIs. Automated clients fail first and loudest.
+3. Measure before trusting a label — "sidecar" is a hypothesis, not a running process.
+4. Containment starts with least privilege: narrow credentials beat a permissions speed bump.
 
 ## What I haven't solved
 
-Containment, and I'm not going to pretend otherwise. My `permissions` block denies the agent editing `~/.config/**`, `~/.ssh/**`, and the usual env-dump commands (`printenv`, `env`, `cat /proc/*/environ`), but that's a speed bump, not a boundary. The part doing real work is scoped credentials: I dropped GitLab and AWS, so the box now holds only a GitHub token and the 9router keys. That's the trade I'm accepting for now — on my own agentic server, not a plan for anyone else's.
-
-One container, one rulebook, 84 MB lighter. I'll take it.
+Containment I'm still not done with. My `permissions` block denies editing `~/.config/**`, `~/.ssh/**`, and env-dump primitives (`printenv`, `env`, `cat /proc/*/environ`) — a speed bump, not a boundary. The real work is scoped credentials: I dropped GitLab and AWS, so the box holds only what it needs. One rulebook, nothing running I can't explain.
 
 → Full story: https://vianhanif.link/posts/rebuilding-my-agent-sandbox/
 
