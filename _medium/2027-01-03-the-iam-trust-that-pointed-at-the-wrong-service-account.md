@@ -15,7 +15,7 @@ Moving payment credentials out of Kubernetes Secrets sounds like a two-hour task
 
 I did this for two workloads: the tez-api services and the website. Their keys — Midtrans, Xendit, IRIS, VNPay — moved into AWS Secrets Manager, read through the Secrets Store CSI driver with IRSA, mounted as tmpfs files under `/run/secrets/payments/`. No secret value in Git, no Kubernetes Secret, no environment variable, and per-secret CloudTrail audit for free.
 
-**Problem one: I trusted the pod that mounts, not the pod that calls.** The mounted volume came up empty and the workload logs said nothing useful. My role's trust policy pointed at `system:serviceaccount:kube-system:secrets-store-csi-driver` — the driver DaemonSet whose `volumeMount` references the `SecretProviderClass`. But the driver only mounts. In our install the pod running the AWS SDK is the provider, which runs as `aws-secrets-store-csi-driver-provider` in the `aws-secrets-manager` namespace.
+**Problem one: I trusted the pod that mounts, not the pod that calls.** The volume never mounted, and the errors were explicit. The kubelet reported `FailedMount`, the SecretProviderClass failed to decode (`error unmarshaling JSON ... cannot unmarshal object into Go value of type []*provider.SecretDescriptor`), the provider logged `AccessDeniedException` on `secretsmanager:GetSecretValue` for `arn:aws:sts::…:assumed-role/ppweb-sqs-irsa/…`, and later `Access to KMS is not allowed`. My role's trust policy pointed at `system:serviceaccount:kube-system:secrets-store-csi-driver` — a ServiceAccount that didn't exist in `kube-system` — the driver DaemonSet whose `volumeMount` references the `SecretProviderClass`. But the driver only mounts. In our install the pod running the AWS SDK is the provider, which runs as `aws-secrets-store-csi-driver-provider` in the `aws-secrets-manager` namespace.
 
 **What I did.** I checked on the cluster which pod actually issues the `GetSecretValue` call, then corrected the Terraform module's namespace and service-account defaults so the trust names a pod that exists instead of one that never calls AWS.
 
@@ -27,11 +27,11 @@ I did this for two workloads: the tez-api services and the website. Their keys �
 
 **Finding.** Two layers: the provider's identity must be trusted, and the workload's identity must be authorized. A customer-managed key is a second gate — our key policy enumerates principals instead of delegating to IAM, so an IAM Allow on the secret alone doesn't grant the decrypt.
 
-**Problem three: the grant Terraform would have reverted.** To populate secrets during the migration I had granted myself an operator principal on the KMS key policy through the console, just for the apply window.
+**Problem three: the grant Terraform would have reverted.** To populate secrets during the migration I had added myself as an operator principal on the KMS key policy in Terraform (MR !3), just for the apply window.
 
 **What I did.** I removed it in code instead of a checklist: no operator principals, no `TemporaryOperatorUse` statement, and the example policy and runbook deleted so nobody reintroduces the window.
 
-**Finding.** An access window that exists only in the console drifts: the next `terraform apply` would quietly revert it, and nothing on disk would say why it had existed. If it matters, it belongs in the config that created it.
+**Finding.** An access window that lives outside the config drifts: the next `terraform apply` would quietly revert it, and nothing on disk would say why it had existed. If it matters, it belongs in the config that created it.
 
 ## Final findings
 
@@ -44,7 +44,7 @@ I did this for two workloads: the tez-api services and the website. Their keys �
 → Full story: https://vianhanif.link/posts/the-iam-trust-that-pointed-at-the-wrong-service-account/
 
 ## Tags for Medium
-aws, kubernetes, security, devops, secrets-management
+aws, kubernetes, security, technical, postmortem
 
 ## Publish Timing
 → Blog: January 3, 2027
