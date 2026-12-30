@@ -15,7 +15,7 @@ status: draft
 
 **What I did.** I added a separate `docker-compose.tailnet.yml` running a `caddy-tailnet` container, serving the dashboard and the opencode sandbox (plus, at first, the API). Stock Caddy has no Cloudflare DNS module, so I built a small custom image. Caddy issues Let's Encrypt certs over DNS-01 (`acme_dns cloudflare`) — proving domain ownership through DNS instead of a file on port 80 — so no inbound port 80 or 443 is needed. The private hostnames point at `100.90.85.116`, the Tailscale IP, a CGNAT address that is unroutable off the tailnet. Before binding Caddy I had to free `:443`: capture `tailscale serve status`, run `tailscale serve reset`, then start Caddy. The port binding is pinned to `${TAILNET_IP}:443`, never `0.0.0.0`. A `caddy-validate` CI workflow builds the image and runs `caddy validate` on both Caddyfiles, because stock Caddy's `validate` rejects the `acme_dns` directive.
 
-**Finding.** Two findings came from reading the config instead of assuming. First, I named the dashboard vhost `dashboard.vianhanif.link`, then renamed it to `9router-dashboard.vianhanif.link` — one DNS record recreated, one vhost renamed, for a name I should have gotten right the first time. Second, and bigger: the API was on the tailnet too, reverse-proxying to `9router-api:20127`. Everything private, everything on real certs — until I checked who actually calls the API. Warp and other CLI clients don't accept private, CGNAT, or tailnet IPs (the same reasoning recorded in PR #64), so a tailnet-only API is an API only my laptop can reach. I dropped the API vhost from the tailnet and left it on the Cloudflare Tunnel (`9router-tencent` → `caddy:80` → `9router-api`). Reconciling that surfaced hostname drift: `9routerapi.vianhanif.link` in the sample, `9router.vianhanif.link` in the live tunnel, `9router-api.vianhanif.link` as the fix. I picked the hyphenated one, updated the sample, and documented `cloudflared` as required rather than optional.
+**Finding.** Two findings came from reading the config instead of assuming. First, I named the dashboard vhost `dashboard.vianhanif.link`, then renamed it to `9router-dashboard.vianhanif.link` — one DNS record recreated, one vhost renamed, for a name I should have gotten right the first time. Second, and bigger: the API was on the tailnet too, reverse-proxying to `9router-api:20127`. Everything private, everything on real certs — until I checked who actually calls the API. Warp and other CLI clients don't accept private, CGNAT, or tailnet IPs (the same reasoning recorded in PR #64), so a tailnet-only API is an API only my laptop can reach. I dropped the API vhost from the tailnet and left it on the Cloudflare Tunnel (`9router-tencent` → `caddy:80` → `9router-api`). Reconciling that surfaced hostname drift: `9routerapi.vianhanif.link` in the sample, `9router.vianhanif.link` in the committed tunnel config, `9router-api.vianhanif.link` as the fix. I picked the hyphenated one, updated the sample, and documented `cloudflared` as required rather than optional.
 
 **Final findings.**
 1. Private networking is per-client: a tailnet only helps clients that can join it; CLI agents and CI runners can't dial CGNAT.
@@ -29,7 +29,7 @@ status: draft
 → Full story: https://vianhanif.link/posts/tailnet-tls-caddy-and-the-public-api-i-couldnt-make-private/
 
 ## Tags for Medium
-tailscale, caddy, cloudflare-tunnel, devops, self-hosting, infrastructure
+tunnel, infrastructure, 9router, technical
 
 ## Publish Timing
 → Blog series: January 12, 2027

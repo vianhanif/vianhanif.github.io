@@ -10,11 +10,11 @@ image:
 
 **Problem**
 
-Every 9router service was reachable one of two ways: through a Cloudflare Tunnel, or through Tailscale's `tailscale serve`, which owned `:443` and served a certificate that didn't match my private hostnames. Browsers warned on every visit. I wanted real, trusted certificates for my private hosts — without opening a single inbound port to the public internet.
+Every 9router service was reachable one of two ways: through a Cloudflare Tunnel, or Tailscale's `tailscale serve`, which owned `:443` and served a certificate that didn't match my private hostnames. Browsers warned on every visit. I wanted real, trusted certificates for my private hosts — without opening a single inbound port to the public internet.
 
 **What I did**
 
-I added a separate `docker-compose.tailnet.yml` running a `caddy-tailnet` container, serving the dashboard and the opencode sandbox (plus, at first, the API). Stock Caddy has no Cloudflare DNS module, so I built a small custom image. Caddy is configured with `acme_dns cloudflare`, which issues Let's Encrypt certs over DNS-01 — proving domain ownership through DNS records instead of a file on port 80. No inbound port 80/443 required.
+I added a separate `docker-compose.tailnet.yml` running a `caddy-tailnet` container, serving the dashboard and the opencode sandbox (plus, at first, the API). Stock Caddy has no Cloudflare DNS module, so I built a small custom image. Caddy is configured with `acme_dns cloudflare`, which issues Let's Encrypt certs over DNS-01 — proving ownership through DNS records, not a port-80 file. No inbound port 80/443 required.
 
 The private hostnames point at `100.90.85.116`, the Tailscale IP. That's a CGNAT address (carrier-grade NAT range), so it's unroutable off the tailnet. Before binding Caddy, I had to free `:443`: I captured `tailscale serve status`, ran `tailscale serve reset`, then started Caddy. The compose file pins the port binding to `${TAILNET_IP}:443` — never `0.0.0.0`. A `caddy-validate` workflow builds the image and runs `caddy validate` on both Caddyfiles, because stock Caddy's `validate` rejects the `acme_dns` directive outright.
 
@@ -24,7 +24,7 @@ Two findings came from reading the config instead of assuming. First, I named th
 
 Second, and bigger: the API was on the tailnet too, reverse-proxying to `9router-api:20127`. Everything private, everything on real certs. Then I checked who actually calls the API, and the answer was Warp and other CLI clients, which don't accept private, CGNAT, or tailnet IPs — the same reasoning I recorded in PR #64. A tailnet-only API is an API only my laptop can reach. So I dropped the API vhost from the tailnet and left it on the Cloudflare Tunnel — `9router-tencent` → `caddy:80` → `9router-api`.
 
-While reconciling that, I found the hostname had already drifted: `config.yml.example` said `9routerapi.vianhanif.link`, the live tunnel said `9router.vianhanif.link`, and the fix was `9router-api.vianhanif.link`. Three spellings of one host. I picked the hyphenated one, updated the sample, and documented `cloudflared` as required rather than optional — it is the only door the API's most important clients can walk through.
+While reconciling that, I found the hostname had already drifted: `config.yml.example` said `9routerapi.vianhanif.link`, the committed tunnel config still said `9router.vianhanif.link`, and the fix was `9router-api.vianhanif.link`. Three spellings of one host. I picked the hyphenated one, updated the sample, and documented `cloudflared` as required rather than optional — it is the only door the API's most important clients can walk through.
 
 **Final findings**
 
