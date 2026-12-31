@@ -12,13 +12,13 @@ status: draft
 
 I moved payment credentials to AWS Secrets Manager so they'd stop existing in Git, in Kubernetes Secrets, and in env vars. Then the pods couldn't mount the secrets — and the reason was two wrong assumptions about who authenticates to AWS when a CSI volume is mounted.
 
-Wrong identity. My trust policy named kube-system:secrets-store-csi-driver — a ServiceAccount that didn't exist in kube-system — the DaemonSet that mounts the volume. In our install the pod that actually runs the AWS SDK is the provider, aws-secrets-store-csi-driver-provider in the aws-secrets-manager namespace. The pod that mounts is not always the pod that calls. Find the caller before writing the trust.
+Wrong identity. My trust policy named kube-system:secrets-store-csi-driver — a ServiceAccount that didn't exist in kube-system. I caught it before rollout by checking which ServiceAccount the provider actually authenticates as. In our install the pod that runs the AWS SDK is the provider, aws-secrets-store-csi-driver-provider in the driver's namespace. The pod that mounts is not always the pod that calls. Find the caller before writing the trust.
 
-Wrong layer of authorization. The trust policy was only the first hop. The provider assumes the consumer role on the workload's behalf, so the fetch is authorized as that workload — each consumer role needs its own GetSecretValue plus KMS Decrypt on its customer-managed key. And because our key policy enumerates principals instead of delegating to IAM, an IAM allow alone wasn't enough.
+Wrong layer of authorization. The trust policy was only the first hop. Under IRSA the provider authenticates as the workload's service-account token and assumes the consumer role on its behalf, so the fetch is authorized as that workload — each consumer role needs its own GetSecretValue plus KMS Decrypt on its customer-managed key. And because our key policy enumerates principals instead of delegating to IAM, an IAM allow alone wasn't enough.
 
-Final lesson: trust and authorization are separate layers. Name the identity that makes the call, not the one that mounts; authorize the workload as well as the provider.
+Final lesson: trust and authorization are separate layers. Name the identity that makes the call, not the one that mounts; authorize the identity that reads the secret.
 
-Net: no secret values in Git or CI, tmpfs files only, syncSecret disabled, CloudTrail audit per secret. One mount, two identities — and only one of them was ever supposed to hold the key.
+Net: no secret values in Git or CI, tmpfs files only, no secretObjects, reads visible in CloudTrail. One mount, two identities — and only one of them was ever supposed to hold the key.
 
 #AWS #Kubernetes #Security #DevOps #SecretsManagement
 
