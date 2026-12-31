@@ -6,7 +6,7 @@ layout: post
 permalink: /posts/rebuilding-my-agent-sandbox/
 image:
   path: /assets/img/rebuilding-my-agent-sandbox.png
-  alt: "Title card: Rebuilding My Agent Sandbox — OpenCode V2, a Backfiring Lock, and One Rulebook"
+  alt: "Title card: Rebuilding My Agent Sandbox — OpenCode V2, a Cloudflare Access Lockout, and an 84 MB Rulebook"
 ---
 
 My agent sandbox is the box I demo and never maintain: one OpenCode container on a Tencent Cloud VPS, serving its web UI through a Cloudflare tunnel, every model call routed through [9router](https://github.com/vianhanif/9router). One afternoon, three things broke.

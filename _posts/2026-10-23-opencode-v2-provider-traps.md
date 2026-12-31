@@ -97,7 +97,7 @@ The durable form carries the credential:
 
 ```json
 "settings": {
-  "baseURL": "https://9router.vianhanif.link/v1",
+  "baseURL": "https://9router.<my-domain>/v1",
   "apiKey": "sk-..."
 }
 ```

@@ -1,5 +1,5 @@
 ---
-title: "The Tunnel"
+title: "Cloudflare Tunnel: Exposing My Local 9router to Warp Oz"
 date: 2026-06-24
 tags: [cloudflare, caddy, tunnel, infrastructure]
 ---
@@ -92,4 +92,4 @@ API costs dropped from ~$3/day to ~$0 (domain is $10/year). Iteration time went 
 
 Infrastructure should be boring. The tunnel is.
 
-I wrote about how Warp uses this endpoint in [Warp Came Back Around](/posts/warp-came-back-around/).
+I wrote about how Warp uses this endpoint in [Warp Oz + 9router: Why I Came Back to Warp](/posts/warp-came-back-around/).

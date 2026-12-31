@@ -1,5 +1,5 @@
 ---
-title: "Warp Tried to Sell Me AI Again"
+title: "Warp: A $20/mo Terminal I Walked Away From"
 date: 2026-05-20
 tags: [warp, ai, subscription, ade]
 ---

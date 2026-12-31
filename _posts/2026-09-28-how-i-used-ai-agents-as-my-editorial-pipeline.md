@@ -52,13 +52,13 @@ The AI wasn't my ghostwriter. It was my editorial team. I had the raw content �
 This post is about how I restructured two drafts into a 9-part series covering the full arc of building my custom ADE:
 
 1. **[Why I Left GitHub Copilot](/posts/why-i-left-github-copilot/)** — The privacy problem that started everything
-2. **[Warp Tried to Sell Me AI Again](/posts/warp-tried-to-sell-me-ai/)** — The subscription wall
+2. **[Warp: A $20/mo Terminal I Walked Away From](/posts/warp-tried-to-sell-me-ai/)** — The subscription wall
 3. **[OpenCode: The $10/mo TUI](/posts/opencode-ten-bucks/)** — Finding a tool that fit the budget
 4. **[The Tools I Built Around OpenCode](/posts/tools-i-built-around-opencode/)** — Building the gaps closed
-5. **[The Router My Colleague Showed Me](/posts/the-router-my-colleague-showed-me/)** — Discovering 9router
-6. **[What I Changed in 9router](/posts/what-i-changed-in-9router/)** — Forking and customizing the router
-7. **[The Tunnel](/posts/the-tunnel/)** — Making local AI reachable from the internet
-8. **[Warp Came Back Around](/posts/warp-came-back-around/)** — The platform caught up
+5. **[9router: The Router My Colleague Showed Me](/posts/the-router-my-colleague-showed-me/)** — Discovering 9router
+6. **[9router: Monorepo Split, Tiered Fallback, and the Combo System](/posts/what-i-changed-in-9router/)** — Forking and customizing the router
+7. **[Cloudflare Tunnel: Exposing My Local 9router to Warp Oz](/posts/the-tunnel/)** — Making local AI reachable from the internet
+8. **[Warp Oz + 9router: Why I Came Back to Warp](/posts/warp-came-back-around/)** — The platform caught up
 9. **[This Is My ADE](/posts/this-is-my-ade/)** — The anchor post
 
 ---

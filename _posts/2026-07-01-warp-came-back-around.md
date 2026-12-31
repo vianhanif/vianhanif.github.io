@@ -1,5 +1,5 @@
 ---
-title: "Warp Came Back Around"
+title: "Warp Oz + 9router: Why I Came Back to Warp"
 date: 2026-07-01
 tags: [warp, oz, orchestration, agents, run_agents]
 ---
@@ -8,7 +8,7 @@ I remember my first Warp trial ending with a shrug.
 
 A terminal with AI features — nice inline assistant, sure, but tied to yet another subscription. I'd already walked away from Copilot for the same reason. I wasn't about to sign up for another locked-in AI tool.
 
-I closed it and went back to OpenCode without a second thought (see [Warp Tried to Sell Me AI Again](/posts/warp-tried-to-sell-me-ai/)). This was around the time I was building `/delegate` — my homegrown multi-agent slash command — hacking orchestration on top of a TUI (a full-screen terminal UI). Warp wasn't on my radar.
+I closed it and went back to OpenCode without a second thought (see [Warp: A $20/mo Terminal I Walked Away From](/posts/warp-tried-to-sell-me-ai/)). This was around the time I was building `/delegate` — my homegrown multi-agent slash command — hacking orchestration on top of a TUI (a full-screen terminal UI). Warp wasn't on my radar.
 
 Then the announcements started.
 
@@ -22,7 +22,7 @@ I was surprised. And a little frustrated I hadn't seen it coming. But mostly —
 
 Two things pulled me back.
 
-**Custom provider support.** Warp wasn't locked to its own AI anymore. You could point it at any OpenAI-compatible endpoint — including [9router](https://github.com/vianhanif/9router). My custom fork with tiered fallback, token compression, and my entire cost architecture (I wrote up those changes in [What I Changed in 9router](/posts/what-i-changed-in-9router/)). Warp would handle the orchestration. 9router would handle the routing.
+**Custom provider support.** Warp wasn't locked to its own AI anymore. You could point it at any OpenAI-compatible endpoint — including [9router](https://github.com/vianhanif/9router). My custom fork with tiered fallback, token compression, and my entire cost architecture (I wrote up those changes in [9router: Monorepo Split, Tiered Fallback, and the Combo System](/posts/what-i-changed-in-9router/)). Warp would handle the orchestration. 9router would handle the routing.
 
 **Native orchestration.** The `run_agents` primitive. Not a bolt-on protocol over a tool system, but a first-class runtime where a lead agent spawns children, messages them, collects results, re-delegates. This was what `/delegate` tried to be, without the sequential-chain limitation.
 
@@ -36,7 +36,7 @@ There was one catch. Oz agents run in an isolated context — they can't reach `
 
 The flow: Warp agent hits `https://api.mydomain.com`, Cloudflare routes through an encrypted tunnel to `cloudflared` on my machine, which forwards to the 9router server on `localhost:20128`. The agent never knows the tunnel exists.
 
-I wrote the full tunnel story separately (see [The Tunnel](/posts/the-tunnel/)), but the punchline matters here: before the tunnel, I was hedging — running prompts twice, burning API credits. After the tunnel, every request hits my local server in under a second. Zero per-call cost.
+I wrote the full tunnel story separately (see [Cloudflare Tunnel: Exposing My Local 9router to Warp Oz](/posts/the-tunnel/)), but the punchline matters here: before the tunnel, I was hedging — running prompts twice, burning API credits. After the tunnel, every request hits my local server in under a second. Zero per-call cost.
 
 The cost economics sealed the deal. Oz orchestration is free — Warp's Free plan includes BYOK (bring your own key), so every request hits my own 9router endpoint with no per-call Warp charges. My only recurring costs: $10/month for OpenCode Go plus a yearly domain invoice. Free providers handle the fallback layers through 9router. No per-seat fee.
 

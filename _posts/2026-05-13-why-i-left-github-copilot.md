@@ -38,7 +38,7 @@ The search led me to two places: a $10/month TUI, and a terminal that came back 
 
 > **Update (July 2026):** The March 25 announcement included the opt-out toggle mentioned above. GitHub later clarified the specific label: "Allow GitHub to use my data for AI model training" in Settings > Copilot > Privacy. GitHub also confirmed that future interaction data won't be used after you opt out. Still opt-out rather than opt-in, which I still think is the wrong default, but if you stayed on Copilot this addresses the original concern.
 
-See [Warp Tried to Sell Me AI Again](/posts/warp-tried-to-sell-me-ai/) for what came next — and how I almost didn't give Warp a second chance. For the record, [OpenCode](/posts/opencode-ten-bucks/) came before Warp did, and it taught me more about what I actually needed from an AI coding tool.
+See [Warp: A $20/mo Terminal I Walked Away From](/posts/warp-tried-to-sell-me-ai/) for what came next — and how I almost didn't give Warp a second chance. For the record, [OpenCode](/posts/opencode-ten-bucks/) came before Warp did, and it taught me more about what I actually needed from an AI coding tool.
 
 ---
 
