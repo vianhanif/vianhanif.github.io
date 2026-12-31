@@ -8,15 +8,15 @@ image:
   alt: "Title card: The IAM Trust That Pointed at the Wrong Service Account"
 ---
 
-I moved payment credentials for two workloads — tez-api services and the website — out of Kubernetes Secrets into AWS Secrets Manager, mounted through the Secrets Store CSI driver with IRSA.
+I moved payment credentials for two workloads — a payment API service and its web frontend — out of Kubernetes Secrets into AWS Secrets Manager, mounted through the Secrets Store CSI driver with IRSA.
 
-The keys — Midtrans, Xendit, IRIS, VNPay — had lived in `k8s` Secrets and SOPS-encrypted files in Git. Goal: no secret in Git, no Kubernetes Secret, no env var — just tmpfs files under `/run/secrets/payments/`, with `secretObjects` disabled.
+The keys — several payment-provider credentials — had lived in `k8s` Secrets and SOPS-encrypted files in Git. Goal: no secret in Git, no Kubernetes Secret, no env var — just tmpfs files under `/run/secrets/`, with `secretObjects` disabled.
 
 It worked, eventually. Two assumptions about how the CSI driver authenticates got in the way, and both kept the durable lesson.
 
 ## Problem 1: I trusted the pod that mounts, not the pod that calls
 
-The volume never mounted. Errors were explicit: kubelet reported `FailedMount`; the SecretProviderClass failed to decode (`error unmarshaling JSON ... cannot unmarshal object into Go value of type []*provider.SecretDescriptor`); the provider logged `AccessDeniedException` on `secretsmanager:GetSecretValue` for `arn:aws:sts::…:assumed-role/ppweb-sqs-irsa/…`, then `Access to KMS is not allowed`. My trust policy pointed at `system:serviceaccount:kube-system:secrets-store-csi-driver` — a ServiceAccount that didn't exist in `kube-system`. The driver only mounts; the AWS SDK runs in the *provider* pod, `aws-secrets-store-csi-driver-provider` in `aws-secrets-manager`.
+The volume never mounted. Errors were explicit: kubelet reported `FailedMount`; the SecretProviderClass failed to decode (`error unmarshaling JSON ... cannot unmarshal object into Go value of type []*provider.SecretDescriptor`); the provider logged `AccessDeniedException` on `secretsmanager:GetSecretValue` for an assumed-role ARN ending in a legacy role name, then `Access to KMS is not allowed`. My trust policy pointed at `system:serviceaccount:kube-system:secrets-store-csi-driver` — a ServiceAccount that didn't exist in `kube-system`. The driver only mounts; the AWS SDK runs in the *provider* pod, `aws-secrets-store-csi-driver-provider` in `aws-secrets-manager`.
 
 **What I did.** Confirmed which pod issues the `GetSecretValue` call, then fixed our Terraform module's `csi_namespace` and `csi_service_account` defaults to name one that exists.
 
@@ -26,7 +26,7 @@ The volume never mounted. Errors were explicit: kubelet reported `FailedMount`; 
 
 The trust policy was only the first hop. Under IRSA the provider assumes the consumer role using the mounting pod's service-account token — so Secrets Manager authorizes the call as the workload, not the provider. Every consumer role needs `secretsmanager:GetSecretValue` on the secret and `kms:Decrypt` on its CMK; neither of ours had both.
 
-**What I did.** Created `tez-payments-irsa` scoped to the `tez-api-creds` secret ARN, attached the equivalent policy to the website's `ppweb-sqs-irsa` role (an SQS-era name that fronts its payment keys), and added `kms:Decrypt` for both to the key policy.
+**What I did.** Created a dedicated role scoped to exactly the payment secret's ARN, attached the equivalent policy to the frontend's pre-existing role (a name left over from an earlier queue integration), and added `kms:Decrypt` for both to the key policy.
 
 **Finding.** Trust and authorization are separate layers: trust the identity that assumes the role, authorize the identity that reads the secret. A customer-managed key adds a third gate — ours enumerates principals, so an IAM Allow on the secret alone doesn't grant decrypt.
 
