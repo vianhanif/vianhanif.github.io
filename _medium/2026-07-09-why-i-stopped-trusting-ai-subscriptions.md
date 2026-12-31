@@ -19,7 +19,7 @@ I left that afternoon. The trust broke in five minutes — and once broken, I co
 
 I went looking for alternatives. Warp had a beautiful terminal with inline AI completions — the kind of experience that feels like the future for the first hour. Then I hit the pricing page. AI features required the Build plan: $20/month for 1,500 credits, or you could bring your own API key to avoid Warp's metering entirely. Monthly. On top of everything else. Same model, different package.
 
-I uninstalled it that evening. Not angry — tired. Tired of every AI tool becoming a platform with pricing tiers. I wrote the full breakdown of that moment here: [Warp Tried to Sell Me AI Again](https://vianhanif.link/posts/warp-tried-to-sell-me-ai/).
+I uninstalled it that evening. Not angry — tired. Tired of every AI tool becoming a platform with pricing tiers. I wrote the full breakdown of that moment here: [Warp: A $20/mo Terminal I Walked Away From](https://vianhanif.link/posts/warp-tried-to-sell-me-ai/).
 
 OpenCode came next. A $10/month TUI that worked great — fast models, responsive CLI, solid output. I forgot I was paying per month. Then I hit the cap. OpenCode Go runs on a $60/month usage budget split across three rolling windows: $12 per 5 hours, $30 per week, $60 per month. Three weeks of heavy use and I was staring at a rate-limit error. The feature I was building could wait — but the resentment didn't.
 

@@ -68,7 +68,7 @@ Inside your `~/.config/opencode/opencode.json`:
       "package": "@opencode/ai/providers/openai-compatible-responses",
       "models": { "General": { "name": "General" } },
       "settings": {
-        "baseURL": "https://9router.vianhanif.link/v1",
+        "baseURL": "https://9router.<my-domain>/v1",
         "apiKey": "sk-..."
       }
     }

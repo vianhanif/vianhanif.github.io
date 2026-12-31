@@ -32,7 +32,7 @@ I didn't want a smarter chatbot. I wanted an environment where agents were nativ
 
 That's not what OpenCode was built for. I knew it. But the TUI wall was a clue I couldn't ignore: the architecture of the tool was constraining how I could work. The ceiling wasn't the model quality. It was the interface itself.
 
-That realization sent me back to reconsider tools I'd dismissed — including the one I talk about in [Warp Tried to Sell Me AI Again](/posts/warp-tried-to-sell-me-ai/). [The Tools I Built Around OpenCode](/posts/tools-i-built-around-opencode/) covers everything I bolted onto OpenCode while trying to make it into what I needed.
+That realization sent me back to reconsider tools I'd dismissed — including the one I talk about in [Warp: A $20/mo Terminal I Walked Away From](/posts/warp-tried-to-sell-me-ai/). [The Tools I Built Around OpenCode](/posts/tools-i-built-around-opencode/) covers everything I bolted onto OpenCode while trying to make it into what I needed.
 
 > *Thanks to [Aries Maulana](https://github.com/ariesmaulana) for sharing OpenCode Go with me.*
 

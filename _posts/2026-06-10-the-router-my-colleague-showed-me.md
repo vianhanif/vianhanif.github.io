@@ -1,5 +1,5 @@
 ---
-title: "The Router My Colleague Showed Me"
+title: "9router: The Router My Colleague Showed Me"
 date: 2026-06-10
 tags: [9router, router, ai, provider]
 ---
@@ -38,7 +38,7 @@ The monorepo was the first thing I tackled. Next.js monolith, routing engine and
 
 So the monorepo split became the first change after forking: the API server (Hono) got its own workspace, the dashboard (Next.js) another, the CLI got esbuild bundling. The best way to understand something is to take it apart.
 
-See [The Tools I Built Around OpenCode](/posts/tools-i-built-around-opencode/) for what led here. See [What I Changed in 9router](/posts/what-i-changed-in-9router/) for what happened next.
+See [The Tools I Built Around OpenCode](/posts/tools-i-built-around-opencode/) for what led here. See [9router: Monorepo Split, Tiered Fallback, and the Combo System](/posts/what-i-changed-in-9router/) for what happened next.
 
 ---
 

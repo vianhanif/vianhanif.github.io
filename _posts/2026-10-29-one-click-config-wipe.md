@@ -91,7 +91,7 @@ content.replace(/\/\/.*$/gm, "")   // don't do this
 That eats the `//` in every URL:
 
 ```jsonc
-"baseURL": "https://9router.vianhanif.link/v1"
+"baseURL": "https://9router.<my-domain>/v1"
 // becomes
 "baseURL": "https:
 ```

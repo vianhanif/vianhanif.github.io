@@ -14,7 +14,7 @@ My agent sessions run overnight, so I didn't see the failures live — I woke up
 ```bash
 $ curl -sS -o /dev/null -w '%{http_code} %{time_total}\n' -m 10 \
     -H "Authorization: Bearer $ROUTER9_GATEWAY_KEY" \
-    https://9router.vianhanif.link/api/mcp-gateway
+    https://9router.<my-domain>/api/mcp-gateway
 200 0.258
 ```
 
