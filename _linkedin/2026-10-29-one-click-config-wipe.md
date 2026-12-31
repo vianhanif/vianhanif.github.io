@@ -1,11 +1,11 @@
 ---
-layout: page
+layout: post
 title: "One Trailing Comma, One Wiped Config: A Data-Loss Bug in 9router's OpenCode Writer"
 date: 2026-10-29
 linked_posts:
   - /posts/one-click-config-wipe/
   - /posts/opencode-v2-provider-traps/
-medium_post: https://medium.com/@vianhanif/[slug]
+medium_post: https://medium.com/@vianhanif/one-click-config-wipe
 status: draft
 ---
 
@@ -38,7 +38,7 @@ Never write back a document you couldn't read.
 
 # Comment (First Comment)
 
-Full story on Medium → https://medium.com/@vianhanif/[slug]
+Full story on Medium → https://medium.com/@vianhanif/one-click-config-wipe
 
 ---
 
@@ -47,6 +47,6 @@ Full story on Medium → https://medium.com/@vianhanif/[slug]
 - [ ] Schedule via Fedica for D+1 (blog/Medium publish day + 1)
   - Post text-only (no links in main body)
   - CTA: teaser ends with a rule, not a question
-  - Comment: "Full story on Medium → https://medium.com/@vianhanif/[slug]"
+  - Comment: "Full story on Medium → https://medium.com/@vianhanif/one-click-config-wipe"
   - Schedule comment to post immediately after LinkedIn post goes live
   - Wait 10-15 minutes before engaging with comments

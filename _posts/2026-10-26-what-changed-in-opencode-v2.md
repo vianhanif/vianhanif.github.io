@@ -1,11 +1,12 @@
 ---
-title: "What Changed in OpenCode V2"
+title: "OpenCode V2 Explained: One Server, Portable Sessions, Custom Providers"
 date: 2026-10-26
 tags: [opencode, tooling, explainer, architecture]
 layout: post
+permalink: /posts/what-changed-in-opencode-v2/
 ---
 
-I already wrote about [the decision to move from OpenCode V1 to V2](/posts/opencode-v2-upgrade-decision/) and about [a config bug that bit me on the other side](/posts/opencode-v2-provider-traps/). This is the part I skipped: what actually changed. Plain language, one story, no feature table.
+I already wrote about [the decision to move from OpenCode V1 to V2](/posts/opencode-v2-upgrade-decision/) and about [a config bug that bit me on the other side](/posts/opencode-v2-provider-traps/). This is the part I skipped: what actually changed, in plain language — the shift from a server you ran by hand to one that stays open, and what that buys you. One story, no feature table.
 
 ## The Story: A Drive-Through and a Workshop
 
@@ -107,7 +108,7 @@ Skills matter because they're **loaded on demand** — the workshop doesn't read
 
 MCP servers, plugins, and HTTP APIs exist if you want them — but they're optional. For most people, `opencode run "prompt"` in the terminal is enough. For the rest: MCP lets your agent talk to external systems with OAuth handled; the HTTP server lets you script it; editor plugins and a web interface exist if you want the workshop in VS Code or a browser. None of that breaks if you ignore it.
 
-One thing went the other way, and it's the only real step back: **V2 doesn't run LSP.** It still reads your `lsp` config without complaining, but it won't start language servers or surface their diagnostics. If the agent needs to see type errors or lint, pipe that output in yourself — it isn't a setting you're missing.
+One thing went the other way, and it's the only real step back: **V2 doesn't run LSP (Language Server Protocol).** It still reads your `lsp` config without complaining, but it won't start language servers or surface their diagnostics. If the agent needs to see type errors or lint, pipe that output in yourself — it isn't a setting you're missing.
 
 The point is: **the workshop stays open whether you walk in the front door or use a side entrance.** The server runs; your work is where you left it; you pick the provider. Everything else is elaboration.
 

@@ -1,5 +1,5 @@
 ---
-layout: page
+layout: post
 title: "What Changed in OpenCode V2"
 date: 2026-10-26
 linked_posts:
@@ -14,7 +14,7 @@ status: draft
 
 Most technical writing about OpenCode V2 leads with the feature list. This is the plain-language version.
 
-Imagine a drive-through. You order, the kitchen builds the whole meal from scratch, and you leave. Next customer: the kitchen tears down and rebuilds. V1 was like that — every `opencode` command started from zero, packing away your session.
+Imagine a drive-through. You order, the kitchen builds the whole meal from scratch, and you leave. Next customer: the kitchen tears down and rebuilds. V1 was like that — the server was yours to start, and every moved path packed your session away.
 
 Now imagine your own workshop. The bench still has yesterday's half-finished shelf. The tools are on the pegboard. The coffee is still warm. You walk in, pick up where you stopped, and nothing gets packed away when you leave.
 

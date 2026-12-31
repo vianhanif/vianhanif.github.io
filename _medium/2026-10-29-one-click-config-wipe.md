@@ -1,5 +1,5 @@
 ---
-layout: page
+layout: post
 title: "One Trailing Comma, One Wiped Config: A Data-Loss Bug in 9router's OpenCode Writer"
 date: 2026-10-29
 linked_posts:
@@ -22,9 +22,9 @@ The damage is proportional to how much you've configured, and it's silent: the r
 
 I found it while writing a changelog entry for [an unrelated fix in the same file](https://vianhanif.link/posts/opencode-v2-provider-traps/). Describing the write path made me read it line by line, which no amount of testing had made me do — my own config has no comments, so the bug never fired on my machine.
 
-The fix was deletion: stop having two parsers, route the write path through the JSONC-aware reader. That required the reader to strip comments too, with a string-aware regex, because a naive `//` strip eats the `//` in `https://` and turns your `baseURL` into `"https:`. Then I made the set and delete paths symmetric so no branch can reintroduce the bare parse.
+The fix was deletion: stop having two parsers, route the write path through the JSONC-aware reader. That required the reader to strip comments too, with a string-aware regex, because a naive `//` strip eats the `//` in `https://` and turns your `baseURL` into `"https:`. Then I made the set and delete helpers symmetric so the main write path reads through the shared parser. `PATCH` and `DELETE` still parse directly — they now fail the request instead of writing.
 
-Testing a destructive path was the interesting part. A preview deploy answers "did the artifact change?" — not "would this have deleted your config?" So I wrote a unit suite around read-modify-write semantics: existing keys survive an update, comments survive a write, trailing commas parse, a missing file still initialises. A destructive path needs a harness, not a look.
+Testing a destructive path was the interesting part. A preview deploy answers "did the artifact change?" — not "would this have deleted your config?" So I wrote a unit suite around read-modify-write semantics: existing keys survive an update, the data survives a write even when the file has comments (the comments themselves are re-serialised away), trailing commas parse, a missing file still initialises. A destructive path needs a harness, not a look.
 
 Rules I now apply to any config writer: a parse failure is never "start fresh"; never write back a document you couldn't read; back up and write atomically; assume the file is JSONC; and keep exactly one parser per file.
 

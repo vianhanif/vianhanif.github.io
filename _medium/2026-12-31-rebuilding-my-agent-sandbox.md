@@ -1,6 +1,6 @@
 ---
-layout: page
-title: "Rebuilding My Agent Sandbox: OpenCode V2, a Backfiring Lock, and One Rulebook"
+layout: post
+title: "Rebuilding My Agent Sandbox: OpenCode V2, a Cloudflare Access Lockout, and an 84 MB Rulebook"
 date: 2026-12-31
 linked_posts:
   - /posts/rebuilding-my-agent-sandbox/

@@ -1,8 +1,9 @@
 ---
-title: "Rebuilding My Agent Sandbox: OpenCode V2, a Backfiring Lock, and One Rulebook"
+title: "Rebuilding My Agent Sandbox: OpenCode V2, a Cloudflare Access Lockout, and an 84 MB Rulebook"
 date: 2026-12-31
 tags: [opencode, 9router, infrastructure, technical, postmortem]
 layout: post
+permalink: /posts/rebuilding-my-agent-sandbox/
 image:
   path: /assets/img/rebuilding-my-agent-sandbox.png
   alt: "Title card: Rebuilding My Agent Sandbox — OpenCode V2, a Backfiring Lock, and One Rulebook"

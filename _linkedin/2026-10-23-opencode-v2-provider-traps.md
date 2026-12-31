@@ -1,12 +1,12 @@
 ---
-layout: page
+layout: post
 title: "OpenCode V2 + 9router: 9 Traps in a Custom Provider Setup"
 date: 2026-10-23
 linked_posts:
   - /posts/opencode-v2-provider-traps/
   - /posts/one-click-config-wipe/
   - /posts/opencode-v2-upgrade-decision/
-medium_post: https://medium.com/@vianhanif/[slug]
+medium_post: https://medium.com/@vianhanif/opencode-v2-provider-traps
 status: draft
 ---
 
@@ -37,7 +37,7 @@ Field notes from the rest of the list:
 
 # Comment (First Comment)
 
-Full story on Medium → https://medium.com/@vianhanif/[slug]
+Full story on Medium → https://medium.com/@vianhanif/opencode-v2-provider-traps
 
 ---
 
@@ -46,6 +46,6 @@ Full story on Medium → https://medium.com/@vianhanif/[slug]
 - [ ] Schedule via Fedica for D+1 (blog/Medium publish day + 1)
   - Post text-only (no links in main body)
   - CTA: list format performs well for saves/shares
-  - Comment: "Full story on Medium → https://medium.com/@vianhanif/[slug]"
+  - Comment: "Full story on Medium → https://medium.com/@vianhanif/opencode-v2-provider-traps"
   - Schedule comment to post immediately after LinkedIn post goes live
   - Wait 10-15 minutes before engaging with comments

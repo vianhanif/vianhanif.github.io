@@ -1,5 +1,5 @@
 ---
-layout: page
+layout: post
 title: "OpenCode V2 + 9router: 9 Traps in a Custom Provider Setup"
 date: 2026-10-23
 linked_posts:
