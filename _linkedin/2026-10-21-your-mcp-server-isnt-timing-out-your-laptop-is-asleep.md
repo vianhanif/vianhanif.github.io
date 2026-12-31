@@ -1,5 +1,5 @@
 ---
-layout: page
+layout: post
 title: "Your MCP Server Isn't Timing Out. Your Laptop Is Asleep."
 date: 2026-10-21
 linked_posts:

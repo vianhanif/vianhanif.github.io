@@ -1,11 +1,11 @@
 ---
-layout: page
+layout: post
 title: "What Changed in OpenCode V2"
 date: 2026-10-26
 linked_posts:
   - /posts/what-changed-in-opencode-v2/
   - /posts/opencode-v2-upgrade-decision/
-medium_post: https://medium.com/@vianhanif/[slug]
+medium_post: https://medium.com/@vianhanif/what-changed-in-opencode-v2
 status: draft
 ---
 
@@ -15,7 +15,7 @@ Most tech writing about OpenCode V2 leads with a feature list.
 
 Here's the plain-language version: imagine a drive-through where the kitchen tears down after every order vs. your own workshop where the bench still has yesterday's half-finished shelf.
 
-OpenCode V1 was the drive-through. Every command started from zero.
+OpenCode V1 was the drive-through. You ran the server yourself, and a moved folder orphaned your work.
 
 V2 is the workshop. One background server runs. Your session is remembered. Your work is where you left it. And you pick which model provider to point it at — Anthropic, OpenAI, a custom endpoint, a local model, whatever.
 
@@ -29,7 +29,7 @@ Most people never need the elaboration. They just want the server to stay open.
 
 # Comment (First Comment)
 
-Full story on Medium → https://medium.com/@vianhanif/[slug]
+Full story on Medium → https://medium.com/@vianhanif/what-changed-in-opencode-v2
 
 ---
 
@@ -38,6 +38,6 @@ Full story on Medium → https://medium.com/@vianhanif/[slug]
 - [ ] Schedule via Fedica for D+1 (blog/Medium publish day + 1)
   - Post text-only (no links in main body)
   - CTA: teaser ends with plain hook
-  - Comment: "Full story on Medium → https://medium.com/@vianhanif/[slug]"
+  - Comment: "Full story on Medium → https://medium.com/@vianhanif/what-changed-in-opencode-v2"
   - Schedule comment to post immediately after LinkedIn post goes live
   - Wait 10-15 minutes before engaging

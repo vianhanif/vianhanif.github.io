@@ -11,7 +11,7 @@ I noticed OpenCode quietly published their V2 release. As someone running V1 acr
 
 The announcement showed up on the docs homepage ([opencode.ai](https://opencode.ai/)): "New OpenCode v2 is now available," linking to [opencode.ai/v2](https://opencode.ai/v2). No press release, no changelog email — just a changelog page at [opencode.ai/changelog](https://opencode.ai/changelog). Very much an OpenCode thing.
 
-I was curious because V1 had been solid but had a natural ceiling around session management, especially after environment changes. I'd already written about one episode: recovering 181 sessions from SQLite after a laptop swap, which meant remapping project IDs and normalizing subpaths by hand. In V1, a session was bound to exact paths and project IDs, so any shift orphaned data.
+I was curious because V1 had been solid but had a natural ceiling around session management, especially after environment changes. I'd already written about one episode: recovering 163 sessions from SQLite after a laptop swap, which meant remapping the old home directory and path in one SQL update. In V1, a session was bound to exact paths and project IDs, so any shift orphaned data.
 
 V2's docs hinted at structural changes worth understanding before I jumped.
 

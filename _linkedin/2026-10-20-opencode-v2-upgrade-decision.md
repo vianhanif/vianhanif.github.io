@@ -1,11 +1,11 @@
 ---
-layout: page
+layout: post
 title: "OpenCode V2: Deciding to Upgrade and the Journey There"
 date: 2026-10-20
 linked_posts:
   - /posts/opencode-v2-upgrade-decision/
   - /posts/saving-opencode-sessions-after-laptop-swap/
-medium_post: https://medium.com/@vianhanif/[slug]
+medium_post: https://medium.com/@vianhanif/opencode-v2-upgrade-decision
 status: draft
 ---
 
@@ -35,7 +35,7 @@ My session history has been the recurring pain point across two laptop setups. V
 
 # Comment (First Comment)
 
-Full story on Medium → https://medium.com/@vianhanif/[slug]
+Full story on Medium → https://medium.com/@vianhanif/opencode-v2-upgrade-decision
 
 ---
 
@@ -44,6 +44,6 @@ Full story on Medium → https://medium.com/@vianhanif/[slug]
 - [ ] Schedule via Fedica for D+1 (blog/Medium publish day + 1)
   - Post text-only (no links in main body)
   - CTA: teaser ends with a hook
-  - Comment: "Full story on Medium → https://medium.com/@vianhanif/[slug]"
+  - Comment: "Full story on Medium → https://medium.com/@vianhanif/opencode-v2-upgrade-decision"
   - Schedule comment to post immediately after LinkedIn post goes live
   - Wait 10-15 minutes before engaging with comments

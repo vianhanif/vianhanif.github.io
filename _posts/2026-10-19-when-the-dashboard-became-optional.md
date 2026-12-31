@@ -1,11 +1,12 @@
 ---
-title: "When the Dashboard Became Optional"
+title: "Making the 9router Dashboard Optional with Docker Compose Profiles"
 date: 2026-10-19
 tags: [9router, docker, orchestration, ade, technical]
 layout: post
+permalink: /posts/when-the-dashboard-became-optional/
 ---
 
-The VPS was at 65% disk. Two weeks after I moved the 9router stack to Tencent, I ran `df -h` almost as a reflex and stared at the number. Nothing on this box should be growing. No user uploads. No production logs worth mentioning. It's a proxy for my own LLM traffic and a dashboard I check maybe once a week.
+The VPS was at 65% disk. Two weeks after I moved the 9router stack — a Next.js dashboard, a standalone API, Caddy, and a Cloudflare tunnel, four containers on one 40GB box — to Tencent, I ran `df -h` almost as a reflex and stared at the number. Nothing on this box should be growing. No user uploads. No production logs worth mentioning. It's a proxy for my own LLM traffic and a dashboard I check maybe once a week.
 
 25GB used. On a 40GB disk. Something was wrong.
 

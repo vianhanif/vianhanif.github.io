@@ -1,6 +1,6 @@
 ---
-layout: page
-title: "When the Dashboard Became Optional"
+layout: post
+title: "Making the 9router Dashboard Optional with Docker Compose Profiles"
 date: 2026-10-19
 linked_posts:
   - /posts/when-the-dashboard-became-optional/

@@ -7,7 +7,7 @@ layout: post
 
 ## Wrong Layer
 
-The MCP gateway to my dev tools kept failing. Status: `failed`. Error: `Request timed out`.
+My MCP (Model Context Protocol) gateway to my dev tools kept failing. Status: `failed`. Error: `Request timed out`. The client was a MacBook on battery — and the sleep settings, not the network, turned out to be the cause.
 
 My agent sessions run overnight, so I didn't see the failures live — I woke up to a pile of them in `opencode mcp list`. The obvious move was blaming the network. I didn't, at first — I could hit the same endpoint by hand and it answered instantly:
 
@@ -170,7 +170,7 @@ sudo env PATH=$PATH:/usr/local/bin /usr/local/lib/node_modules/pm2/bin/pm2 start
 You need to run it with sudo. Two things happen, and the second one is a trap:
 
 ```
-[PM2] Writing init configuration in /Users/pid-user/Library/LaunchAgents/pm2.PID-Alvian.plist
+[PM2] Writing init configuration in /Users/pid-user/Library/LaunchAgents/pm2.pid-user.plist
 Warning: Expecting a LaunchDaemons path since the command was run as root. Got LaunchAgents instead.
 ```
 
@@ -187,8 +187,8 @@ Could not find service "com.PM2" in domain for user gui: 502
 No `com.PM2`. The agent is not in your GUI domain, so it never runs at your login — it runs as root at boot, where your pm2 socket isn't. Two commands to fix it:
 
 ```bash
-sudo chown "$(whoami):staff" ~/Library/LaunchAgents/pm2.PID-Alvian.plist
-launchctl bootstrap gui/$(id -u) ~/Library/LaunchAgents/pm2.PID-Alvian.plist
+sudo chown "$(whoami):staff" ~/Library/LaunchAgents/pm2.pid-user.plist
+launchctl bootstrap gui/$(id -u) ~/Library/LaunchAgents/pm2.pid-user.plist
 $ launchctl list | grep -i pm2
 540	0	application.PM2Bar.app.D6AF2613-...
 99123	0	com.PM2
