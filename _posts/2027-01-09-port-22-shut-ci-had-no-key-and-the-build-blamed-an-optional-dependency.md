@@ -12,9 +12,9 @@ On December 28 I hardened my VPS firewall to tailnet-only — a tailnet being Ta
 
 ## Problem one: port 22 stopped answering
 
-Deploy runs `52369304581` and `52369106117` both died at the first SSH step: `dial tcp <TENCENT_HOST>:22: i/o timeout`. That timeout was the whole diagnosis. I had set `ufw` to `22/tcp ALLOW 100.64.0.0/10` with `INPUT DROP` — SSH open only to the tailnet. GitHub-hosted runners are not on my tailnet, so their packets to the public IP were dropped, silently. A refused connection means something answered and said no; a timeout means nothing answered at all. Production stayed on the previous images; only my pipeline lost its keys.
+Deploy runs `52369304581` and `52369106117` both died at the first SSH step: `dial tcp <DEPLOY_HOST>:22: i/o timeout`. That timeout was the whole diagnosis. I had set `ufw` to `22/tcp ALLOW 100.64.0.0/10` with `INPUT DROP` — SSH open only to the tailnet. GitHub-hosted runners are not on my tailnet, so their packets to the public IP were dropped, silently. A refused connection means something answered and said no; a timeout means nothing answered at all. Production stayed on the previous images; only my pipeline lost its way in.
 
-**What I did.** [PR #66](https://github.com/vianhanif/9router-deploy/pull/66) adds a `tailscale/github-action@v3` step right after checkout — `authkey: secrets.TS_AUTHKEY`, `tags: tag:ci` — so the runner is on the tailnet before any SSH step, with `TENCENT_HOST` pointing at the tailnet IP. The public IP stays blocked.
+**What I did.** [PR #66](https://github.com/vianhanif/9router-deploy/pull/66) adds a `tailscale/github-action@v3` step right after checkout — `authkey: secrets.<TAILNET_AUTH_KEY>`, `tags: tag:ci` — so the runner is on the tailnet before any SSH step, and set the deploy host secret to the tailnet IP (a separate manual step). The public IP stays blocked.
 
 **Finding.** A firewall rule is also an auth decision. Closing a door is only safe once the caller you still need has a key — and if you didn't provision one, the failure shows up as a hang, not a rejection, because the packet was dropped before anything could say no. That asymmetry is the diagnostic: `timeout` is a drop, `refused` is a decision.
 
@@ -27,9 +27,9 @@ Module not found: Can't resolve '@aws-sdk/credential-providers'
 > Build failed because of webpack errors
 ```
 
-The Dockerfile copies only `package.json` and runs `npm install`. `@aws-sdk/credential-providers` sits in 9router's `optionalDependencies` — npm treats those as best-effort, so a missing optional package is not an install failure. The package was absent after a successful install (`added 544 packages`), and nothing failed loudly until webpack tried to resolve it. The same failure had appeared once before, an October run where the same commit built fine eleven minutes later — so it was a transient registry flake, and there was no lockfile to make `npm ci` an option.
+The Dockerfile copies only `package.json` and runs `npm install`. `@aws-sdk/credential-providers` sits in 9router's `optionalDependencies` — npm treats those as best-effort, so a missing optional package is not an install failure. The package was absent after a successful install (`added 544 packages`), and nothing failed loudly until webpack tried to resolve it. The same failure had appeared once before, an October run where the same commit built fine eleven minutes later — so it was likely a transient registry/resolution flake; no fetch error was logged, and there was no lockfile to make `npm ci` an option.
 
-**What I did.** [PR #67](https://github.com/vianhanif/9router-deploy/pull/67) pins fetch retries and backoff, then adds a guard that `require.resolve`s the packages the app actually imports and re-installs them `--no-save` if absent, failing loudly at install time. The build went green.
+**What I did.** [PR #67](https://github.com/vianhanif/9router-deploy/pull/67) pins fetch retries and backoff, then adds a guard that `require.resolve`s a pinned list of load-bearing packages and re-installs them `--no-save` if absent, failing loudly at install time. The build went green.
 
 **Finding.** "Optional" describes how npm installs a package, not whether the build can live without it. The real dependency graph is whatever your code imports — and an optional edge that is actually load-bearing is a gap the installer will never flag for you. An install step that verifies the imports it can't survive without turns a late, confusing webpack error into an early, readable one.
 
