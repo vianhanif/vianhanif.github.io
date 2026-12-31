@@ -4,17 +4,18 @@
   {%- unless page.collection == 'linkedin' or page.collection == 'medium' -%}
     {%- if publish_ok -%}
       {%- assign target_slug = include.slug | default: page.slug -%}
+<span class="analytics-count text-muted small text-nowrap{% if include.badge_class %} {{ include.badge_class }}{% endif %}"><i class="fas fa-eye fa-fw me-1" aria-hidden="true"></i><span class="analytics-count-value" data-slug="{{ target_slug | escape }}"></span></span>
 <script>
 (function() {
   var endpoint = '{{ site.analytics_beacon.endpoint | escape }}';
   var slug = '{{ target_slug | escape }}';
-  var el = document.currentScript?.parentElement || document.getElementById('analytics-stats-' + slug);
-  fetch(endpoint + '/a/v/' + slug)
-    .then(function(r){ return r.json(); })
-    .then(function(d){
-      if (el) el.innerHTML = '<span class="analytics-count" title="Unique visitors">' + (d.unique_visitors || 0) + '</span>';
-    })
-    .catch(function(){ /* silent */ });
+  var el = document.currentScript.previousElementSibling;
+  var val = el && el.querySelector('.analytics-count-value');
+  if (!val) return;
+  fetch(endpoint + '/a/v/' + encodeURIComponent(slug))
+    .then(function(r){ if (!r.ok) throw new Error(r.status); return r.json(); })
+    .then(function(d){ val.textContent = d.unique_visitors || 0; })
+    .catch(function(){ el.remove(); });
 })();
 </script>
     {%- endif -%}
