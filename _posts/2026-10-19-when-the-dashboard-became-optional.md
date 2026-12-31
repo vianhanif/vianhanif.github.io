@@ -2,7 +2,7 @@
 title: "When the Dashboard Became Optional"
 date: 2026-10-19
 tags: [9router, docker, orchestration, ade, technical]
-layout: page
+layout: post
 ---
 
 The VPS was at 65% disk. Two weeks after I moved the 9router stack to Tencent, I ran `df -h` almost as a reflex and stared at the number. Nothing on this box should be growing. No user uploads. No production logs worth mentioning. It's a proxy for my own LLM traffic and a dashboard I check maybe once a week.

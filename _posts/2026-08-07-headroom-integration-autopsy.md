@@ -2,7 +2,7 @@
 title: "Debugging 9router Headroom: The Silent 404 That Masked a Version Mismatch"
 date: 2026-08-07
 tags: [9router, postmortem, technical]
-layout: page
+layout: post
 ---
 
 I found Headroom in a random LinkedIn post. It looked great — a compression proxy that sits between your app and the LLM providers, strips redundant context, saves tokens. The pitch was compelling. I wanted it.

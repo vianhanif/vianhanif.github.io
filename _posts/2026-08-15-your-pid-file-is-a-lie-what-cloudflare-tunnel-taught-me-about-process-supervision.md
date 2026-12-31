@@ -2,7 +2,7 @@
 title: "Your PID File Is a Lie: What Cloudflare Tunnel Taught Me About Process Supervision"
 date: 2026-08-15
 tags: [9router, postmortem, technical]
-layout: page
+layout: post
 ---
 
 Two ways to start the same server. One worked. The other gave me Bad Gateway. They ran the same code, listened on the same port, used the same config.

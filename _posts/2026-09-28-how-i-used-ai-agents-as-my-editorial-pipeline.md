@@ -2,7 +2,7 @@
 title: "How I Used AI Agents As My Editorial Pipeline"
 date: 2026-09-28
 tags: [agents, writing, workflow, ade]
-layout: page
+layout: post
 ---
 
 Two drafts. One tried to squeeze six months of tooling decisions into a single 3,000-word post — Copilot, OpenCode, 9router, Warp — and collapsed under the weight. The other was a flat walkthrough of a tunnel setup that never explained why anyone should care. Both had strong material buried under structural problems. I ran them through an AI editorial pipeline.
