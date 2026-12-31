@@ -62,5 +62,5 @@ Untouched by policy: `_config.yml`, `.github/workflows/*`, `_includes/analytics-
 - Empty badge (icon only) is visible until the fetch resolves, then the number appears. No skeleton/spinner by design (no new CSS).
 - Zero-visit posts render `0`; backend errors hide the badge entirely, so failures are silent by design (matches previous behaviour).
 - Same slug appearing twice on one page (e.g. promoted post + related) issues two fetches; each targets its own badge, no DOM collision.
-- Detail page: the badge span repeats `text-muted small` already applied by the `.analytics-stats` wrapper — visually identical, just redundant classes.
+- Detail page: badge now sits in the post meta row (right group, beside read-time, `ms-1` gap) instead of a `.analytics-stats` block below the content; the old wrapper is removed.
 - Tags/categories pages deliberately not wired (out of scope).
