@@ -13,7 +13,7 @@ status: draft
 
 A few days ago my laptop broke — some keyboard keys stopped working — and the office swapped it for a spare. Re-setting up my workspace meant SSH keys, dotfiles, git config, the lot. Somewhere in that re-setup, git's identity fell through the cracks: my history filled up with commits authored by the new laptop's username.
 
-Nothing was broken, but nothing looked right either — and in any shared repo, the author field is the artifact you leave behind. I keep two real identities: a GitLab work account (`alvian.hanif@pasarpolis.com`) and a GitHub account (`alvian524@gmail.com`). I'd never had to think about this before — the swap forced me to rebuild my setup, and it made the problem visible.
+Nothing was broken, but nothing looked right either — and in any shared repo, the author field is the artifact you leave behind. I keep two real identities: a GitLab work account (`work@example.com`) and a GitHub account (`alvian524@gmail.com`). I'd never had to think about this before — the swap forced me to rebuild my setup, and it made the problem visible.
 
 The fix turned out to be structural. My repositories were already grouped by intent: work-GitLab, work-GitHub, and personal-GitHub folders. Git's [conditional includes](https://git-scm.com/docs/git-config#_conditional_includes) let me map each folder to the right identity file, so any repo inside a folder inherits the correct `user.name` and `user.email` automatically. My GitHub identity is mine everywhere — the axis that actually mattered was GitLab vs GitHub.
 

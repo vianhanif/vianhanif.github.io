@@ -13,7 +13,7 @@ A request hits five microservices. Something breaks. You open five terminal tabs
 
 It works. Barely. And it doesn't scale past two services.
 
-I lived that for months on a cluster of interconnected services — the kind where a single user action ripples through `agent-service` → `tez-api` → a worker → back out. Every bug report started with tab-spamming.
+I lived that for months on a cluster of interconnected services — the kind where a single user action ripples through `agent-service` → `payments-api` → a worker → back out. Every bug report started with tab-spamming.
 
 Existing tools (Loki, K9s, Stern) solve this differently — dashboards, configs, labels. I wanted something simpler: here are my apps, give me all the logs. From my laptop, no setup.
 
