@@ -1,6 +1,6 @@
 ---
 layout: page
-title: "The 60-Second Timeout That Was Two 30-Second Attempts"
+title: "9router: A 60-Second Timeout That Was Two Retried 30-Second Attempts"
 date: 2027-01-15
 linked_posts:
   - /posts/the-60-second-timeout-that-was-two-30-second-attempts/
@@ -11,7 +11,7 @@ status: draft
 
 ## Content to Copy
 
-Requests to my 9router API — a self-hosted LLM proxy that fans model traffic out to a chain of upstream providers — were failing right around 60 seconds, and the logs handed me a clean label: `ttft_timeout`. I saw a time-to-first-token setting configured below 60 seconds and assumed the ceiling was simply too tight.
+Requests to my 9router API — a self-hosted LLM proxy that fans model traffic out to a chain of upstream providers — were failing right around 60 seconds. This is a debugging write-up: what the timeout actually was, why the retry logic made it worse, and the one-condition fix. The logs handed me a clean label — `ttft_timeout`, a time-to-first-token timeout, on the `/v1/responses` endpoint — and I saw a time-to-first-token setting configured below 60 seconds. I assumed the ceiling was simply too tight.
 
 Neither assumption held. Before changing any number I pulled a 48-hour log window and counted. A grep over the gateway's structured request logs showed `ttft_timeout` 40 times, 38 of them on `/v1/responses`. The failures clustered in short windows and landed almost all on `/v1/responses`, and every timeout I could attribute came from one combo — a route that tries several upstream models in order until one answers — sending very large prompts (up to roughly 855k characters of input) to slow upstream models.
 

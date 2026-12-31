@@ -1,6 +1,6 @@
 ---
 layout: page
-title: "The 60-Second Timeout That Was Two 30-Second Attempts"
+title: "9router: A 60-Second Timeout That Was Two Retried 30-Second Attempts"
 date: 2027-01-15
 linked_posts:
   - /posts/the-60-second-timeout-that-was-two-30-second-attempts/
@@ -10,7 +10,7 @@ status: draft
 
 # LinkedIn Post (Text-Only, Teaser)
 
-My API kept failing at the 60-second mark. The logs even gave me a tidy label for it. I checked the config, found a timeout ceiling below 60s, and assumed I just needed to tune that number.
+My 9router API — a self-hosted LLM proxy that routes requests across upstream providers — kept failing at the 60-second mark. The logs even gave me a tidy label for it: a time-to-first-token timeout. I checked the config, found a timeout ceiling below 60s, and assumed I just needed to tune that number.
 
 Wrong on both counts. There was no single 60-second timeout. It was a 30-second timeout followed by a retry — two full windows before the fallback could even try.
 
