@@ -12,7 +12,7 @@ image:
 
 Requests to my 9router API — a self-hosted LLM proxy that fans model traffic out to a chain of upstream providers — kept failing right around the 60-second mark. The logs gave me a tidy label: `ttft_timeout` on `/v1/responses`. I checked the config, saw a time-to-first-token ceiling configured below 60 seconds, and did what I usually do — assumed the ceiling was the thing I needed to tune.
 
-It wasn't. Before changing a number I pulled a 48-hour log window and counted. A grep over the gateway's structured request logs showed `ttft_timeout` 40 times. The failures clustered in short windows and landed almost all on one path, and every timeout I could attribute came from one combo — a route that tries several upstream models in order until one answers — sending very large prompts, up to roughly 855k characters of input, to a slow upstream model.
+It wasn't. Before changing a number I pulled a 48-hour log window and counted. A grep over the gateway's structured request logs showed `ttft_timeout` 40 times, 38 of them on `/v1/responses`. The failures clustered in short windows and landed almost all on `/v1/responses`, and every timeout I could attribute came from one combo — a route that tries several upstream models in order until one answers — sending very large prompts, up to roughly 855k characters of input, to slow upstream models.
 
 That concentration pointed at one specific kind of request hitting a wall, not random flakiness.
 
@@ -24,7 +24,7 @@ So the "60-second timeout" was never one 60-second timeout. It was 30 seconds, t
 
 That retry was doing nothing useful. A TTFT timeout means the upstream never produced a first byte within the window. For a given model and a given payload, a slow first token is deterministic — retrying the same request against the same slow model just buys a second full timeout window. Worse, the combo router only falls back to the next model after the executor returns an error, so the retry was actively delaying the fallback that would have succeeded.
 
-I weighed the alternatives before touching code. Raising the attempt timeout to 60 seconds would let the slow model eventually finish, but the two-attempt worst case climbs to 120 seconds, and it still wouldn't fall back any sooner. Reordering the combo to put a faster model first was a manual data change that could drift. Only fail-fast attacked the actual defect.
+I weighed the alternatives before touching code. Raising the attempt timeout to 60 seconds might let a slow model finish (observed ~63s first byte), but the two-attempt worst case climbs to 120 seconds, and it still wouldn't fall back any sooner. Reordering the combo to put a faster model first was a manual data change that could drift. Only fail-fast attacked the actual defect.
 
 The fix was one condition: classify `ttft_timeout` as non-retryable. Transient upstream errors still retry; a deterministic timeout fails fast so the combo router can move to the next candidate immediately. The test that used to assert "attempted twice" now asserts a single upstream call. It shipped as [PR #22](https://github.com/vianhanif/9router-api/pull/22) and was pinned into the deploy in [PR #68](https://github.com/vianhanif/9router-deploy/pull/68). The deploy went out with the pinned commit and the service came back healthy; the remaining check is whether these failures now surface as a fallback at the first 30-second window instead of the second.
 
@@ -40,6 +40,6 @@ The fix was one condition: classify `ttft_timeout` as non-retryable. Transient u
 
 - [PR #22 — fail fast on ttft_timeout so the combo router falls back immediately](https://github.com/vianhanif/9router-api/pull/22)
 - [PR #68 — pin 9router-api to the fail-fast commit](https://github.com/vianhanif/9router-deploy/pull/68)
-- [changelog/20261230-ROUTER-021-ttft-fail-fast.md](https://github.com/vianhanif/9router-api/blob/master/changelog/20261230-ROUTER-021-ttft-fail-fast.md)
-- [changelog/20260814-ROUTER-001-auto-retry-guard.md — the original retry design](https://github.com/vianhanif/9router-api/blob/master/changelog/20260814-ROUTER-001-auto-retry-guard.md)
+- [Fail fast on ttft_timeout — changelog](https://github.com/vianhanif/9router-api/blob/master/changelog/20261230-ROUTER-021-ttft-fail-fast.md)
+- [Auto-retry guard — the original retry design (changelog)](https://github.com/vianhanif/9router-api/blob/master/changelog/20260814-ROUTER-001-auto-retry-guard.md)
 - [9router-api repository](https://github.com/vianhanif/9router-api)
