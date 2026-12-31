@@ -10,11 +10,11 @@ status: draft
 
 # LinkedIn Post (Text-Only, Teaser)
 
-I put my lab on a tailnet with real Let's Encrypt certs — no inbound ports, Caddy doing DNS-01 through Cloudflare. Everything looked tidy: private, encrypted, validated in CI.
+I fronted my private hosts with real Let's Encrypt certs — no inbound ports, Caddy doing DNS-01 through Cloudflare. Everything looked tidy: private, encrypted, validated in CI.
 
 Then I checked who actually calls my API. Warp and other CLI clients reject CGNAT and tailnet IPs. A tailnet-only API is an API only my own laptop can reach.
 
-So I kept the Caddy tailnet front door for the dashboard and the opencode sandbox, and left the API on the Cloudflare Tunnel — the one door I'd been treating as optional was the only one my tools could walk through. While reconciling the config I also found the same hostname spelled three different ways across the committed tunnel config and the example file.
+So I kept the Caddy tailnet front door for the dashboard and the opencode sandbox, and left the API dual-homed on the Cloudflare Tunnel — the one door I'd been treating as optional was the only one non-browser CLI clients could walk through. While reconciling the config I also found the same hostname spelled three different ways across the committed tunnel config and the example file.
 
 What I did: built a tailnet-only Caddy image with the Cloudflare DNS module, bound it explicitly to the tailnet IP (never `0.0.0.0`), added a CI step that validates the configs with the same image, and documented `cloudflared` as required instead of optional.
 
