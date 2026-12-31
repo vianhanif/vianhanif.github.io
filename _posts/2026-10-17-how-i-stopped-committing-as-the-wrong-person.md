@@ -1,5 +1,5 @@
 ---
-title: "How I Stopped Committing as the Wrong Person"
+title: "How I Fixed Commits Authored as the Wrong Git Identity"
 date: 2026-10-17
 tags: [personal, technical]
 layout: post
@@ -11,7 +11,7 @@ A few days ago my laptop broke — some keyboard keys stopped working — so the
 
 The proof showed up in the log: every commit I'd made since the swap said the same thing — my new laptop's username. Not my GitLab handle. Not my GitHub handle. Just the local account I logged into macOS with.
 
-Nothing was broken — the commits pushed fine. But it didn't look clean, and in any shared repo, the author field is the artifact you leave behind. I keep two identities: a GitLab work account (`alvian.r.hanif` / `alvian.hanif@pasarpolis.com`) and a GitHub account (`vianhanif` / `alvian524@gmail.com`). I'd never had to think about this before — the swap forced me to rebuild my setup, and it made the problem visible.
+Nothing was broken — the commits pushed fine. But it didn't look clean, and in any shared repo, the author field is the artifact you leave behind. I keep two identities: a GitLab work account (`work-username` / `work@example.com`) and a GitHub account (`vianhanif` / `alvian524@gmail.com`). I'd never had to think about this before — the swap forced me to rebuild my setup, and it made the problem visible.
 
 The stakes were simple: I didn't want work commits carrying the wrong identity, and I didn't want to scrub git history later — rewriting history is a one-way door. I wanted to make the mistake impossible, not just less likely.
 
@@ -24,8 +24,8 @@ I created two identity files, one per account:
 ```text
 # ~/.gitconfig-gitlab
 [user]
-    name = alvian.r.hanif
-    email = alvian.hanif@pasarpolis.com
+    name = work-username
+    email = work@example.com
 ```
 
 ```text

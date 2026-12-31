@@ -9,13 +9,13 @@ layout: post
 
 You know the drill.
 
-A request hits five microservices. Something breaks. You open five terminal tabs — `kubectl logs -f pod/foo-abc123`, `kubectl logs -f pod/foo-xyz789` — and scan back and forth, trying to build a mental timeline.
+A request hits five microservices, each one a pod on the same Kubernetes (K8s) cluster. Something breaks. You open five terminal tabs — `kubectl logs -f pod/foo-abc123`, `kubectl logs -f pod/foo-xyz789` — and scan back and forth, trying to build a mental timeline.
 
 It works. Barely. And it doesn't scale past two services.
 
-I lived that for months on a cluster of interconnected services — the kind where a single user action ripples through `agent-service` → `tez-api` → a worker → back out. Every bug report started with tab-spamming.
+I lived that for months on a cluster of interconnected services — the kind where a single user action ripples through `agent-service` → `payments-api` → a worker → back out. Every bug report started with tab-spamming.
 
-Existing tools (Loki, K9s, Stern) solve this differently — dashboards, configs, labels. I wanted something simpler: here are my apps, give me all the logs. From my laptop, no setup.
+Existing tools (Loki, K9s, Stern) solve this differently — dashboards, configs, labels. I wanted something simpler: here are my apps, give me all the logs. From my laptop, one cluster, no setup.
 
 ## From Bash Script to Real Tool
 
@@ -79,7 +79,7 @@ The UX iterations were worth it. Each step was small, none were optional.
 
 The hardest part of writing terminal tooling is resisting the UI impulse. No dashboards, no config files, no servers — just a binary and `kubectl` on `$PATH`. That constraint forced clarity. Every feature had to earn its place.
 
-One morning a deployment went sideways. I ran `multilogs -s 30m -e`, watched the error timeline across five services in one window, spotted the ordering problem in 90 seconds. No tabs, no scanning. Shipped the fix and closed the incident.
+One morning a deployment went sideways. I ran `multilogs -s 30m -e core-api core-worker`, watched the error timeline across five services in one window, spotted the ordering problem in 90 seconds. No tabs, no scanning. Shipped the fix and closed the incident.
 
 The tool that gets out of the way is the one you actually use.
 

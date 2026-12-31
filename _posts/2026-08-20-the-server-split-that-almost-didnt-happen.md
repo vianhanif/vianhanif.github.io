@@ -1,13 +1,13 @@
 ---
-title: "The Server Split That Almost Didn't Happen"
+title: "Running 9router's API Server Without the Dashboard"
 date: 2026-08-20
 tags: [9router, technical, architecture]
 layout: post
 ---
 
-The first import was the first failure: 'ERR_MODULE_NOT_FOUND'. The code wouldn't even boot.
+9router ships as one Next.js process: the API server and the dashboard together. I wanted the API server to run on its own — lightweight, headless, no dashboard UI — importing from upstream instead of forking it. The code wouldn't even boot at first: the first import was the first failure, `ERR_MODULE_NOT_FOUND`.
 
-But back up. Three months ago I wrote about the [monorepo split](/posts/what-i-changed-in-9router/). API server, dashboard, CLI — three workspaces instead of one blob. That was the starting point.
+But back up. Two months ago I wrote about the [monorepo split](/posts/what-i-changed-in-9router/). API server, dashboard, CLI — three workspaces instead of one blob. That was the starting point.
 
 The next step was obvious: run the API server without the dashboard. Lightweight mode. You're hitting `/v1/chat/completions`, not `/dashboard/combos`. But they're the same process. That bothered me.
 
@@ -33,7 +33,7 @@ The architecture that finally worked:
 
 ```
 9router-api/               ← my new repo
-├── server.ts              # Express, ~290 lines
+├── server.ts              # Express, ~570 lines
 ├── tsconfig.json          # @/ → 9router/src, open-sse/*
 └── src/
     └── exports.js         # Re-exports from 9router
@@ -152,7 +152,7 @@ app.post('/v1/chat/completions', (req, res) => wrapExpressRequest(req, res, hand
 
 It was the final "almost didn't happen" hurdle.
 
-## Two Modes
+## Modes & Commands
 
 | Mode | Command | Memory |
 |------|---------|--------|
@@ -180,7 +180,7 @@ The API server isn't a fork; it's a separate repo that imports from upstream 9ro
 
 The dashboard still runs full Next.js. When I'm at my desk, I want the UI — console log page, combo editor, provider management. All of it works in dashboard mode.
 
-The split is optional. That's the point. The 9router-api repo has no history of its own — it exists to consume 9router's history.
+The split is optional. That's the point.
 
 ---
 

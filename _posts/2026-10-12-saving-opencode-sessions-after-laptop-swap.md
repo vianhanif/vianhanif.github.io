@@ -64,6 +64,8 @@ SET directory = '/Users/pid-user', path = 'Users/pid-user'
 WHERE directory = '/Users/pid-alvian';
 ```
 
+OpenCode stores `path` without a leading slash; `directory` keeps it.
+
 One statement. All 163 sessions remapped. The old `directory` filter returned zero, the new one returned everything, and the CLI listed all 27 top-level sessions.
 
 ## What I'd Take From It

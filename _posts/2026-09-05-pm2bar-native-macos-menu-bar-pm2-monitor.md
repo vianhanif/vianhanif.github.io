@@ -1,11 +1,11 @@
 ---
-title: "PM2Bar: Get `pm2 list` Visibility Without the Terminal"
+title: "PM2Bar: Get pm2 list Visibility Without the Terminal"
 date: 2026-09-05
 tags: [pm2, macos, appkit, tooling]
 layout: post
 ---
 
-You switched to pm2. Your processes crash less. But now you have a new problem.
+I built PM2Bar, a native macOS menu bar app that shows `pm2 list` status — process name, status, CPU, memory — without opening a terminal. It started with a habit I picked up after switching to pm2 for process supervision: checking `pm2 list` constantly.
 
 In my [last post](/posts/your-pid-file-is-a-lie-what-cloudflare-tunnel-taught-me-about-process-supervision/), I traced a Bad Gateway to a PID file that had been lying to me for days. The fix was pm2 — it would restart crashes automatically, log everything, and I'd never orphan a server on a port again.
 
@@ -44,7 +44,7 @@ The core is 355 lines of Swift in a single file (`PM2MenuBarDelegate.swift`). Tw
 
 **LoginItemManager** wraps `SMAppService.mainApp` (macOS 13+). Its `register()`/`unregister()` survive system reboots so PM2Bar comes back up alongside pm2's own `pm2 startup`. On macOS 14+, the login item requires System Settings approval — the menu shows a yellow note when `SMAppService.mainApp.status == .requiresApproval`.
 
-## The Process( ) Lifecycle
+## The `Process()` Lifecycle
 
 95% of the code in this project is UI plumbing — `NSMenu`, `NSAttributedString`, `NSStatusItem`. The actual work happens in `PM2Model.fetch()`, which is 22 lines of Swift that spawn `pm2 list --no-color` and parse the output. Those 22 lines took the most debugging.
 
@@ -152,7 +152,7 @@ let memIdx = statusIdx + 2
 
 Two hours of debugging a `??` in the CPU column taught me that pm2's table isn't a specification — it's an implementation detail. Parsing it by position is fragile. Parsing it by keyword anchor is resilient.
 
-## The Result (Part 2)
+## The Result
 
 ![PM2Bar menu bar dropdown](/static/images/pm2-screenshot.png)
 
