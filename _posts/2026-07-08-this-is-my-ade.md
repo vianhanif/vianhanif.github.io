@@ -1,14 +1,15 @@
 ---
-title: "This Is My ADE"
+title: "This Is My ADE: The Agentic Development Environment I Built in Six Months"
 date: 2026-07-08
 tags: [ade, warp, 9router, orchestration, personal]
+layout: post
 ---
 
-I hit send on a prompt. Watched the spinner. Started calculating — was I past the cap yet? Three weeks into the billing cycle, OpenCode Go had hit its limit. I'd been conditioned to expect the error.
+I hit send on a prompt. Watched the spinner. Started calculating — was I past the cap yet? Three weeks into the billing cycle, OpenCode Go — my OpenCode subscription — had hit its limit. I'd been conditioned to expect the error.
 
 The spinner stopped. Code appeared. No error.
 
-The request had routed through [9router](https://github.com/vianhanif/9router)'s fallback chain — from my paid subscription, through a cheap API, to a free provider. Compressed by the headroom proxy. Delivered in under a second. I didn't notice the provider swap. The router handled it silently.
+The request had routed through [9router](https://github.com/vianhanif/9router)'s fallback chain — from my paid subscription, through a cheap API, to a free provider. Delivered in under a second. I didn't notice the provider swap. The router handled it silently.
 
 That's when I realized the stack had become invisible.
 
@@ -16,7 +17,7 @@ I hadn't planned for that moment. Six months earlier I'd been staring at a rate-
 
 Somewhere along the way, the ladders became infrastructure.
 
-It took six months to get here. The Hono server starts in 200ms. Routing config lives in `~/.ai/combos.json` — model tiers with fallback strategies, token compression, multiple accounts per provider in round-robin. The tunnel at `https://api.mydomain.com` routes through Cloudflare to cloudflared on my machine, forwarding to localhost:20128. The Hono server manages the tunnel lifecycle, headroom proxy, provider connections. Everything runs from a SQLite database in `~/.9router/`. No external databases. No cloud services.
+It took six months to get here. The Hono server starts in 200ms. Routing config lives in `~/.ai/combos.json` — model tiers with fallback strategies, token compression, multiple accounts per provider in round-robin. The tunnel at `https://api.mydomain.com` routes through Cloudflare to cloudflared on my machine, forwarding to localhost:20128. The Hono server manages the tunnel lifecycle and provider connections. Everything runs from a SQLite database in `~/.9router/`. No external databases. No cloud services.
 
 The entire runtime footprint fits in one directory.
 
@@ -40,9 +41,9 @@ I've probably spent 80 hours on this stack. That's two working weeks, scattered 
 
 OpenCode is an appliance. This is a chassis. One works out of the box. The other lets you swap every component.
 
-What started with a rate-limit error and a refusal to accept that a subscription should control when I can code became something larger. Six posts, four infrastructure layers, two tool migrations, zero subscriptions that lock me in. Every layer is mine to own, swap, or replace.
+What started with a rate-limit error and a refusal to accept that a subscription should control when I can code became something larger. Nine posts, four infrastructure layers, two tool migrations, zero subscriptions that lock me in. Every layer is mine to own, swap, or replace.
 
-**The best AI development environment is the one you can take apart and rebuild.** That was the thesis of [Why I Left GitHub Copilot](/posts/why-i-left-github-copilot/). Six posts later, I mean it more than I did then.
+**The best AI development environment is the one you can take apart and rebuild.** That was the thesis of [Why I Left GitHub Copilot](/posts/why-i-left-github-copilot/). Eight posts later, I mean it more than I did then.
 
 And if I decide tomorrow that Warp isn't the right shell, or 9router isn't the right router, or I want to switch from OpenAI-compatible to Anthropic-native — nothing else breaks.
 

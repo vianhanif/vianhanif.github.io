@@ -1,5 +1,5 @@
 ---
-layout: page
+layout: post
 title: "Your PID File Is a Lie: What Cloudflare Tunnel Taught Me About Process Supervision"
 date: 2026-08-15
 linked_posts:
@@ -9,7 +9,7 @@ status: draft
 
 # LinkedIn Post (Text-Only, Teaser)
 
-Two ways to start the same server. Same code. Same config. Same port. One worked. The other returned 502 Bad Gateway through my Cloudflare Tunnel.
+Two ways to start the same 9router server. Same code. Same config. Same port. One worked. The other returned 502 Bad Gateway through my Cloudflare Tunnel.
 
 The difference was invisible.
 

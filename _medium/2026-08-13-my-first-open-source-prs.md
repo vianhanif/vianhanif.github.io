@@ -1,6 +1,6 @@
 ---
-layout: page
-title: "I Opened My First Open Source PRs. None of Them Are Merged Yet."
+layout: post
+title: "My First Open Source PRs: Four 9router Fixes, None Merged Yet"
 date: 2026-08-13
 linked_posts:
   - /posts/my-first-open-source-prs/
@@ -11,7 +11,7 @@ status: draft
 
 ## Content to Copy
 
-I've been writing software professionally for years, but somehow I had never really contributed to an open-source project. I'd used plenty of them — forked them, patched them, built things on top of them. But opening a pull request and asking the original maintainers to merge my code? That was new.
+I've been writing software professionally for years, but somehow I had never really contributed to an open-source project — until this month, when I opened PRs against 9router, the AI router I run every day. I'd used plenty of them — forked them, patched them, built things on top of them. But opening a pull request and asking the original maintainers to merge my code? That was new.
 
 The opening came from someone else's work. A developer named bloodf had built the MCP Gateway dashboard for [9router](https://github.com/decolua/9router) — an AI gateway I run locally. He wanted it merged into upstream 9router. I offered to help make that happen.
 

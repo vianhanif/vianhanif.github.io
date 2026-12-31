@@ -9,10 +9,10 @@ My Warp agent stopped talking to 9router.
 
 Quick background: 9router is my AI routing layer — a Hono server that proxies LLM requests through fallback providers. It runs locally via a Cloudflare tunnel. Warp agents (Oz agents in the terminal) send chat completion requests through that tunnel to reach it.
 
-The setup: Warp has a custom LLM route pointed at my Cloudflare tunnel — `https://9router.vianhanif.link/v1/chat/completions`. It had been working. Then one day, every request bounced with:
+The setup: Warp has a custom LLM route pointed at my Cloudflare tunnel — `https://9router.<my-domain>/v1/chat/completions`. It had been working. Then one day, every request bounced with:
 
 ```
-POST "https://9router.vianhanif.link/v1/chat/completions": 403 Forbidden
+POST "https://9router.<my-domain>/v1/chat/completions": 403 Forbidden
 ```
 
 No configuration changes. Nothing obvious. Just dead.
@@ -39,7 +39,7 @@ I checked what was running:
 
 Three cloudflared processes. Two running the same config-based tunnel. One running as root with a different token — likely spawned by 9router's dashboard tunnel feature at some point. The Homebrew launchd service was also loaded, running cloudflared with *zero arguments*, which immediately crashed with exit code 1.
 
-The custom launchd service with the correct config existed at `~/Library/LaunchAgents/com.local-tunnel.cloudflared` but was never loaded. It had the right command and the right ingress rules mapping `9router.vianhanif.link` to `localhost:20128`. It just wasn't running.
+The custom launchd service with the correct config existed at `~/Library/LaunchAgents/com.local-tunnel.cloudflared` but was never loaded. It had the right command and the right ingress rules mapping `9router.<my-domain>` to `localhost:20128`. It just wasn't running.
 
 Killed everything, unloaded the broken Homebrew service, bootstrapped the correct one. Tunnel connected. `/health` returned 200.
 
@@ -54,12 +54,12 @@ Cloudflare's WAF and Bot Management inspect incoming requests and decide what to
 The fix was a Cloudflare Custom WAF Skip rule:
 
 ```
-(http.host eq "9router.vianhanif.link" and starts_with(http.request.uri.path, "/v1/"))
+(http.host eq "9router.<my-domain>" and starts_with(http.request.uri.path, "/v1/"))
 ```
 
 Set to Skip → All Remaining Rules. This tells Cloudflare to bypass WAF, Bot Management, Security Level — everything — for LLM API traffic on my tunnel hostname.
 
-That fixed it.
+That fixed it — as a temporary diagnostic stopgap, not a fix to keep. The rule turns off Cloudflare's protections for every `/v1/` request, authenticated or not, so I removed it once auth moved into the app (see below).
 
 ## Two Bugs, One Meltdown
 
@@ -67,7 +67,7 @@ The first bug was infrastructure rot: a tunnel held together by luck, with three
 
 The second bug was Cloudflare's own security blocking a legitimate client. This was invisible as long as the tunnel was down — both curl and Warp failed together. It only surfaced after I fixed the tunnel, because curl worked and Warp didn't. If I'd stopped at "tunnel fixed, problem solved," I'd have missed half the issue.
 
-After the debugging session, I switched to a cleaner solution: 9router already has an API key feature built in. Toggle it on in the dashboard, generate a key, add it to Warp's LLM route config. No WAF bypass needed. The tunnel stays open to everyone, Cloudflare security stays intact, and only authenticated requests get through at the application level. The right place to do auth anyway.
+After the debugging session, I switched to a cleaner solution: 9router already has an API key feature built in. Toggle it on in the dashboard, generate a key, add it to Warp's LLM route config. No WAF bypass needed — I deleted the skip rule. The tunnel stays open to everyone, Cloudflare security stays intact, and only authenticated requests get through at the application level. The right place to do auth anyway.
 
 The lesson: a 403 at the application layer doesn't mean your application threw it. The infrastructure between your client and your server has more authority to say "no" than your server code does.
 

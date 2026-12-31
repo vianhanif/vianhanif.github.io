@@ -1,11 +1,11 @@
 ---
-title: "I Opened My First Open Source PRs. None of Them Are Merged Yet."
+title: "My First Open Source PRs: Four 9router Fixes, None Merged Yet"
 date: 2026-08-13
 tags: [9router, open-source, workflow, agents]
 layout: post
 ---
 
-I've been writing software professionally for years, but somehow I had never really contributed to an open-source project.
+I've been writing software professionally for years, but somehow I had never really contributed to an open-source project — until this month, when I opened PRs against 9router, the AI router I run every day.
 
 I've used plenty of them. Forked them. Patched them. Built things on top of them. But opening a pull request and asking the original maintainers to merge my code? That was new.
 
@@ -58,5 +58,5 @@ That's the part I didn't understand before I tried.
 ### Sources
 - [MCP Gateway dashboard PR #2234 by bloodf](https://github.com/decolua/9router/pull/2234)
 - [Grant normalization fix — bloodf/9router PR #2](https://github.com/bloodf/9router/pull/2)
-- [Upstream merge v0.5.50 — bloodf/9router PR #1](https://github.com/bloodf/9router/pull/1)
+- [Upstream merge v0.5.55 — bloodf/9router PR #1](https://github.com/bloodf/9router/pull/1)
 - [fix(open-sse) PR #3069](https://github.com/decolua/9router/pull/3069) · [fix(headroom) PR #3066](https://github.com/decolua/9router/pull/3066) · [fix(headroom) PR #3065](https://github.com/decolua/9router/pull/3065) · [feat(combos) PR #3062](https://github.com/decolua/9router/pull/3062)

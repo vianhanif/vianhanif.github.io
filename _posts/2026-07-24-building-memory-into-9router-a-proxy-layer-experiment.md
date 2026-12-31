@@ -15,7 +15,7 @@ LLMs are stateless by design. Each conversation is a clean slate. For chatbots, 
 
 I managed context manually for months — pasting summaries, referencing past decisions, re-explaining my setup. The AI could solve hard problems but couldn't remember I'd already tried option A last Tuesday and ruled it out.
 
-Other people had noticed this. [Hermes Agent](https://github.com/nousresearch/hermes-agent) — an experimental memory layer from Nous Research — used bounded files, character limits, and system prompt injection to give LLMs persistent context. Clean design, but Hermes was built for one specific editor. I wanted memory that followed me across tools, across sessions, without each tool needing to implement it separately.
+Other people had noticed this. [Hermes Agent](https://github.com/nousresearch/hermes-agent) — a self-improving agent from Nous Research — keeps its memory in bounded `MEMORY.md` and `USER.md` files with character limits, injected into the system prompt. Clean design, but that memory lives inside one specific agent. I wanted memory that followed me across tools, across sessions, without each tool needing to implement it separately.
 
 That's when I noticed the layer underneath everything.
 

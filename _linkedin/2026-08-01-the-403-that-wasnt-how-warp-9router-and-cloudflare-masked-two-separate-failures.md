@@ -1,5 +1,5 @@
 ---
-layout: page
+layout: post
 title: "The 403 That Wasn't: How Warp, 9router, and Cloudflare Masked Two Separate Failures"
 date: 2026-08-01
 linked_posts:
@@ -19,7 +19,7 @@ First bug: I had three cloudflared processes running at once — two running the
 
 Fixed the tunnel. Tested Warp again. Still 403.
 
-Second bug: Cloudflare's WAF was silently blocking Warp's agent traffic. Curl gets a pass. Warp's programmatic headers and cloud-egress IP get blocked. A WAF skip rule fixed it, and I later switched to 9router's built-in API key auth — the right place to do auth anyway.
+Second bug: Cloudflare's WAF was silently blocking Warp's agent traffic. Curl gets a pass. Warp's programmatic headers and cloud-egress IP get blocked. A temporary WAF skip rule fixed it. I later switched to 9router's built-in API key auth — the right place to do auth anyway — and removed the skip rule.
 
 A 403 at the application layer doesn't mean your application threw it. The infrastructure between your client and your server has more authority to say "no" than your server code does.
 
