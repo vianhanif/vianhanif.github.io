@@ -1,6 +1,6 @@
 ---
 layout: page
-title: "The Secret Guard Aborted My Push. The Password Was Already Committed."
+title: "My Dotfiles Secret Guard Caught Only the Newest Copy of a Leaked Password"
 date: 2027-01-06
 linked_posts:
   - /posts/the-secret-guard-aborted-my-push/
@@ -10,6 +10,8 @@ status: draft
 # Medium Prep
 
 ## Content to Copy
+
+I keep my dotfiles in a public GitHub repo and push them from a small sync script. This is a postmortem of a gap in its secret guard: the guard inspects each diff, and it stopped a password from entering a new commit — but the same password was already in the repo's history, and the fix that mattered was rotating it, not rewriting history.
 
 My dotfiles drift sync refused to run. `env-sync.sh --push` scanned the would-be diff and aborted with `env-sync: ABORT — credential-looking line; nothing written`. A plaintext service password was sitting in a service config file, headed for a public GitHub repo.
 

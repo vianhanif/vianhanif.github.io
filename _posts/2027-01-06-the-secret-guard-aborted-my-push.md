@@ -1,12 +1,14 @@
 ---
-title: "The Secret Guard Aborted My Push. The Password Was Already Committed."
+title: "My Dotfiles Secret Guard Caught Only the Newest Copy of a Leaked Password"
 date: 2027-01-06
 tags: [postmortem, technical, infrastructure]
 layout: post
 image:
   path: /assets/img/the-secret-guard-aborted-my-push.png
-  alt: "Title card: The Secret Guard Aborted My Push. The Password Was Already Committed."
+  alt: "Title card: My Dotfiles Secret Guard Caught Only the Newest Copy of a Leaked Password"
 ---
+
+I keep my dotfiles in a public GitHub repo and push them from a small sync script with a secret guard that inspects each diff. This is a postmortem of a gap in that guard: it stopped a password from entering a new commit, but the same password was already in the repo's history — and the fix that mattered was rotating it, not rewriting history.
 
 ## The Guard Saw Today's Diff
 

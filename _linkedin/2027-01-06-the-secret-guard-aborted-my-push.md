@@ -1,6 +1,6 @@
 ---
 layout: page
-title: "The Secret Guard Aborted My Push. The Password Was Already Committed."
+title: "My Dotfiles Secret Guard Caught Only the Newest Copy of a Leaked Password"
 date: 2027-01-06
 linked_posts:
   - /posts/the-secret-guard-aborted-my-push/
@@ -10,7 +10,7 @@ status: draft
 
 # LinkedIn Post (Text-Only, Teaser)
 
-My dotfiles sync aborted with "credential-looking line; nothing written." The guard caught a plaintext password in the diff. Good.
+My public dotfiles repo syncs through a small script with a secret guard that scans each diff before pushing. It aborted with "credential-looking line; nothing written" — the guard caught a plaintext password in the diff. Good.
 
 Then I checked when it actually leaked: the same value was committed on December 4 — three weeks earlier. The guard was added December 15. It was never going to see a value committed before it existed.
 
