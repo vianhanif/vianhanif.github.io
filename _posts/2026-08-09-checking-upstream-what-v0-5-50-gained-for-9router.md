@@ -7,7 +7,7 @@ layout: post
 
 I hadn't checked upstream in a while. My fork had accumulated enough custom code — combos, middleware, the memory layer — that pulling updates felt like asking for trouble. Easier to stay isolated.
 
-That's fine for a while. Then a Headroom upgrade forced the issue. Headroom is the token-compression proxy layer that sits between the router and providers, cutting 20-40% off every request.
+That's fine for a while. Then a Headroom upgrade forced the issue. Headroom is a token-compression proxy layer that sits between the router and providers, compressing request bodies before routing — a second layer on top of RTK, 9router's inline token saver that claims 20-40% savings.
 
 Upstream had shipped proper integration and an embedded dashboard proxy — everything I spent an afternoon patching in my fork. The merge would've avoided conflicts I eventually hit if I'd started from current upstream.
 

@@ -1,5 +1,5 @@
 ---
-layout: page
+layout: post
 title: "Debugging 9router Headroom: The Silent 404 That Masked a Version Mismatch"
 date: 2026-07-25
 linked_posts:
@@ -47,7 +47,7 @@ I evaluated six approaches. Fixed the URL? The endpoint doesn't exist in my vers
 
 I removed it. Gutted the integration code, pulled the service, deleted the routes. The only remaining sign is a toggle on the dashboard marked "inactive" with a note explaining why.
 
-RTK compression was already running in 9router — inline token compression, no network calls, no proxy. Headroom was meant to fold into that existing token-saving toolkit as a second layer. But the integration never worked. RTK was already doing the job.
+RTK (Rust Token Killer) compression was already running in 9router — inline token compression, no network calls, no proxy. Headroom was meant to fold into that existing token-saving toolkit as a second layer. But the integration never worked. RTK was already doing the job.
 
 ## What Stuck With Me
 

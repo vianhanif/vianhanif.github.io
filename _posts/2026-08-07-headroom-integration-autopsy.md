@@ -48,12 +48,12 @@ Headroom v0.5.4 works as a transparent MITM proxy with *hard-coded routes only*:
 
 That's it. No standalone compression. No `/v1/compress`. **In v0.5.4.**
 
-**Here's what I found later**: The `/v1/compress` endpoint *does* exist — in Headroom v0.20.8+. A dedicated `POST /v1/compress` route was added to the proxy server, documented in the wiki, the TypeScript SDK, and the official mkdocs. It accepts an OpenAI-shaped messages array, runs it through the compression pipeline, and returns compressed messages plus token metrics. The endpoint is loopback-gated (localhost only) by design.
+**Here's what I found later**: The `/v1/compress` endpoint *does* exist — in newer Headroom builds (present in v0.34.0, absent in the v0.5.4 I was running). A dedicated `POST /v1/compress` route was added to the proxy server between those two versions, documented in the wiki, the TypeScript SDK, and the official mkdocs. It accepts an OpenAI-shaped messages array, runs it through the compression pipeline, and returns compressed messages plus token metrics. The endpoint is loopback-gated (localhost only) by design.
 
-So the endpoint exists. I just wasn't running a version of Headroom that had it. The disconnect was a **version mismatch**: the upstream 9router README documented the integration expecting Headroom v0.20.8+, but I was running v0.5.4 where that route hadn't shipped yet.
+So the endpoint exists. I just wasn't running a version of Headroom that had it. The disconnect was a **version mismatch**: the upstream 9router README documented the integration expecting a newer Headroom build, but I was running v0.5.4 where that route hadn't shipped yet.
 
 **Note from the Autopsy**: I initially suspected my monorepo split caused these integration issues. After re-forking both the upstream 9router and the Headroom repos to trace the source, I confirmed that:
-1. The `/v1/compress` endpoint is **real** in modern Headroom (v0.20.8+)
+1. The `/v1/compress` endpoint is **real** in modern Headroom (verified on v0.34.0)
 2. The upstream 9router integration was architecturally correct for a modern Headroom
 3. My monorepo split didn't introduce the bug — but my outdated Headroom version made the feature dead on arrival regardless
 4. Even with the correct version, the integration would only work for standard OpenAI/Anthropic/Gemini providers, missing 9router's custom backends entirely
@@ -65,7 +65,7 @@ I evaluated six approaches:
 | Option | Verdict |
 |--------|---------|
 | Keep as-is | ❌ Does nothing |
-| Fix the URL | ❌ No such endpoint exists |
+| Fix the URL | ❌ Endpoint didn't exist in my version (v0.5.4) |
 | Fork Headroom | ❌ Scope creep |
 | Python microserver with transformers | ❌ ~2.5GB of ML deps for one feature |
 | Route through headroom proxy | ❌ Only works for OpenAI/Anthropic/Gemini, not 9router's custom providers |
@@ -75,7 +75,7 @@ Option E—the proxy route—also failed because 9router's providers use custom 
 
 ## What Actually Works
 
-RTK compression was already doing the job — compressing tool message content in-line with no ML models, no network calls, zero extra latency. Headroom was meant to fold into 9router's existing token-saving toolkit as a second compression layer. But the integration never worked.
+RTK (Rust Token Killer) compression was already doing the job — compressing tool message content in-line with no ML models, no network calls, zero extra latency. Headroom was meant to fold into 9router's existing token-saving toolkit as a second compression layer. But the integration never worked.
 
 The existing RTK setup didn't need replacing. It needed augmenting — and Headroom wasn't the right tool for that.
 
@@ -99,7 +99,7 @@ The upstream 9router shipped Headroom support, but the integration was never a s
 
 ### The Three-Step Correct Approach
 
-**1. Provision the sidecar at the right version.** Headroom moves fast — 161 releases since January 2026, with the `/v1/compress` endpoint added between v0.5.4 and v0.20.8. The upstream's `lib/headroom/detect.js` handles finding the binary and checking the Python version, but it doesn't validate the Headroom version. A version check should be part of the health probe.
+**1. Provision the sidecar at the right version.** Headroom moves fast — 190 releases since January 2026, with the `/v1/compress` endpoint added between v0.5.4 and v0.20.8. The upstream's `lib/headroom/detect.js` handles finding the binary and checking the Python version, but it doesn't validate the Headroom version. A version check should be part of the health probe.
 
 **2. Start the proxy process.** The upstream's `lib/headroom/process.js` manages the full lifecycle: spawning `headroom proxy --port 8787` as a detached child, writing a PID file, tailing logs, and handling graceful shutdown with SIGTERM → SIGKILL fallback. The management routes (`/api/headroom/start`, `/stop`, `/status`) let the dashboard control this process. Compression only happens when this proxy is *running*, not just when the toggle is flipped.
 
@@ -110,7 +110,7 @@ The upstream 9router shipped Headroom support, but the integration was never a s
 | Requirement | Details |
 |---|---|
 | Python >= 3.10 | Headroom's CLI requires a Python interpreter. The upstream probes multiple candidates including Homebrew, framework installs, and `.local/bin`. |
-| Headroom >= v0.20.8 | The `/v1/compress` endpoint was added between v0.5.4 and v0.20.8. Running an older version means the endpoint doesn't exist. |
+| Headroom >= v0.20.8 (verified on v0.34.0) | The `/v1/compress` endpoint was added between v0.5.4 and v0.20.8. Running an older version means the endpoint doesn't exist. |
 | `pip install headroom-ai[proxy]` | Installs the base proxy. Extras `[code]` and `[ml]` add AST and ML compression. |
 | Proxy process running | The `headroom proxy` binary must be active on `localhost:8787` (default). The dashboard must call `/api/headroom/start` or the process must be started externally. |
 | `headroomEnabled: true` in settings | Tells 9Router's chat handler to call `/v1/compress` before forwarding to the provider. |

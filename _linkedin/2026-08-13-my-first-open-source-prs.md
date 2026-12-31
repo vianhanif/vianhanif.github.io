@@ -1,6 +1,6 @@
 ---
-layout: page
-title: "I Opened My First Open Source PRs. None of Them Are Merged Yet."
+layout: post
+title: "My First Open Source PRs: Four 9router Fixes, None Merged Yet"
 date: 2026-08-13
 linked_posts:
   - /posts/my-first-open-source-prs/
@@ -10,7 +10,7 @@ status: draft
 
 # LinkedIn Post (Text-Only, Teaser)
 
-Years of writing software. Never once contributed to open source.
+Years of writing software. Never once contributed to open source — until now, with PRs against 9router, the AI router I run every day.
 
 That changed when I helped another contributor's MCP Gateway feature become mergeable upstream. Not writing the feature — making it fit: object-vs-string ID mismatches, rebases, waiting.
 

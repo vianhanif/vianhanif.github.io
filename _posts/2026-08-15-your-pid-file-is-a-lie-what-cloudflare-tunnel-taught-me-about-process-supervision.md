@@ -5,7 +5,7 @@ tags: [9router, postmortem, technical]
 layout: post
 ---
 
-Two ways to start the same server. One worked. The other gave me Bad Gateway. They ran the same code, listened on the same port, used the same config.
+Two ways to start the same 9router server behind my Cloudflare Tunnel. One worked. The other gave me Bad Gateway. They ran the same code, listened on the same port, used the same config.
 
 The difference was invisible.
 

@@ -1,6 +1,6 @@
 ---
-layout: page
-title: "This Is My ADE"
+layout: post
+title: "This Is My ADE: The Agentic Development Environment I Built in Six Months"
 date: 2026-07-20
 linked_posts:
   - /posts/the-tunnel/
@@ -16,7 +16,7 @@ I hit send. Watched the spinner. Started calculating — was I past the cap yet?
 
 The spinner stopped. Code appeared. No error.
 
-The request had routed through 9router's fallback chain — paid sub, cheap API, free provider. Compressed by the headroom proxy. Under a second.
+The request had routed through 9router's fallback chain — paid sub, cheap API, free provider. Under a second.
 
 I didn't notice the provider swap. The router handled it silently.
 

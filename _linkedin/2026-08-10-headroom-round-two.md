@@ -1,6 +1,6 @@
 ---
-layout: page
-title: "Headroom, Round Two: Four Walls Between Me and a Working Token Saver"
+layout: post
+title: "Headroom in 9router, Round Two: Four Walls Between Me and a Working Token Saver"
 date: 2026-08-10
 linked_posts:
   - /posts/headroom-integration-autopsy/

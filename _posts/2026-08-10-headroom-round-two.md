@@ -1,5 +1,5 @@
 ---
-title: "Headroom, Round Two: Four Walls Between Me and a Working Token Saver"
+title: "Headroom in 9router, Round Two: Four Walls Between Me and a Working Token Saver"
 date: 2026-08-10
 tags: [9router, technical, postmortem]
 layout: post
@@ -11,7 +11,7 @@ Four walls later, it actually worked. I expected the bug to be another version m
 
 ## The Setup
 
-I switched to a branch tracking upstream 9router v0.5.50. I’d previously been running a fork with custom providers, but v0.5.50 now ships a full Headroom integration natively. I cherry-picked my custom [combos import/export](https://github.com/decolua/9router/pull/3062) ports into this branch; RTK compression was already upstream. See [my notes on v0.5.50](/posts/checking-upstream-what-v0-5-50-gained-for-9router/) for the full breakdown of what shifted.
+I switched to a branch tracking upstream 9router v0.5.50. I’d previously been running a fork with custom providers, but v0.5.50 now ships a full Headroom integration natively — a real compression backend for 9router's token saver. I cherry-picked my custom [combos import/export](https://github.com/decolua/9router/pull/3062) ports into this branch; RTK compression was already upstream. See [my notes on v0.5.50](/posts/checking-upstream-what-v0-5-50-gained-for-9router/) for the full breakdown of what shifted.
 
 The integration includes Python detection (`lib/headroom/detect.js`), process lifecycle management (`lib/headroom/process.js`), management routes, and an embedded proxy. Infrastructure management, not a feature flag.
 

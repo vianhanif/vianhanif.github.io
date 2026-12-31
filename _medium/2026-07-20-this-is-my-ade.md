@@ -1,6 +1,6 @@
 ---
-layout: page
-title: "This Is My ADE"
+layout: post
+title: "This Is My ADE: The Agentic Development Environment I Built in Six Months"
 date: 2026-07-20
 linked_posts:
   - /posts/the-tunnel/
@@ -17,7 +17,7 @@ I hit send on a prompt. Watched the spinner. Started calculating — was I past 
 
 The spinner stopped. Code appeared. No error.
 
-The request had routed through my 9router fork's fallback chain — paid sub, cheap API, free provider. Compressed by the headroom proxy. Under a second. I didn't notice the provider swap. The router handled it silently.
+The request had routed through my 9router fork's fallback chain — paid sub, cheap API, free provider. Under a second. I didn't notice the provider swap. The router handled it silently.
 
 That's when I realized the stack had become invisible.
 
@@ -37,7 +37,7 @@ Each layer was built because the previous one had a wall I couldn't go through. 
 
 OpenCode is an appliance. This is a chassis. One works out of the box. The other lets you swap every component. I can swap 9router for Ollama tomorrow. Replace Warp with Cursor next week. None of the other layers care. That's the property that makes the setup cost worth paying.
 
-The best AI development environment is the one you can take apart and rebuild. That was the thesis of the first post in this series. Six posts later, I mean it more than I did then.
+The best AI development environment is the one you can take apart and rebuild. That was the thesis of the first post in this series. Eight posts later, I mean it more than I did then.
 
 For the final post in the series — the full ADE story from start to finish: [This Is My ADE](https://vianhanif.link/posts/this-is-my-ade/).
 

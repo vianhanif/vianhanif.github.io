@@ -1,5 +1,5 @@
 ---
-layout: page
+layout: post
 title: "The 403 That Wasn't: How Warp, 9router, and Cloudflare Masked Two Separate Failures"
 date: 2026-08-01
 linked_posts:
@@ -37,7 +37,7 @@ The tunnel was healthy — curl confirmed it. The difference had to be at Cloudf
 
 Cloudflare's WAF inspects incoming requests and decides what to let through. Curl gets a pass. Warp's agent — with its unusual User-Agent, programmatic headers, and cloud-egress IP — triggers a block.
 
-The fix was a Cloudflare Custom WAF Skip rule targeting LLM API traffic on my tunnel hostname. That fixed it.
+The fix was a temporary Cloudflare Custom WAF Skip rule targeting LLM API traffic on my tunnel hostname. That fixed it — but it left Cloudflare's protections off for every `/v1/` request, authenticated or not, so I removed the rule once API key auth was in place (below).
 
 ### Two Bugs, One Meltdown
 
