@@ -2,7 +2,7 @@
 title: "Stop Watching Five Tabs: A Terminal-First Approach to K8s Logs"
 date: 2026-08-25
 tags: [kubernetes, devtools, golang]
-layout: page
+layout: post
 ---
 
 ## The Five-Tab Problem

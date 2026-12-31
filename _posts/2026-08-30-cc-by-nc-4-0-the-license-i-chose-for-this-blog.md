@@ -2,7 +2,7 @@
 title: "CC BY-NC 4.0: The License I Chose for This Blog"
 date: 2026-08-30
 tags: [personal, writing, meta]
-layout: page
+layout: post
 ---
 
 You know that little badge at the bottom of every post? The one that says a Creative Commons license and links somewhere?

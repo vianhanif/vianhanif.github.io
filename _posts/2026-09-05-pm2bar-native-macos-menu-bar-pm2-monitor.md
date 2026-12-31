@@ -2,7 +2,7 @@
 title: "PM2Bar: Get `pm2 list` Visibility Without the Terminal"
 date: 2026-09-05
 tags: [pm2, macos, appkit, tooling]
-layout: page
+layout: post
 ---
 
 You switched to pm2. Your processes crash less. But now you have a new problem.
