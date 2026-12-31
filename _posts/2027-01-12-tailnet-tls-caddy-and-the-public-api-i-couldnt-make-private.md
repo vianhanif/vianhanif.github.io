@@ -1,5 +1,5 @@
 ---
-title: "Tailnet TLS, Caddy, and the Public API I Couldn't Make Private"
+title: "Homelab TLS with Tailscale and Caddy — and the Public API I Couldn't Make Private"
 date: 2027-01-12
 tags: [tunnel, infrastructure, 9router, technical]
 layout: post
@@ -10,7 +10,7 @@ image:
 
 **Problem**
 
-Every 9router service was reachable one of two ways: through a Cloudflare Tunnel, or Tailscale's `tailscale serve`, which owned `:443` and served a certificate that didn't match my private hostnames. Browsers warned on every visit. I wanted real, trusted certificates for my private hosts — without opening a single inbound port to the public internet.
+I run 9router — a small stack of Docker services on a single home box — and until this change every service was reachable one of two ways: through a Cloudflare Tunnel, or through Tailscale's `tailscale serve` on my tailnet (a private mesh network of my own devices). `tailscale serve` owned port `:443` on the box and served a certificate that didn't match my private hostnames, so browsers warned on every visit. I wanted real, trusted certificates for those private hosts — without opening a single inbound port to the public internet.
 
 **What I did**
 

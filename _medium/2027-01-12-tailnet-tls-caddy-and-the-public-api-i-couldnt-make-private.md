@@ -1,6 +1,6 @@
 ---
 layout: page
-title: "Tailnet TLS, Caddy, and the Public API I Couldn't Make Private"
+title: "Homelab TLS with Tailscale and Caddy — and the Public API I Couldn't Make Private"
 date: 2027-01-12
 linked_posts:
   - /posts/tailnet-tls-caddy-and-the-public-api-i-couldnt-make-private/
@@ -11,7 +11,7 @@ status: draft
 
 ## Content to Copy
 
-**Problem.** Every 9router service was reached through a Cloudflare Tunnel or through `tailscale serve`, which owned `:443` and served a certificate that didn't match my private hostnames. Browsers warned on every visit. I wanted real certificates for my private hosts with zero inbound ports open to the public internet.
+**Problem.** I run 9router — a small stack of Docker services on a single home box — and until this change every service was reached through a Cloudflare Tunnel or through Tailscale's `tailscale serve` on my tailnet (a private mesh network of my own devices). `tailscale serve` owned `:443` and served a certificate that didn't match my private hostnames, so browsers warned on every visit. I wanted real certificates for those private hosts with zero inbound ports open to the public internet.
 
 **What I did.** I added a separate `docker-compose.tailnet.yml` running a `caddy-tailnet` container, serving the dashboard and the opencode sandbox (plus, at first, the API). Stock Caddy has no Cloudflare DNS module, so I built a small custom image. Caddy issues Let's Encrypt certs over DNS-01 (`acme_dns cloudflare`) — proving domain ownership through DNS instead of a file on port 80 — so no inbound port 80 or 443 is needed. The private hostnames point at a `100.x.y.z` CGNAT address (the tailnet IP), unroutable off the tailnet. Before binding Caddy I had to free `:443`: capture `tailscale serve status`, run `tailscale serve reset`, then start Caddy. The port binding is pinned to `${TAILNET_IP}:443`, never `0.0.0.0`. A `caddy-validate` CI workflow builds the image and runs `caddy validate` on both Caddyfiles, because stock Caddy has no Cloudflare DNS module, so `validate` can't load the `acme_dns` provider.
 
