@@ -1,16 +1,16 @@
 ---
-title: "The IAM Trust That Pointed at the Wrong Service Account"
+title: "Mounting AWS Secrets Manager Secrets in Kubernetes: Two Wrong IAM Assumptions"
 date: 2027-01-03
 tags: [aws, kubernetes, security, technical, postmortem]
 layout: post
 image:
   path: /assets/img/iam-trust-wrong-service-account.png
-  alt: "Title card: The IAM Trust That Pointed at the Wrong Service Account"
+  alt: "Title card: Mounting AWS Secrets Manager Secrets in Kubernetes: Two Wrong IAM Assumptions"
 ---
 
-I moved payment credentials for two workloads — a payments API service and a web application backend — out of Kubernetes Secrets into AWS Secrets Manager, mounted through the Secrets Store CSI driver with IRSA.
+I moved payment credentials for two Kubernetes workloads — a payments API service and a web application backend — out of Kubernetes Secrets into AWS Secrets Manager, exposed as mounted files through the Secrets Store Container Storage Interface (CSI) driver using AWS IAM Roles for Service Accounts (IRSA).
 
-The keys — several payment-provider credentials — had lived in `k8s` Secrets and Helm values (one key hardcoded in app settings). Goal: no secret in Git, no Kubernetes Secret, no env var — just tmpfs files under `/run/secrets/`, with no `secretObjects`.
+The keys — several payment-provider credentials — had lived in `k8s` Secrets and Helm values (one key hardcoded in app settings). Goal: no secret in Git, no Kubernetes Secret, no env var — just tmpfs files under `/run/secrets/`, with no `secretObjects` (Kubernetes Secret mirroring).
 
 It worked, eventually. Two assumptions about how the CSI driver authenticates got in the way, and both kept the durable lesson.
 

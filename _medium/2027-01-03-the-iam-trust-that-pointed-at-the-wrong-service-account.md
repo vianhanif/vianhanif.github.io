@@ -1,6 +1,6 @@
 ---
 layout: page
-title: "The IAM Trust That Pointed at the Wrong Service Account"
+title: "Mounting AWS Secrets Manager Secrets in Kubernetes: Two Wrong IAM Assumptions"
 date: 2027-01-03
 linked_posts:
   - /posts/the-iam-trust-that-pointed-at-the-wrong-service-account/
@@ -13,7 +13,7 @@ status: draft
 
 Moving payment credentials out of Kubernetes Secrets sounds like a two-hour task. It took me two days, because two things I believed about how the Secrets Store CSI driver authenticates to AWS were wrong — and both taught lessons that outlast the migration.
 
-I did this for two workloads: a payments API service and a web application backend. Their payment-provider keys moved into AWS Secrets Manager, read through the Secrets Store CSI driver with IRSA, mounted as tmpfs files under `/run/secrets/`. No secret value in Git, no Kubernetes Secret, no environment variable — no `secretObjects`, just CloudTrail-visible reads.
+I did this for two Kubernetes workloads: a payments API service and a web application backend. Their payment-provider keys moved into AWS Secrets Manager, read through the Secrets Store Container Storage Interface (CSI) driver using AWS IAM Roles for Service Accounts (IRSA), mounted as tmpfs files under `/run/secrets/`. No secret value in Git, no Kubernetes Secret, no environment variable — no `secretObjects` (Kubernetes Secret mirroring), just CloudTrail-visible reads.
 
 **Problem one: I trusted the pod that mounts, not the pod that calls.** I caught this before rollout by checking which ServiceAccount the provider would actually authenticate as: my trust policy's `sub` matched no real ServiceAccount or pod. It pointed at `system:serviceaccount:kube-system:secrets-store-csi-driver` — a ServiceAccount that didn't exist in `kube-system`. The driver only mounts; the AWS SDK runs in the provider pod, `aws-secrets-store-csi-driver-provider` in a dedicated namespace. Under IRSA the provider authenticates as the workload's service-account token, so provider-role trust is only a fallback — the workload role is what must be authorized.
 

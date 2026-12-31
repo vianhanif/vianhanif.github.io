@@ -1,6 +1,6 @@
 ---
 layout: page
-title: "The IAM Trust That Pointed at the Wrong Service Account"
+title: "Mounting AWS Secrets Manager Secrets in Kubernetes: Two Wrong IAM Assumptions"
 date: 2027-01-03
 linked_posts:
   - /posts/the-iam-trust-that-pointed-at-the-wrong-service-account/
@@ -10,7 +10,7 @@ status: draft
 
 # LinkedIn Post (Text-Only, Teaser)
 
-I moved payment credentials to AWS Secrets Manager so they'd stop existing in Git, in Kubernetes Secrets, and in env vars. Then the pods couldn't mount the secrets — and the reason was two wrong assumptions about who authenticates to AWS when a CSI volume is mounted.
+I moved payment credentials for two Kubernetes workloads to AWS Secrets Manager, mounted as files through the Secrets Store Container Storage Interface (CSI) driver with AWS IAM Roles for Service Accounts. Two wrong assumptions about who authenticates to AWS got in the way — one about which pod the IAM trust names, one about which identity Secrets Manager actually authorizes.
 
 Wrong identity. My trust policy named kube-system:secrets-store-csi-driver — a ServiceAccount that didn't exist in kube-system. I caught it before rollout by checking which ServiceAccount the provider actually authenticates as. In our install the pod that runs the AWS SDK is the provider, aws-secrets-store-csi-driver-provider in the driver's namespace. The pod that mounts is not always the pod that calls. Find the caller before writing the trust.
 
