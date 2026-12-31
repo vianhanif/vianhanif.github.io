@@ -96,6 +96,8 @@ layout: default
                 {% endif %}
               </div>
 
+              {% include analytics-stats.html slug=post.slug badge_class="ms-1" %}
+
               {% if post.pin %}
                 <div class="pin ms-1">
                   <i class="fas fa-thumbtack fa-fw"></i>

@@ -80,6 +80,7 @@
           <a href="{{ post.url | relative_url }}" class="post-preview card h-100">
             <div class="card-body">
               {% include datetime.html date=post.date lang=include.lang %}
+              {% include analytics-stats.html slug=post.slug %}
               <h4 class="pt-0 my-2">{{ post.title }}</h4>
               <div class="text-muted">
                 <p>{% include post-summary.html %}</p>
