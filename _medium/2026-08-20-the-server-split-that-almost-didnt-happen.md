@@ -1,6 +1,6 @@
 ---
 layout: page
-title: "The Server Split That Almost Didn't Happen"
+title: "Running 9router's API Server Without the Dashboard"
 date: 2026-08-20
 linked_posts:
   - /posts/the-server-split-that-almost-didnt-happen/
@@ -11,7 +11,7 @@ status: draft
 
 ## Content to Copy
 
-The first import was the first failure: `ERR_MODULE_NOT_FOUND`. The code wouldn't even boot.
+9router ships as one Next.js process: the API server and the dashboard together. I wanted the API server to run on its own — lightweight, headless, no dashboard UI — importing from upstream instead of forking it. The code wouldn't even boot at first: the first import was the first failure, `ERR_MODULE_NOT_FOUND`.
 
 I'd spent three months building toward this moment. Split the monorepo into `api/`, `dashboard/`, `cli/`. Then stalled for two months on the next step — running the API server without the dashboard — because every approach I sketched was a copy-and-babysit fork, and I'd just spent a week escaping exactly that.
 

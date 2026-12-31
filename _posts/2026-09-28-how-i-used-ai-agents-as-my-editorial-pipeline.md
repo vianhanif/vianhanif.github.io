@@ -5,7 +5,7 @@ tags: [agents, writing, workflow, ade]
 layout: post
 ---
 
-Two drafts. One tried to squeeze six months of tooling decisions into a single 3,000-word post — Copilot, OpenCode, 9router, Warp — and collapsed under the weight. The other was a flat walkthrough of a tunnel setup that never explained why anyone should care. Both had strong material buried under structural problems. I ran them through an AI editorial pipeline.
+Two drafts. One tried to squeeze six months of tooling decisions into a single 3,000-word post — Copilot, OpenCode, 9router, Warp — and collapsed under the weight. The other was a flat walkthrough of a tunnel setup that never explained why anyone should care. Those two drafts became the monorepo post and the tunnel post. Both had strong material buried under structural problems. I ran them through an AI editorial pipeline.
 
 ## Phase 1: The Lead Agent Review
 
@@ -23,7 +23,7 @@ The revised drafts weren't just better structured. They were accurate — ground
 
 ## Phase 3: Cold-Read Reviews
 
-The anchor post about my ADE came back restructured into 10 sections instead of the 4 I'd written. The agent had split every paragraph into its own heading — technically more "structured" but completely unreadable. I discarded that version and kept the original structure, just tightening the prose. The rest was noise, but that one bad result taught me to filter suggestions instead of applying them.
+The anchor post about my ADE (agent development environment) came back restructured into 10 sections instead of the 4 I'd written. The agent had split every paragraph into its own heading — technically more "structured" but completely unreadable. I discarded that version and kept the original structure, just tightening the prose. The rest was noise, but that one bad result taught me to filter suggestions instead of applying them.
 
 The good calls came from two fresh agents I brought in to read the output without context. "The tunnel post reads like a tutorial until paragraph 4, then shifts to first person. Pick a lane." "The monorepo post promises six episodes but delivers three. Rename or add the rest."
 

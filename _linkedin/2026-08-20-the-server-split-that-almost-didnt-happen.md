@@ -1,6 +1,6 @@
 ---
 layout: page
-title: "The Server Split That Almost Didn't Happen"
+title: "Running 9router's API Server Without the Dashboard"
 date: 2026-08-20
 linked_posts:
   - /posts/the-server-split-that-almost-didnt-happen/
