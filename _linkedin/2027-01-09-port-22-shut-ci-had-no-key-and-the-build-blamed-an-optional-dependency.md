@@ -1,6 +1,6 @@
 ---
 layout: page
-title: "Port 22 Was Shut, CI Had No Key, and the Build Blamed an Optional Dependency"
+title: "9router's Deploy Broke Twice: A Tailnet-Only Firewall, Then an Optional Dependency"
 date: 2027-01-09
 linked_posts:
   - /posts/port-22-shut-ci-had-no-key-and-the-build-blamed-an-optional-dependency/
@@ -10,7 +10,7 @@ status: draft
 
 # LinkedIn Post (Text-Only, Teaser)
 
-I hardened my VPS firewall to tailnet-only and locked my own CI out of SSH. The fix for that then failed its build on a dependency npm was allowed to skip. Two failures, two root causes, two lessons that outlived the fixes.
+I run 9router, a self-hosted LLM routing proxy, on a VPS deployed by a GitHub Actions pipeline. On December 28 I hardened the VPS firewall to accept SSH only over a tailnet — Tailscale's private mesh VPN — and locked my own CI out of the deploy. The fix for that then failed its build on a dependency npm was allowed to skip. Two failures, two root causes, two lessons that outlived the fixes.
 
 I'd set `ufw` to `22/tcp ALLOW 100.64.0.0/10` with `INPUT DROP` — SSH open only to the tailnet. GitHub-hosted runners aren't on my tailnet, so their packets to the public IP got silently dropped. The tell was the error: `dial tcp ...:22: i/o timeout`. Not refused. Dropped.
 

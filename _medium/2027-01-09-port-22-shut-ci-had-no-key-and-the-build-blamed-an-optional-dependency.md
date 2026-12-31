@@ -1,6 +1,6 @@
 ---
 layout: page
-title: "Port 22 Was Shut, CI Had No Key, and the Build Blamed an Optional Dependency"
+title: "9router's Deploy Broke Twice: A Tailnet-Only Firewall, Then an Optional Dependency"
 date: 2027-01-09
 linked_posts:
   - /posts/port-22-shut-ci-had-no-key-and-the-build-blamed-an-optional-dependency/
@@ -11,9 +11,9 @@ status: draft
 
 ## Content to Copy
 
-# Port 22 Was Shut, CI Had No Key, and the Build Blamed an Optional Dependency
+# 9router's Deploy Broke Twice: A Tailnet-Only Firewall, Then an Optional Dependency
 
-On December 28 I hardened my VPS firewall to tailnet-only — a tailnet being Tailscale's private mesh VPN — and immediately broke my own deploy. Then the pull request that fixed the deploy failed again, for a completely unrelated reason. Two failures, two root causes, and two lessons that outlived the fixes.
+I run 9router — a self-hosted LLM routing proxy — on a VPS, deployed by a GitHub Actions pipeline. On December 28 I hardened that server's firewall so SSH was reachable only over a tailnet (Tailscale's private mesh VPN), and immediately broke my own deploy. Then the pull request that fixed the deploy failed again, for a completely unrelated reason: an optional dependency missing from an otherwise successful install. This is a postmortem of both failures — two root causes in one deploy chain, and two lessons that outlived the fixes.
 
 ## Problem one: port 22 stopped answering
 
