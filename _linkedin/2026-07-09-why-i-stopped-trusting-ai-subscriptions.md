@@ -6,7 +6,7 @@ linked_posts:
   - /posts/why-i-left-github-copilot/
   - /posts/warp-tried-to-sell-me-ai/
   - /posts/opencode-ten-bucks/
-medium_post: https://alvian.medium.com/why-i-stopped-trusting-ai-subscriptions
+medium_post: https://medium.com/@vianhanif/why-i-stopped-trusting-ai-subscriptions
 status: draft
 ---
 
@@ -32,7 +32,7 @@ The best AI development environment is the one you can take apart and rebuild. T
 
 # Comment (First Comment)
 
-Full story on Medium → https://alvian.medium.com/why-i-stopped-trusting-ai-subscriptions
+Full story on Medium → https://medium.com/@vianhanif/why-i-stopped-trusting-ai-subscriptions
 
 ---
 
@@ -41,7 +41,7 @@ Full story on Medium → https://alvian.medium.com/why-i-stopped-trusting-ai-sub
 - [ ] Schedule on Fedica: https://fedica.com/
   - Post text-only (no links in main body)
   - CTA: teaser ends with a hook
-  - Comment: "Full story on Medium → https://alvian.medium.com/why-i-stopped-trusting-ai-subscriptions"
+  - Comment: "Full story on Medium → https://medium.com/@vianhanif/why-i-stopped-trusting-ai-subscriptions"
   - Schedule comment to post immediately after post goes live
   - Wait 10-15 minutes before engaging with comments
 - **Addendum**: The March 25 announcement included the opt-out toggle. GitHub later clarified the label ("Allow GitHub to use my data for AI model training") and confirmed future data won't be used after opting out. Still opt-out not opt-in, but if commenters ask — this addresses the original concern. Noted in full blog post.
