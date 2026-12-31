@@ -92,6 +92,9 @@ script_includes:
 
           <!-- read time -->
           {% include read-time.html content=content prompt=true lang=lang %}
+
+          <!-- reader count -->
+          {% include analytics-stats.html slug=page.slug badge_class="ms-1" %}
         </div>
       </div>
     </div>
@@ -122,11 +125,6 @@ script_includes:
   <div class="content">
     {{ content }}
   </div>
-  {%- if site.analytics_beacon.enabled and site.analytics_beacon.endpoint != '' -%}
-  <div class="analytics-stats text-muted small mt-3">
-    {% include analytics-stats.html %}
-  </div>
-  {%- endif -%}
 
   <div class="post-tail-wrapper text-muted">
     <div class="d-flex justify-content-between align-items-center gap-3 mb-3">
