@@ -17,10 +17,10 @@ Then I checked when it actually leaked: the same value was committed on December
 The guard didn't catch the leak. It caught the newest copy of one.
 
 Field notes:
-- A guard that inspects only the diff is a boundary check, not a history check. When one fires, run `git log -S` for the same pattern.
+- A guard that inspects only the diff is a boundary check, not a history check. When one fires, run `git log -S'<literal value>'` (or `git log -G '<regex>'`) — `-S` takes a literal string, not a pattern.
 - Clean working tree, still-leaked secret. Only rotation makes the value useless; the old commit stays readable either way.
 - My reflex was a history rewrite. I rejected it — a downstream repo SHA-pins this one, and rewriting breaks that contract. The constraint chose the response, not the severity.
-- So the follow-up is rotation at the source. Still pending (as of 2026-12-30).
+- So the only real follow-up is rotation at the source — the placeholder fixes the tree, never the copy already public.
 
 Your guard sees tomorrow's diff. History keeps last month's leak.
 
