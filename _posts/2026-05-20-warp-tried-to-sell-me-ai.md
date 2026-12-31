@@ -4,7 +4,7 @@ date: 2026-05-20
 tags: [warp, ai, subscription, ade]
 ---
 
-I downloaded Warp on a Thursday afternoon.
+Warp is a GPU-accelerated terminal with an AI assistant built in. I downloaded it on a Thursday afternoon.
 
 The hype was everywhere — every terminal thread had someone saying "try Warp, it's the future." A terminal built for the modern era. GPU-accelerated rendering. Smart autocomplete. AI built into the command line.
 
@@ -28,7 +28,7 @@ Same model. Different package.
 
 I uninstalled it that evening. Not angry — tired. Tired of being sold AI as a subscription. Tired of every tool becoming a platform with pricing tiers. Tired of my development environment turning into someone else's revenue stream.
 
-I didn't know then that Warp would transform. Months later, the company announced the Agentic Development Environment — not just a smarter terminal, but a platform where agents were first-class citizens. Custom OpenAI-compatible providers. Child agent orchestration. MCP integration. Then came Oz: the `run_agents` primitive, cloud environments, audit trails. Everything the first version had promised but couldn't deliver, rebuilt from scratch.
+I didn't know then that Warp would transform. Months later, the company announced the Agentic Development Environment — not just a smarter terminal, but a platform where agents were first-class citizens. Custom OpenAI-compatible providers. Child agent orchestration. MCP (Model Context Protocol) integration. Then came Oz: the `run_agents` primitive, cloud environments, audit trails. Everything the first version had promised but couldn't deliver, rebuilt from scratch.
 
 That came much later though. After OpenCode. After 9router. After I stopped looking for a product others had built and started assembling my own stack.
 
@@ -42,4 +42,4 @@ See [Why I Left GitHub Copilot](/posts/why-i-left-github-copilot/) for what sent
 
 ---
 
-**Sources:** [Warp pricing page](https://www.warp.dev/pricing) (Build plan $20/mo, 1,500 credits/month) · [Warp pricing announcement](https://www.warp.dev/blog/warp-new-pricing-flexibility-byok) (December 2025 — Build plan intro, BYOK support)
+**Sources:** [Warp pricing page](https://www.warp.dev/pricing) (Build plan $20/mo, 1,500 credits/month) · [Warp pricing announcement](https://www.warp.dev/blog/warp-new-pricing-flexibility-byok) (December 2025 — Build plan intro, BYOK (bring your own key) support)

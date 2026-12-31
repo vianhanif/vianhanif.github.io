@@ -4,6 +4,8 @@ date: 2026-06-17
 tags: [9router, monorepo, headroom, rt, tooling]
 ---
 
+9router is an AI router I run locally: one endpoint that chains providers, translates between their APIs, and compresses tokens. Everything below is what I changed after forking it.
+
 The `npm install` output scrolled up the terminal. I watched, braced for the usual 30-second wait. It finished in four seconds. The `node_modules` folder was 2.5MB instead of 200MB.
 
 Then the server started. 200 milliseconds instead of fifteen seconds.
@@ -44,4 +46,4 @@ See [how I found 9router in the first place](/posts/the-router-my-colleague-show
 
 ---
 
-**Sources:** [9router upstream README](https://github.com/decolua/9router) (RTK 20-40% token savings, tier 2 cheap providers including MiniMax) · [MiniMax API pricing](https://platform.minimax.io/docs/guides/pricing-paygo) (M2.7, M2.5, M2.1 at $0.30/M input)
+**Sources:** [9router upstream README](https://github.com/decolua/9router) (RTK 20-40% token savings, tier 2 cheap providers including MiniMax) · [MiniMax API pricing](https://platform.minimax.io/docs/guides/pricing-paygo) (M2.7, M2.5, M2.1 at $0.20/M input)

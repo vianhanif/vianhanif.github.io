@@ -4,7 +4,7 @@ date: 2026-06-24
 tags: [cloudflare, caddy, tunnel, infrastructure]
 ---
 
-I typed `http://localhost:20128` into Warp's custom provider field. Clicked Save. The field turned red.
+9router, my AI provider router, runs locally on port 20128. Warp's Oz agents run in the cloud, so I wanted them to reach it as a custom provider. I typed `http://localhost:20128` into Warp's custom provider field. Clicked Save. The field turned red.
 
 Silent rejection. Not "connection refused" — the UI wouldn't even accept a localhost address. curl worked fine, but Warp's Oz agents don't run on my machine. They live in an isolated context that can't see localhost.
 
@@ -28,7 +28,7 @@ Quick Tunnel URLs rotate on every restart. I could update manually, but that's a
 
 ### Two Layers, One Goal
 
-Caddy terminates TLS with self-signed certs for picky clients. Three lines of config.
+Caddy, a small local web server, terminates TLS with self-signed certs for picky clients. Three lines of config.
 
 Cloudflare Tunnel creates an outbound connection from my machine to Cloudflare's edge. No inbound ports. No NAT traversal.
 

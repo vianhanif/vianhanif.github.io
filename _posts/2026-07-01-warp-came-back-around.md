@@ -8,7 +8,7 @@ I remember my first Warp trial ending with a shrug.
 
 A terminal with AI features — nice inline assistant, sure, but tied to yet another subscription. I'd already walked away from Copilot for the same reason. I wasn't about to sign up for another locked-in AI tool.
 
-I closed it and went back to OpenCode without a second thought (see [Warp Tried to Sell Me AI Again](/posts/warp-tried-to-sell-me-ai/)). This was around the time I was building the `/delegate` system, hacking orchestration on top of a TUI. Warp wasn't on my radar.
+I closed it and went back to OpenCode without a second thought (see [Warp Tried to Sell Me AI Again](/posts/warp-tried-to-sell-me-ai/)). This was around the time I was building `/delegate` — my homegrown multi-agent slash command — hacking orchestration on top of a TUI (a full-screen terminal UI). Warp wasn't on my radar.
 
 Then the announcements started.
 
@@ -36,16 +36,16 @@ There was one catch. Oz agents run in an isolated context — they can't reach `
 
 The flow: Warp agent hits `https://api.mydomain.com`, Cloudflare routes through an encrypted tunnel to `cloudflared` on my machine, which forwards to the 9router server on `localhost:20128`. The agent never knows the tunnel exists.
 
-I wrote the full tunnel story separately (see [The Tunnel](/posts/the-tunnel/)), but the punchline matters here: before the tunnel, I was hedging — running prompts twice, burning API credits. After the tunnel, every request hits my local server. Sub-millisecond latency. Zero per-call cost.
+I wrote the full tunnel story separately (see [The Tunnel](/posts/the-tunnel/)), but the punchline matters here: before the tunnel, I was hedging — running prompts twice, burning API credits. After the tunnel, every request hits my local server in under a second. Zero per-call cost.
 
-The cost economics sealed the deal. Oz orchestration is free — Warp's Free plan includes BYOK, so every request hits my own 9router endpoint with no per-call Warp charges. My only recurring costs: $10/month for OpenCode Go plus a yearly domain invoice. Free providers handle the fallback layers through 9router. No per-seat fee.
+The cost economics sealed the deal. Oz orchestration is free — Warp's Free plan includes BYOK (bring your own key), so every request hits my own 9router endpoint with no per-call Warp charges. My only recurring costs: $10/month for OpenCode Go plus a yearly domain invoice. Free providers handle the fallback layers through 9router. No per-seat fee.
 
-I added MCP servers — kubectl for Kubernetes context, duckdb for inline queries, firecrawl for web research, lean-ctx for codebase search. Every child agent gets access through the shared MCP configuration.
+I added MCP (Model Context Protocol) servers — kubectl for Kubernetes context, duckdb for inline queries, firecrawl for web research, lean-ctx for codebase search. Every child agent gets access through the shared MCP configuration.
 
 I walked away from Warp the first time because it looked like another locked-in AI subscription. I came back because they'd built the platform I was hacking together myself.
+
+The difference between being locked in and choosing to use something is the ability to leave. That's what custom providers gave me. And that's what made Warp worth a second look.
 
 ---
 
 **Sources:** [Warp pricing page](https://www.warp.dev/pricing) (Free plan includes BYOK, no per-call charge) · [OpenCode Go documentation](https://opencode.ai/docs/go/) ($10/month)
-
-The difference between being locked in and choosing to use something is the ability to leave. That's what custom providers gave me. And that's what made Warp worth a second look.

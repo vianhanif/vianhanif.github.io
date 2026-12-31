@@ -4,7 +4,7 @@ date: 2026-06-03
 tags: [opencode, tooling, automation, delegate]
 ---
 
-I was three levels deep in an OpenCode session when I realized the tool wasn't going to grow with me. The agent had generated a database migration, a backend endpoint, and a React component — three tasks that needed sequential handoff. OpenCode handled each one fine in isolation. But moving results between them required me to copy, paste, and re-prompt. Every single time.
+OpenCode is a terminal-based AI coding agent, and I was using it as my daily driver. One day I was three levels deep in a session when I realized the tool wasn't going to grow with me. The agent had generated a database migration, a backend endpoint, and a React component — three tasks that needed sequential handoff. OpenCode handled each one fine in isolation. But moving results between them required me to copy, paste, and re-prompt. Every single time.
 
 I built four tools that month. Not because I wanted to. Because I had to.
 
@@ -12,7 +12,7 @@ I built four tools that month. Not because I wanted to. Because I had to.
 
 [**opencode-environment-bootstrap**](https://github.com/vianhanif/opencode-environment-bootstrap) solved the opposite problem: starting from zero. I'm a tech lead at work with three team members. Every time someone joined or we added a new tool, I'd walk them through the same setup — install this, clone that, configure these credentials. The bootstrap script automated the entire handoff. A single `curl | bash` provisioned a complete workstation with repos cloned, dependencies installed, SSH keys generated, OpenCode pre-configured. I could send one link in Slack and they'd be ready in five minutes. Standardizing the team environment meant fewer surprises when code ran differently on different machines. This one survived the cull — it's still in my toolchain today, updated with every new tool we adopt.
 
-The main event was **[`/delegate`](https://github.com/vianhanif/opencode-environment-bootstrap)**.
+The main event was **[`/delegate`](https://github.com/vianhanif/opencode-environment-bootstrap)** — my own slash command for chaining subagents.
 
 ```
 /delegate
