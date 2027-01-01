@@ -1,43 +1,45 @@
 ---
-title: "My Dotfiles Secret Guard Caught Only the Newest Copy of a Leaked Password"
+title: "What My Dotfiles Secret Guard Taught Me About Git History"
 date: 2027-01-06
 tags: [postmortem, technical, infrastructure]
 layout: post
 image:
   path: /assets/img/the-secret-guard-aborted-my-push.png
-  alt: "Title card: My Dotfiles Secret Guard Caught Only the Newest Copy of a Leaked Password"
+  alt: "Title card: What My Dotfiles Secret Guard Taught Me About Git History"
 ---
 
-I keep my dotfiles in a public GitHub repo so I can reuse my setup on any machine. A small sync script pushes them, and a secret guard inspects each diff before anything lands. This is a postmortem of the gap that guard left: it stopped a live service password from entering a new commit, but the same password was already sitting in the repo's history — readable by anyone. The fix that mattered was rotating it, not rewriting history.
+I keep my personal machine configuration (dotfiles) in a Git repository so I can reuse it across machines. A small sync script pushes changes, and a secret guard inspects each diff before anything lands. That guard recently did its job — and in doing so, pointed at a deeper lesson about what a diff-only safety check can and cannot catch.
 
 ## The Guard Saw Today's Diff
 
-On December 26, 2026 my `env-sync.sh --push` aborted with `env-sync: ABORT — credential-looking line; nothing written`. The guard had scanned the would-be diff of my dotfiles repo and found a plaintext service password headed for a public GitHub repo.
+On December 26, 2026 my `env-sync.sh --push` aborted with `env-sync: ABORT — credential-looking line; nothing written`. The guard had scanned the would-be diff and found a plaintext service password headed for the repository.
 
-That felt like safety. Then I asked the question I should have asked before trusting it: when did this actually leak? The same value was committed on December 4 — three weeks before the abort. The guard was added December 15. It was never going to see a value committed eleven days before it existed. The password had been public the entire time, and the abort only announced the newest copy.
+That is the outcome you want from a boundary check: the new change never landed. The working-tree fix was quick — I swapped the value for a template placeholder, marking `service.json` as a template so the sync stores the marker instead of the live config, and re-ran. Five files synced, `service.json` skipped.
 
-## The Quick Fix
+Then I asked the question the guard is not designed to answer: when did this value actually enter the repository? It was committed on December 4 — three weeks before the abort. The guard was added December 15. It was never going to see a value committed eleven days before it existed. The abort announced the newest copy, not the first.
 
-The boring part is the point: I swapped the value for a template placeholder — marking the file as a template so the sync stores the marker instead of the live config — and re-ran. Five files synced, `service.json` skipped. That cleans what is about to be published; it does not touch what is already published.
+## A Diff-Only Guard Is a Boundary Check
 
-## The Part That Mattered
+An aborted push is not proof that a secret is new. A guard that inspects only the diff is a boundary check, not a history check: it guards the door, not the archive. When one fires, check history for the same value — `git log -S'<literal value>'` matches a literal string, while `git log -G '<regex>'` takes a regex; passing a regex to `-S` silently matches nothing. That search tells you whether you caught the first copy or the fourth.
 
-The lesson worth the words sits in what I *almost* did. The tree was clean; the old commit was not, and anyone with the repo could read the credential out of it. My reflex was a history rewrite — the standard answer, the one every guide opens with.
+That distinction changed the response. The working tree was clean, but the old commit was not — the value was still readable from the repository's past.
 
-I rejected it, and not on principle. This repo is consumed downstream as a SHA-pinned clone, and its whole point is reproducible rollback. Rewriting history breaks the pin, which breaks the thing the repo exists to guarantee. The cost would have been worse than the leak: I would have traded one problem for a worse one and called it a fix.
+## Let the Repo's Constraints Choose the Fix
 
-So the honest follow-up is the unglamorous one: rotate the service password at the source and treat the leaked value as burned. The placeholder fixes the working tree; it does nothing for the copy already public — rotation is the only remediation that does.
+The reflex answer is to rewrite history and erase the old commit. I rejected it, and not on principle. This repository is consumed downstream as a SHA-pinned clone, and its purpose includes reproducible rollback. Rewriting history breaks the pin, which breaks the contract the repo exists to keep. The cost would have been worse than the leak.
+
+So the remediation followed the constraint: keep history intact, treat the exposed value as burned, and rotate the service password at the source. The placeholder cleans the working tree; it does nothing for a copy already recorded — only rotation makes the old value useless. The repository is private now, the working tree holds the placeholder, and my live config uses a different credential.
 
 **Finding**: the instinct to rewrite history is usually right about severity and usually wrong about cost. Here the constraint inverted the answer — history had to stay, and the secret had to die a different way. You do not get to pick the response from severity alone; you pick it from what the repo is contractually required to keep.
 
 ## Final findings
 
-- A guard that inspects only the diff is a boundary check, not a history check. When one fires, run `git log -S'<literal value>'` (or `git log -G '<regex>'`) — `-S` takes a literal string, so a regex passed to it is not a pattern match — and it is telling you about today, not about last month.
-- Clean working tree, still-leaked secret. Deletion from the tip is not deletion from history — and neither makes the value useless; only rotation does.
+- A guard that inspects only the diff is a boundary check, not a history check. When one fires, run `git log -S'<literal value>'` (or `git log -G '<regex>'`) — `-S` takes a literal string, not a pattern — to learn whether it stopped the first copy or a later one.
+- Clean tip, historical copy. Deletion from the tip is not deletion from history — and neither makes the value useless; only rotation does.
 - When a guard fires, the interesting question is not "what did it catch" but "why didn't it catch this sooner." Age of the leak beats cleverness of the guard.
 - Let the repo's contracts choose the remediation. A SHA-pin can make a rewrite more dangerous than the leak it removes.
 
-The habit I am keeping: every time a safety tool stops me, I check whether it stopped the first copy or the fourth. A tool that only sees forward is worth having — as long as I stop assuming it looks backward.
+The habit I am keeping: every time a safety tool stops me, I check whether it stopped the first copy or the fourth. A tool that only sees forward is worth having — as long as I stop assuming it looks backward. The guard did its job on today's change; the history check is the habit it taught me to add.
 
 ## Sources
 
