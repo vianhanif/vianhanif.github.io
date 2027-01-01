@@ -5,9 +5,9 @@ tags: [opencode, 9router, technical, postmortem, data-loss]
 layout: post
 ---
 
-I found a bug a few days ago that would have deleted my OpenCode configuration — MCP servers, plugins, custom models, all of it — after a single click on a button whose entire job is to *write* that config. Not corrupt it. Not partially update it. Rebuild it from scratch with only the entry it was asked to write, drop everything else, and report success.
+Earlier this month I found a bug that would have deleted my OpenCode configuration — MCP (Model Context Protocol) servers, plugins, custom models, all of it — after a single click on a button whose entire job is to *write* that config. Not corrupt it. Not partially update it. Rebuild it from scratch with only the entry it was asked to write, drop everything else, and report success.
 
-It was in `src/app/api/cli-tools/opencode-settings/route.js` — the endpoint that generates your OpenCode config from the 9router dashboard — and it's the more serious of the two bugs I found there. That one made my agent use the wrong transport. This one eats user data. The fix shipped as [PR #45](https://github.com/vianhanif/9router/pull/45) (merged as `ebcb1fdb`); the data-loss commits are `140acc50` and `68fd29ae`, with `1ce75921` topping the branch.
+It lives in `src/app/api/cli-tools/opencode-settings/route.js` — the endpoint that generates your OpenCode config from the 9router dashboard — and it's the more serious of the two bugs I found there: the other one made my agent use the wrong transport; this one eats user data. This post walks the bug, why a valid config triggers it, the fix, and what the fix still leaves open. The fix shipped as [PR #45](https://github.com/vianhanif/9router/pull/45) (merged as `ebcb1fdb`); the data-loss commits are `140acc50` and `68fd29ae`, with `1ce75921` topping the branch.
 
 ## The Bug Is Six Lines
 
@@ -33,7 +33,7 @@ The comment is the tell. `/* No existing config */` describes the intent, and th
 
 ## Why a Valid File Fails to Parse
 
-Here's the part that makes it reachable in normal use: [OpenCode config files are JSONC](https://opencode.ai/docs/config) — comments and trailing commas are allowed.
+Here's the part that makes it reachable in normal use: [OpenCode config files are JSONC](https://opencode.ai/docs/config) (JSON with Comments) — comments and trailing commas are allowed.
 
 ```jsonc
 {
@@ -42,7 +42,7 @@ Here's the part that makes it reachable in normal use: [OpenCode config files ar
 }
 ```
 
-That file is fine for OpenCode. It is a hard failure for `JSON.parse`. And the same endpoint already had a *read* helper that knew this — it stripped trailing commas before parsing. So the file had two parsers for one document with contradictory expectations: the reader said "JSONC is fine," the writer said "must be strict JSON or I assume it's empty."
+That file is fine for OpenCode. It is a hard failure for `JSON.parse`. And the same endpoint already had a *read* helper that knew this — it stripped trailing commas before parsing. So the file had two parsers for one document with contradictory expectations: the reader said "trailing commas are fine," the writer said "must be strict JSON or I assume it's empty."
 
 Two parsers, one file, and the destructive one wins.
 
@@ -142,7 +142,7 @@ The lesson I keep relearning: **a destructive path needs a harness, not a look.*
 4. **Assume the user's file is JSONC** the tool accepts, or you will delete their comments.
 5. **One parser per file.** If the read path and the write path disagree about what a valid file looks like, the write path eventually deletes something.
 
-## Takeaways
+## Final findings
 
 - **`catch {}` around parsing user data is a data-loss bug in waiting.** It converts "I can't read this" into "there was nothing here."
 - **Silent success is the dangerous failure mode.** A 200 response, an "applied" toast, and a smaller-but-valid file that isn't yours.
