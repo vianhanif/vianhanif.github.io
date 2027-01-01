@@ -10,13 +10,18 @@ status: draft
 
 # LinkedIn Post (Text-Only, Teaser)
 
-I keep a small Go library that runs background jobs. Messages come in from a cloud queue. They wait in a local ring buffer with a fixed maximum size. Then a bounded worker pool picks them up. I thought hard about the buffer. Not because it is clever, but because it sits between fast network delivery and limited worker capacity.
+Your queue has a fixed size. It still has to answer one hard question: what happens when it fills up?
 
-Three decisions shape it. The capacity is fixed, and it rounds up to a power of two. So slot lookup is one bitwise AND instead of modulo. The real size is reported back. Overflow has a named policy: block, drop newest, drop oldest, or reject. The pipeline defaults to blocking, so a slow consumer pushes back instead of quietly losing work. The lock is also deliberate: a plain mutex around add and remove. Two atomics exist only so a dashboard can read queue depth without waiting.
+I keep a small Go library that runs background jobs. Messages wait in a ring buffer, a fixed-size queue that reuses its slots. It sits between a fast cloud queue and a small worker pool. I spent most of my design time on that buffer. This is where backpressure works or turns into silent loss. Backpressure means the queue pushes back on the sender.
 
-Delayed work gets its own structure. A timer wheel holds "not before" timestamps and retries. So the ring only holds work that is ready now. That split keeps memory proportional to what is waiting. It also keeps capacity tied to time, not backlog.
+Three choices shape it:
+- Capacity rounds up to a power of two. That replaces a modulo (a division) with one bitwise AND (a fast bit operation) per slot.
+- Overflow is a named policy: block, drop newest, drop oldest, or reject. The pipeline uses block by default, so the sender feels the slowdown.
+- The lock is a plain mutex (a single lock). Two atomics exist only so a dashboard can read queue depth without waiting.
 
-The rule I keep: pick the bound, then make every overflow policy say what it does. A bounded queue with no stated policy is just an unbounded queue with a surprise.
+Delayed work and shutdown order have their own edge cases. I wrote those down in the post.
+
+The rule I keep: pick the bound, then make every overflow policy say what it does.
 
 #Go #Backend #Concurrency #SoftwareEngineering #TechNotes
 
