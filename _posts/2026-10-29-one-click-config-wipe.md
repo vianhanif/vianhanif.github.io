@@ -1,13 +1,16 @@
 ---
-title: "One Trailing Comma, One Wiped Config: A Data-Loss Bug in 9router's OpenCode Writer"
+title: "9router: One Trailing Comma Wiped My OpenCode Config"
 date: 2026-10-29
 tags: [opencode, 9router, technical, postmortem, data-loss]
 layout: post
+permalink: /posts/one-click-config-wipe/
 ---
 
-Earlier this month I found a bug that would have deleted my OpenCode configuration — MCP (Model Context Protocol) servers, plugins, custom models, all of it — after a single click on a button whose entire job is to *write* that config. Not corrupt it. Not partially update it. Rebuild it from scratch with only the entry it was asked to write, drop everything else, and report success.
+9router is the self-hosted AI router I run: a fork of the open-source [9router](https://github.com/decolua/9router) project ([my fork](https://github.com/vianhanif/9router)), with a dashboard that sends my model traffic to whichever upstream provider I choose. One of its buttons writes the OpenCode config — the file that tells my coding agent how to reach that router.
 
-It lives in `src/app/api/cli-tools/opencode-settings/route.js` — the endpoint that generates your OpenCode config from the 9router dashboard — and it's the more serious of the two bugs I found there: the other one made my agent use the wrong transport; this one eats user data. This post walks the bug, why a valid config triggers it, the fix, and what the fix still leaves open. The fix shipped as [PR #45](https://github.com/vianhanif/9router/pull/45) (merged as `ebcb1fdb`); the data-loss commits are `140acc50` and `68fd29ae`, with `1ce75921` topping the branch.
+That button could delete the rest of the file. Not corrupt it. Not partially update it. Rebuild it from scratch with only the single provider entry it was asked to write, drop everything else — MCP (Model Context Protocol) servers, plugins, custom models — and report success.
+
+This is the postmortem of that bug: how six lines turned a config parse failure into data loss, why a perfectly valid OpenCode config triggers it, the fix, and what the fix still leaves open. It lived in `src/app/api/cli-tools/opencode-settings/route.js`, the endpoint behind the button, and it's the more serious of the two bugs I found there: the other one made my agent use the wrong transport; this one eats user data. The fix shipped as [PR #45](https://github.com/vianhanif/9router/pull/45) (merged as `ebcb1fdb`); the data-loss commits are `140acc50` and `68fd29ae`, with `1ce75921` topping the branch.
 
 ## The Bug Is Six Lines
 
