@@ -1,6 +1,6 @@
 ---
 layout: page
-title: "A Secret Guard That Only Sees Today's Diff: Checking Git History for Old Leaks"
+title: "My Dotfiles Secret Guard Only Saw Today's Diff: Checking Git History for Old Leaks"
 date: 2027-01-06
 linked_posts:
   - /posts/the-secret-guard-aborted-my-push/
@@ -10,15 +10,17 @@ status: draft
 
 # LinkedIn Post (Text-Only, Teaser)
 
-I keep my personal setup files (dotfiles) in a repository so I can reuse them across machines. A small script syncs them, and before each push a safety check scans what is about to be saved for anything that looks like a password.
+I keep my computer setup files (dotfiles) in a Git repository so I can reuse them on any machine. A small script syncs them, and before each push a safety check scans the changes for anything that looks like a password.
 
-Recently the check did its job: it stopped a push because a real password was written in a file. I replaced it with a blank placeholder and moved on. Then I asked the question the check can't answer: how long had that password been in the project's history? It had been saved there weeks earlier, before the check existed. The check caught the newest copy, not the first.
+Last month the check did its job: it stopped a push because a real service password was sitting in a config file. I swapped it for a placeholder and moved on. Then I asked the question the check can't answer: how long had that password been in the project's history? It had been saved there weeks earlier, before the check existed. The check caught the newest copy, not the first.
 
-That gap is the lesson. A check that only looks at new changes is a gate, not a memory. When one fires, look back through history to learn how far the problem goes. And pick the fix from the project's real constraints: rewriting history is the usual instinct, but another project relied on a fixed snapshot of this one, so rewriting would have broken that promise. The right fix was keeping history intact and changing the leaked password at its source.
+That gap is the lesson. A check that only looks at new changes is a gate, not a memory. When one fires, look back through history to learn how far the problem goes.
 
-The outcome is clean: the file holds a placeholder, the repository is private, and the old value is no longer in use. The guard worked on today's change — and taught me to add a history check to the habit.
+And pick the fix from the project's real constraints. Rewriting history is the usual instinct, but another project checked out this one at a fixed commit, so a rewrite would have broken that promise. The right fix was leaving history alone and changing the leaked password at its source.
 
-#Security #DevOps #Dotfiles #Postmortem #TechNotes
+The placeholder cleans the file; it does nothing for the copy already recorded. The repository is private now, but only rotation retires the old value — so that is the step I owe the incident.
+
+#Security #DevOps #Git #Postmortem #TechNotes
 
 ---
 
