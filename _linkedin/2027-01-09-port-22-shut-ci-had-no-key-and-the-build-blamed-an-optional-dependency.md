@@ -4,7 +4,7 @@ title: "9router's Deploy Broke Twice: A Firewall That Locked Out My Pipeline, Th
 date: 2027-01-09
 linked_posts:
   - /posts/port-22-shut-ci-had-no-key-and-the-build-blamed-an-optional-dependency/
-medium_post: https://medium.com/@vianhanif/port-22-shut-ci-had-no-key-and-the-build-blamed-an-optional-dependency
+blog_post: https://vianhanif.link/posts/port-22-shut-ci-had-no-key-and-the-build-blamed-an-optional-dependency/
 status: draft
 ---
 
@@ -25,15 +25,15 @@ Two failures, two root causes, two lessons that outlived the fixes:
 
 # Comment (First Comment)
 
-Full story on Medium → https://medium.com/@vianhanif/port-22-shut-ci-had-no-key-and-the-build-blamed-an-optional-dependency
+Full story → https://medium.com/@vianhanif/port-22-shut-ci-had-no-key-and-the-build-blamed-an-optional-dependency
 
 ---
 
 ## Notes
 
-- [ ] Schedule via Fedica for D+1 (blog/Medium publish day + 1)
+- [ ] Schedule via Fedica for D+1 (blog publish day + 1)
   - Post text-only (no links in main body)
   - CTA: teaser ends with a hook
-  - Comment: "Full story on Medium → https://medium.com/@vianhanif/port-22-shut-ci-had-no-key-and-the-build-blamed-an-optional-dependency"
+  - Comment: "Full story → https://medium.com/@vianhanif/port-22-shut-ci-had-no-key-and-the-build-blamed-an-optional-dependency"
   - Schedule comment to post immediately after LinkedIn post goes live
   - Wait 10-15 minutes before engaging with comments

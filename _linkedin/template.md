@@ -5,7 +5,7 @@ date: 2026-07-08
 linked_posts:
   - /posts/[slug-1]/
   - /posts/[slug-2]/
-medium_post: https://[username].medium.com/[slug]
+blog_post: https://vianhanif.link/posts/[slug]/
 status: draft
 ---
 
@@ -23,15 +23,15 @@ status: draft
 
 # Comment (First Comment)
 
-Full story on Medium → https://[username].medium.com/[slug]
+Full story → https://vianhanif.link/posts/[slug]/
 
 ---
 
 ## Notes
 
-- [ ] Schedule via Fedica for D+1 (blog/Medium publish day + 1)
+- [ ] Schedule via Fedica for D+1 (blog publish day + 1)
   - Post text-only (no links in main body)
   - CTA: teaser ends with a hook
-  - Comment: "Full story on Medium → https://[username].medium.com/[slug]"
+  - Comment: "Full story → https://vianhanif.link/posts/[slug]/"
   - Schedule comment to post immediately after LinkedIn post goes live
   - Wait 10-15 minutes before engaging with comments
