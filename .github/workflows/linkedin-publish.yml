@@ -2,6 +2,11 @@ name: LinkedIn publish (Publora)
 
 on:
   workflow_dispatch:
+    inputs:
+      slug:
+        description: 'Post slug or _linkedin prep filename (optional; overrides auto-selection)'
+        required: false
+        type: string
 
 permissions:
   contents: read
@@ -19,4 +24,5 @@ jobs:
         env:
           PUBLORA_API_KEY: ${{ secrets.PUBLORA_API_KEY }}
           PUBLORA_LINKEDIN_PLATFORM_ID: ${{ secrets.PUBLORA_LINKEDIN_PLATFORM_ID }}
+          INPUT_SLUG: ${{ inputs.slug }}
         run: node scripts/publora-linkedin.mjs
