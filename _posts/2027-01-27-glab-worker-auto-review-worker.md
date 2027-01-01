@@ -9,15 +9,15 @@ image:
   alt: "Architecture diagram: GitLab MRs enter a target and trigger gate, pass through intake, context, correctness, security, tests, and draft-post stages, produce a review-v1 result, then a post gate writes a draft file or one MR note; state and golden tests support the pipeline."
 ---
 
-`glab-worker` is a Go service that reviews GitLab merge requests. A merge request (MR) is GitLab's name for a pull request. The worker starts from a mention or an assignment. It runs a fixed review profile. Then a policy decides if the result stays local or becomes an MR note. Our team uses it for daily first reviews. I built it to make those reviews consistent. This post covers the architecture and the reason for each choice. The source repo is private, so there are no code links here.
+`glab-worker` is a Go service that reviews GitLab merge requests. A merge request (MR) is GitLab's name for a pull request. The worker starts from a mention or an assignment. It runs a fixed review profile. Then a policy decides if the result stays local or becomes an MR note. I built it and run it for my own reviews at work. I wanted those reviews to be consistent. My teammates still use their own review tools. This post covers the architecture and the reason for each choice. The source repo is private, so there are no code links here.
 
 ## The problem: first reviews were uneven
 
-Manual first reviews depended on who was free and how much time they had. A mention could wait for hours. The quality also changed from one reviewer to the next. We wanted a fast first review that follows the same steps every time. We did not want a bot that approves or merges code. We wanted a worker that reads the MR and writes a careful draft for a human.
+Manual first reviews depended on who was free and how much time they had. A mention could wait for hours. The quality also changed from one reviewer to the next. I wanted a fast first review that follows the same steps every time. I did not want a bot that approves or merges code. I wanted a worker that reads the MR and writes a careful draft for a human.
 
 ## The architecture
 
-Two entry points feed one worker. GitLab can send a webhook (an HTTP callback) on MR events. A poller can also find MRs where our account is assigned or mentioned. Both paths pass the same gate.
+Two entry points feed one worker. GitLab can send a webhook (an HTTP callback) on MR events. A poller can also find MRs where the worker's account is assigned or mentioned. Both paths pass the same gate.
 
 A target says which project, filters, profile, and post mode apply. The gate also re-reads the MR and its notes. It checks if a real request is still open. A mention that a later reply already answered should not start a review. Then the worker takes a short lock, called a claim. The claim key uses the project, MR number, latest commit, and ask note. This blocks duplicate work from two paths or two workers. One process runs the HTTP server, the job loop, and the resolver.
 
@@ -42,7 +42,7 @@ The target decides where and how the worker may act. This is an abridged example
 ```yaml
 targets:
   - id: example
-    account: team
+    account: reviewer
     project: your-group/your-service
     project_id: 1234
     mrs: all
@@ -82,15 +82,21 @@ result:
 
 **Why one intake pass.** A review can take minutes. The MR can change during that time. Reading once keeps stages on one snapshot. It cuts cost and noise. CI is evidence, not a task to rerun.
 
-**Why staged profiles.** One long prompt hides which check failed. Stages name the question each part must answer. Gates stop later work when a base fact is missing. Profiles let us trade depth for speed. A small local iteration uses three stages. A full review uses six. Both share one schema, so outputs stay comparable.
+**Why staged profiles.** One long prompt hides which check failed. Stages name the question each part must answer. Gates stop later work when a base fact is missing. Profiles let me trade depth for speed. A small local iteration uses three stages. A full review uses six. Both share one schema, so outputs stay comparable.
 
 **Why prior reviews are evidence, not authority.** MR notes can hold useful facts. They can also hold a wrong verdict. The guide says prior reviews are evidence, not authority. The model may reuse facts and line numbers. It must reach its own verdict. If it disagrees, it must say why. Copying an earlier approval would defeat the purpose.
 
-**Why config and prompt are separate.** Go code owns state, claims, budgets, and posting. YAML (a plain text config format) owns team choices: targets, filters, triggers, and profiles. Markdown owns the review shape. Startup validation joins them. An unknown target, missing profile, or missing stage stops startup. There is no hot reload. A change goes through review and restart.
+**Why config and prompt are separate.** Go code owns state, claims, budgets, and posting. YAML (a plain text config format) owns operator choices: targets, filters, triggers, and profiles. Markdown owns the review shape. Startup validation joins them. An unknown target, missing profile, or missing stage stops startup. There is no hot reload. A change goes through review and restart.
 
-**Why posting is a gate.** A review note is visible to the whole team. A wrong post is hard to undo. Draft mode lets us inspect output first. Auto mode is a per-target choice. Validation runs before the gate. The worker reads a lot and writes little.
+**Why posting is a gate.** A review note is visible to the whole team. A wrong post is hard to undo. Draft mode lets the reviewer inspect output first. Auto mode is a per-target choice. Validation runs before the gate. The worker reads a lot and writes little.
 
 **Why golden tests.** Prompt edits are code edits. They change behavior even when Go code is untouched. A byte-level test makes that change visible. It also protects the stage order and the JSON contract.
+
+## The next step: reuse by other reviewers
+
+Right now only I run `glab-worker`. The next TODO is to make the worker reusable for other reviewers. I think it is close.
+
+The pieces for reuse are already in place. A target configures mention handling, filters, a profile, and a post mode. Profiles can differ per target. The result schema checks the output. Golden tests protect the prompt. I think what remains is mostly setup and docs so another reviewer can run it. I do not expect the review logic to need a rewrite.
 
 ## Final findings
 
@@ -99,5 +105,6 @@ result:
 3. Treat prior notes as evidence, not orders. Reuse facts; own the verdict.
 4. Put policy in config, shape in prompt, safety in code. Validate all three at startup.
 5. Keep the final write behind a gate. Draft first, auto by choice, and one note per run.
+6. Build for one real user first, but keep reuse in reach. Config, schema, and golden tests make the next user cheap.
 
 **Sources:** [GitLab Merge Requests API](https://docs.gitlab.com/api/merge_requests/) · [GitLab Notes API](https://docs.gitlab.com/api/notes/) · [GitLab Pipelines API](https://docs.gitlab.com/api/pipelines/) · [Prompt chaining](https://www.promptingguide.ai/techniques/prompt_chaining) · [Evaluation guide](https://platform.openai.com/docs/guides/evals)

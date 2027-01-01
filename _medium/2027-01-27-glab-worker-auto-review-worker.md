@@ -11,9 +11,9 @@ status: draft
 
 ## Content to Copy
 
-Our team reviews many merge requests each week. A merge request (MR) is GitLab's name for a pull request. The first review used to depend on who was free and how much time they had. The result changed from one reviewer to the next. We wanted a fast first review that follows the same steps every time. We did not want a bot that approves or merges code. We wanted a worker that reads the MR and writes a careful draft for a human.
+I review many merge requests at work. A merge request (MR) is GitLab's name for a pull request. My first review used to depend on how much time I had. I wanted a fast first review that follows the same steps every time. I did not want a bot that approves or merges code. I wanted a worker that reads the MR and writes a careful draft for me.
 
-I built `glab-worker` as a Go service for that job. It starts from a mention or an assignment. A webhook or a poller can start the work. Both paths meet at one gate. A target defines which project, filters, review profile, and post mode apply. The gate also re-reads the MR and its notes. It checks if a real request is still open. Then the worker takes a short lock, called a claim. The claim key uses the project, MR number, latest commit, and ask note. This blocks duplicate work.
+I built `glab-worker` as a Go service for that job, and I run it for my own reviews. My teammates still use their own review tools. It starts from a mention or an assignment. A webhook or a poller can start the work. Both paths meet at one gate. A target defines which project, filters, review profile, and post mode apply. The gate also re-reads the MR and its notes. It checks if a real request is still open. Then the worker takes a short lock, called a claim. The claim key uses the project, MR number, latest commit, and ask note. This blocks duplicate work.
 
 The worker reads the MR once at intake. It fetches metadata, discussions, diffs, and CI (continuous integration) status. Later stages reuse that snapshot. This keeps every stage on the same latest commit and avoids repeated API calls.
 
@@ -27,9 +27,11 @@ Two smaller choices keep the system stable. `pending.json` tracks live sessions,
 
 The guide says prior reviews are evidence, not authority. MR notes can hold useful facts. They can also hold a wrong verdict. The model may reuse facts and line numbers. It must reach its own verdict. If it disagrees, it must say why.
 
-Config and prompt are also separate. Go code owns state, claims, budgets, and posting. YAML (a plain text config format) owns team choices: targets, filters, triggers, and profiles. Markdown owns the review shape. Startup validation checks all three. A missing stage or unknown target stops startup.
+Config and prompt are also separate. Go code owns state, claims, budgets, and posting. YAML (a plain text config format) owns operator choices: targets, filters, triggers, and profiles. Markdown owns the review shape. Startup validation checks all three. A missing stage or unknown target stops startup.
 
-We kept one rule: read once, check in order, write only through a gate.
+Right now only I run the worker. The next TODO is to make it reusable for other reviewers. I think it is close. A target already configures mention handling, filters, a profile, and a post mode. Profiles can differ per target. The result schema checks the output. Golden tests protect the prompt. I think what remains is mostly setup and docs for another reviewer.
+
+I keep one rule: read once, check in order, write only through a gate.
 
 [→ Full story: https://vianhanif.link/posts/glab-worker-auto-review-worker/]
 

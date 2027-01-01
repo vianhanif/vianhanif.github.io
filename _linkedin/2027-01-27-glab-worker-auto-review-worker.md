@@ -10,16 +10,16 @@ status: draft
 
 # LinkedIn Post (Text-Only, Teaser)
 
-Our team's merge request reviews used to depend on who was free. Now a small Go worker starts the first review from a mention or an assignment.
+My merge request reviews at work used to depend on how much time I had. Now a small Go worker starts the first review from a mention or an assignment.
 
-It reads the MR once, runs a fixed set of review stages, and stops before posting unless policy allows it. We use it every day, but it never approves or merges code. It writes a draft for a human.
+It reads the MR once, runs a fixed set of review stages, and stops before posting unless policy allows it. I run it for my own MRs, but it never approves or merges code. It writes a draft for a human. My teammates still use their own tools.
 
 Three details shape the design:
 - The review is split into stages with gates. A failed gate blocks the next stage.
 - Prior review comments are treated as evidence, not authority. The worker must still form its own verdict.
 - Posting is a separate gate. Draft mode writes a local file. Auto mode is a per-target choice.
 
-The rule we keep: read once, check in order, write only through a gate.
+The next TODO is to make it reusable for other reviewers. I think it is close. The rule I keep: read once, check in order, write only through a gate.
 
 #Go #GitLab #CodeReview #Automation #SoftwareEngineering
 
