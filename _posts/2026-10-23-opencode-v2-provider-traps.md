@@ -176,7 +176,7 @@ Every trap above is recoverable. This one isn't always.
 cp ~/.config/opencode/opencode.json ~/.config/opencode/opencode.json.bak
 ```
 
-The reason is in [the other half of this story](/posts/one-click-config-wipe/): the same tool that writes your config had a path where a file that failed to parse was treated as an empty config, then written over. I only found that one because writing up trap #1 forced me to read this exact write path line by line. Backup is cheap insurance against a code path you haven't read.
+One more hazard lives in the same write path: a file that failed to parse was treated as an empty config, then written over. I only found that one because writing up trap #1 forced me to read this exact write path line by line. Backup is cheap insurance against a code path you haven't read.
 
 ## Triage Table
 
@@ -194,7 +194,6 @@ The reason is in [the other half of this story](/posts/one-click-config-wipe/): 
 
 ## Sources
 
-- [One Trailing Comma, One Wiped Config](/posts/one-click-config-wipe/) — trap #9, in full
 - [OpenCode configuration](https://opencode.ai/docs/config)
 - [OpenCode providers](https://opencode.ai/docs/providers)
 - [OpenCode V2 docs](https://opencode.ai/v2/docs/)
