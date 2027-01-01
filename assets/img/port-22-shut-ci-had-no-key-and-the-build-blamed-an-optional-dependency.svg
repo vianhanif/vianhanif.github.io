@@ -1,0 +1,89 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1200" height="630" viewBox="0 0 1200 630">
+<defs>
+  <linearGradient id="bg" x1="0" y1="0" x2="1" y2="1">
+    <stop offset="0" stop-color="#0b1020"/>
+    <stop offset="1" stop-color="#12262a"/>
+  </linearGradient>
+</defs>
+<rect width="1200" height="630" fill="url(#bg)"/>
+
+<!-- Header -->
+<text x="48" y="58" font-family="JetBrains Mono" font-weight="700" font-size="24" fill="#2dd4bf">vianhanif.link · postmortem</text>
+<text x="48" y="100" font-family="JetBrains Mono" font-weight="700" font-size="32" fill="#e6edf3">Deploy chain: two failure points</text>
+
+<!-- Pipeline row -->
+<rect x="48" y="166" width="118" height="52" rx="10" fill="#0f1a2b" stroke="#38bdf8" stroke-width="2"/>
+<text x="107" y="198" text-anchor="middle" font-family="JetBrains Mono" font-weight="700" font-size="17" fill="#e6edf3">git push</text>
+
+<line x1="166" y1="192" x2="194" y2="192" stroke="#38bdf8" stroke-width="3"/>
+<path d="M194 192 L184 186 L184 198 Z" fill="#38bdf8"/>
+
+<!-- Runner container -->
+<rect x="198" y="134" width="700" height="116" rx="12" fill="#0f1a2b" stroke="#2dd4bf" stroke-width="2" stroke-dasharray="8 5"/>
+<text x="218" y="162" font-family="JetBrains Mono" font-weight="700" font-size="15" fill="#2dd4bf">GitHub Actions build job · ubuntu runner</text>
+
+<!-- Steps -->
+<rect x="218" y="176" width="128" height="58" rx="8" fill="#12262a" stroke="#2dd4bf" stroke-width="2"/>
+<text x="282" y="211" text-anchor="middle" font-family="JetBrains Mono" font-weight="700" font-size="16" fill="#e6edf3">checkout</text>
+
+<line x1="346" y1="205" x2="370" y2="205" stroke="#2dd4bf" stroke-width="3"/>
+<path d="M370 205 L361 199 L361 211 Z" fill="#2dd4bf"/>
+
+<rect x="372" y="176" width="174" height="58" rx="8" fill="#12262a" stroke="#2dd4bf" stroke-width="2"/>
+<text x="459" y="200" text-anchor="middle" font-family="JetBrains Mono" font-weight="700" font-size="15" fill="#2dd4bf">join tailnet</text>
+<text x="459" y="222" text-anchor="middle" font-family="JetBrains Mono" font-weight="700" font-size="12" fill="#9fb3c8">tailscale/github-action</text>
+
+<line x1="546" y1="205" x2="570" y2="205" stroke="#f5a524" stroke-width="3"/>
+<path d="M570 205 L561 199 L561 211 Z" fill="#f5a524"/>
+
+<rect x="572" y="176" width="160" height="58" rx="8" fill="#2a1f10" stroke="#f5a524" stroke-width="2"/>
+<text x="652" y="200" text-anchor="middle" font-family="JetBrains Mono" font-weight="700" font-size="15" fill="#f5a524">build &amp; push</text>
+<text x="652" y="222" text-anchor="middle" font-family="JetBrains Mono" font-weight="700" font-size="12" fill="#e6edf3">npm install + webpack</text>
+
+<line x1="732" y1="205" x2="756" y2="205" stroke="#f5a524" stroke-width="3"/>
+<path d="M756 205 L747 199 L747 211 Z" fill="#f5a524"/>
+
+<rect x="758" y="176" width="122" height="58" rx="8" fill="#2a1f10" stroke="#f5a524" stroke-width="2"/>
+<text x="819" y="200" text-anchor="middle" font-family="JetBrains Mono" font-weight="700" font-size="15" fill="#f5a524">SSH deploy</text>
+<text x="819" y="222" text-anchor="middle" font-family="JetBrains Mono" font-weight="700" font-size="12" fill="#e6edf3">port 22</text>
+
+<!-- badges -->
+<circle cx="720" cy="176" r="13" fill="#f5a524"/>
+<text x="720" y="181" text-anchor="middle" font-family="JetBrains Mono" font-weight="700" font-size="15" fill="#0b1020">2</text>
+<circle cx="868" cy="176" r="13" fill="#f5a524"/>
+<text x="868" y="181" text-anchor="middle" font-family="JetBrains Mono" font-weight="700" font-size="15" fill="#0b1020">1</text>
+
+<line x1="898" y1="192" x2="926" y2="192" stroke="#2dd4bf" stroke-width="3"/>
+<path d="M926 192 L916 186 L916 198 Z" fill="#2dd4bf"/>
+
+<!-- VPS -->
+<rect x="928" y="146" width="224" height="92" rx="10" fill="#0f1a2b" stroke="#2dd4bf" stroke-width="2"/>
+<text x="1040" y="180" text-anchor="middle" font-family="JetBrains Mono" font-weight="700" font-size="17" fill="#e6edf3">VPS · 9router</text>
+<text x="1040" y="204" text-anchor="middle" font-family="JetBrains Mono" font-weight="700" font-size="13" fill="#2dd4bf">SSH over tailnet only</text>
+<text x="1040" y="224" text-anchor="middle" font-family="JetBrains Mono" font-weight="700" font-size="11" fill="#9fb3c8">public IP dropped</text>
+
+<!-- Failure 1 panel -->
+<rect x="48" y="286" width="536" height="268" rx="12" fill="#141c2b" stroke="#f5a524" stroke-width="2"/>
+<text x="72" y="324" font-family="JetBrains Mono" font-weight="700" font-size="21" fill="#f5a524">1 · SSH timeout</text>
+<text x="72" y="362" font-family="JetBrains Mono" font-weight="700" font-size="15" fill="#e6edf3">Runner is not on the tailnet.</text>
+<text x="72" y="390" font-family="JetBrains Mono" font-weight="700" font-size="15" fill="#e6edf3">Packets to public IP dropped by firewall</text>
+<text x="72" y="418" font-family="JetBrains Mono" font-weight="700" font-size="15" fill="#e6edf3">(INPUT DROP) → silent hang, not a refusal.</text>
+<rect x="72" y="440" width="488" height="92" rx="8" fill="#12262a" stroke="#2dd4bf" stroke-width="2"/>
+<text x="88" y="474" font-family="JetBrains Mono" font-weight="700" font-size="15" fill="#2dd4bf">Fix: join tailnet in CI before any SSH</text>
+<text x="88" y="502" font-family="JetBrains Mono" font-weight="700" font-size="13" fill="#e6edf3">tailscale action after checkout</text>
+<text x="88" y="522" font-family="JetBrains Mono" font-weight="700" font-size="13" fill="#e6edf3">→ SSH to tailnet IP; public IP stays blocked</text>
+
+<!-- Failure 2 panel -->
+<rect x="616" y="286" width="536" height="268" rx="12" fill="#141c2b" stroke="#f5a524" stroke-width="2"/>
+<text x="640" y="324" font-family="JetBrains Mono" font-weight="700" font-size="21" fill="#f5a524">2 · webpack: module not found</text>
+<text x="640" y="362" font-family="JetBrains Mono" font-weight="700" font-size="15" fill="#e6edf3">npm install skips optionalDependencies</text>
+<text x="640" y="390" font-family="JetBrains Mono" font-weight="700" font-size="15" fill="#e6edf3">→ @aws-sdk/credential-providers absent</text>
+<text x="640" y="418" font-family="JetBrains Mono" font-weight="700" font-size="15" fill="#e6edf3">install exits 0; webpack fails later</text>
+<rect x="640" y="440" width="488" height="92" rx="8" fill="#12262a" stroke="#2dd4bf" stroke-width="2"/>
+<text x="656" y="474" font-family="JetBrains Mono" font-weight="700" font-size="15" fill="#2dd4bf">Fix: retries + backoff, require.resolve guard</text>
+<text x="656" y="502" font-family="JetBrains Mono" font-weight="700" font-size="13" fill="#e6edf3">re-install pinned packages --no-save</text>
+<text x="656" y="522" font-family="JetBrains Mono" font-weight="700" font-size="13" fill="#f5a524">TODO: commit lockfile → npm ci</text>
+
+<!-- Footer -->
+<text x="600" y="600" text-anchor="middle" font-family="JetBrains Mono" font-weight="700" font-size="14" fill="#7f95ab">git push → GitHub Actions → tailnet → VPS · 9router deploy postmortem</text>
+</svg>
