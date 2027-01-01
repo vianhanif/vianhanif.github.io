@@ -5,7 +5,7 @@ tags: [aws, kubernetes, security, technical, postmortem]
 layout: post
 image:
   path: /assets/img/iam-trust-wrong-service-account.png
-  alt: "Title card: Mounting AWS Secrets Manager Secrets in Kubernetes: Two Wrong IAM Assumptions"
+  alt: "Architecture diagram: IRSA secret fetch — the provider pod authenticates with the workload ServiceAccount token, passes the role trust policy (gate 1), assumes a consumer role, then must pass Secrets Manager GetSecretValue (gate 2) and the KMS key policy kms:Decrypt (gate 3) before the secret becomes a tmpfs file in the pod"
 ---
 
 I moved payment credentials for two Kubernetes workloads on an Amazon EKS (Elastic Kubernetes Service) cluster — a payments API service and a web application backend — out of Kubernetes Secrets into AWS Secrets Manager, exposed as mounted files through the Secrets Store Container Storage Interface (CSI) driver using AWS Identity and Access Management (IAM) Roles for Service Accounts (IRSA).
@@ -13,6 +13,8 @@ I moved payment credentials for two Kubernetes workloads on an Amazon EKS (Elast
 The keys — several payment-provider credentials — had lived in `k8s` Secrets and Helm values (one key hardcoded in app settings). Goal: no secret in Git, no Kubernetes Secret, no env var — just tmpfs files under `/run/secrets/`, with no `secretObjects` (Kubernetes Secret mirroring).
 
 It worked, eventually. Two assumptions about how the CSI driver authenticates got in the way, and both taught a durable lesson.
+
+![Architecture diagram: IRSA secret fetch — provider pod uses the workload ServiceAccount token, passes the role trust policy (gate 1), assumes a consumer role, then needs Secrets Manager GetSecretValue (gate 2) and the KMS key policy kms:Decrypt (gate 3) before the secret lands as a tmpfs file in the pod](/assets/img/iam-trust-wrong-service-account.png)
 
 ## Problem 1: I trusted the pod that mounts, not the pod that calls
 
