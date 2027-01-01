@@ -243,13 +243,13 @@ for (const p of eligible) {
   // Content-hash in the key: retries of the same content replay safely, while an edited
   // teaser gets a fresh key (Publora keeps idempotency keys forever; a changed body with
   // the old key returns 422 IDEMPOTENCY_KEY_CONFLICT).
+  const mediaUrl = postImageUrl(p);
   const contentHash = crypto
     .createHash('sha256')
-    .update(`${p.teaser}\n${p.blogUrl}`)
+    .update(`${p.teaser}\n${p.blogUrl}\n${mediaUrl || ''}`)
     .digest('hex')
     .slice(0, 12);
   const idem = `gha-linkedin-${p.date}-${slug}-${contentHash}`.slice(0, 200);
-  const mediaUrl = postImageUrl(p);
   const payload = {
     content: p.teaser,
     platforms: [PLATFORM_ID],
