@@ -10,17 +10,17 @@ status: draft
 
 # LinkedIn Post (Text-Only, Teaser)
 
-I spent eight months building my own AI stack. Today it is the least interesting thing I run. I almost never write about it. That quiet turned out to be the goal. It was just not the goal I started with.
+I spent eight months building my own AI stack. Then it got boring — and boring turned out to be the win I had been chasing all along, just not the one I named.
 
-I began with a cost and independence argument. Own the pieces. Make every layer easy to replace. I even said that being able to swap parts was the real win. Honest correction: I never tested that swap. The only evidence it works is silence, not proof.
+I thought owning every layer would buy me cost savings and freedom to swap any part. What actually kept breaking was never a part. It was the joins between them: a status file that looked alive, a dashboard that answered while the real client could not connect, a cloud access rule pointed at the wrong thing, a door closed before the caller had a key.
 
-What kept getting my attention was something else. It was the connections between the parts I owned. A status file that looked like a running service. A dashboard that answered while the real client could not connect. A cloud access rule pointed at the wrong task. A door closed before I gave a key to the caller still walking through it.
+Five incidents. One repeated mistake. Plus a claim I made in a blog post that I never actually tested.
 
-These were not separate incidents. They were one mistake, repeated. I trusted what a layer said about itself. I did not check what it did for the client that mattered.
+The full retro covers what those eight months changed in how I work: the mistake I kept repeating, the claim I had to correct, the habit shifts that stuck, and what I would do differently.
 
-Once I owned every layer, no vendor owned those gaps for me. That was the real cost of independence. It was also the real lesson.
+What I learned was not about picking better tools. It was about trusting what I could verify instead of what looked healthy.
 
-What is the last "it is obviously running" claim you actually checked?
+Full story → link in the first comment.
 
 #Engineering #Infrastructure #SelfHosting #DevOps #TechNotes
 
@@ -36,7 +36,7 @@ Full story → https://vianhanif.link/posts/my-ai-stack-got-boring/
 
 - [ ] Auto-schedule via Publora workflow (linkedin-publish.yml) for D+1 09:00 JKT after status: ready is merged
   - Post text-only (no links in main body)
-  - CTA: teaser ends on an open question hook
+  - CTA: teaser ends by promising the retro payoff; link in first comment
   - Comment: "Full story → https://vianhanif.link/posts/my-ai-stack-got-boring/"
   - Schedule comment to post immediately after LinkedIn post goes live
   - Wait 10-15 minutes before engaging with comments
