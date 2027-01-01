@@ -1,6 +1,6 @@
 ---
 layout: page
-title: "A Secret Guard That Only Sees Today's Diff: Checking Git History for Old Leaks"
+title: "My Dotfiles Secret Guard Only Saw Today's Diff: Checking Git History for Old Leaks"
 date: 2027-01-06
 linked_posts:
   - /posts/the-secret-guard-aborted-my-push/
@@ -11,15 +11,15 @@ status: draft
 
 ## Content to Copy
 
-I keep my personal setup files (dotfiles) in a repository so I can reuse them across machines. A small script syncs them, and before each push a safety check scans the changes for anything that looks like a password.
+I keep my personal setup files (dotfiles) in a Git repository so I can reuse them across machines. A small script syncs them, and before each push a safety check scans the changes for anything that looks like a password.
 
-Recently the check did its job: a real password was written into a file, and it stopped the push before that file went out. I replaced the password with a blank placeholder and ran the update again. That handled the new change.
+On December 26, 2026 that check stopped a push: a real service password was sitting in a config file, headed for the repository. I replaced it with a placeholder and ran the sync again. Five files synced, that one file skipped. The new change was handled.
 
-Then I asked the question the check isn't designed to answer: how long had this password been in the project's history? It had been saved weeks earlier, before the safety check existed. The check could only see new changes; it caught the newest copy, not the first one.
+Then I asked the question the check isn't designed to answer: how long had this password been in the project's history? It had been committed on December 4 — three weeks before the abort, and eleven days before the check itself existed. The check could only see new changes. It caught the newest copy, not the first.
 
-**The lesson.** A check that looks only at what is new is a gate, not a memory. When it fires, it's worth looking back through the project's history to learn how far the problem goes. And the right fix comes from the project's real constraints, not from panic: my instinct was to rewrite history and erase the old copy, but another project relies on a fixed snapshot of this one, so changing history would break that promise. Rewriting would have cost more than it fixed.
+**The lesson.** A check that looks only at what is new is a gate, not a memory. When it fires, look back through history to learn how far the problem goes — `git log -S'<literal value>'` searches for the literal string, `git log -G '<regex>'` takes a pattern. And let the project's real constraints choose the fix: my instinct was to rewrite history, but another project checks this one out at a fixed commit, so a rewrite would have broken that promise. Rewriting would have cost more than it fixed.
 
-**The resolution.** I kept the history intact, treated the old value as no longer safe, and changed the password at its source. The placeholder cleans the file; changing the password is what makes the old copy useless. The repository is private now, and my live setup no longer uses that value.
+**The resolution.** I kept history intact and treated the old value as burned. Changing the password at its source is the remediation that actually retires it; the placeholder only cleans the working tree. The repository is private now, and the working tree holds the placeholder, but neither of those makes the recorded value safe.
 
 ## Final findings
 
@@ -49,3 +49,4 @@ postmortem, technical, infrastructure
 
 ## Sources
 - [GitHub docs — removing sensitive data (rotate the credential)](https://docs.github.com/en/authentication/keeping-your-account-and-data-secure/removing-sensitive-data-from-a-repository)
+- [git-log docs — pickaxe search with `-S` and `-G`](https://git-scm.com/docs/git-log#Documentation/git-log.txt--Sltstringgt)
