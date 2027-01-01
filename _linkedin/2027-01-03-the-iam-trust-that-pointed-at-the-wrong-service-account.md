@@ -10,11 +10,11 @@ status: draft
 
 # LinkedIn Post (Text-Only, Teaser)
 
-I moved payment credentials for two Kubernetes workloads into AWS Secrets Manager. Then two wrong IAM assumptions stopped the secret files from mounting.
+We moved payment credentials for two Kubernetes workloads into AWS Secrets Manager. Then two wrong IAM assumptions stopped the secret files from mounting.
 
-The apps read those credentials from mounted files instead of Git, Kubernetes Secrets, or environment variables. Here is what broke, and how I fixed it.
+The apps read those credentials from mounted files instead of Git, Kubernetes Secrets, or environment variables. Here is what broke, and how we fixed it.
 
-Wrong identity. My trust policy pointed at a ServiceAccount that did not exist. The pod that mounts the secret was not the pod that calls AWS. In our setup, the provider pod makes the call with the workload's own service-account identity.
+Wrong identity. Our trust policy pointed at a ServiceAccount that did not exist. The pod that mounts the secret was not the pod that calls AWS. In our setup, the provider pod makes the call with the workload's own service-account identity.
 
 Wrong authorization layer. Under IRSA (IAM Roles for Service Accounts), AWS treats the read as the workload, not the provider. Each workload role needed two permissions: read the secret and decrypt it with the customer-managed key. Our key policy also lists allowed principals by name.
 
