@@ -1,6 +1,6 @@
 ---
 layout: page
-title: "The IAM Trust That Pointed at the Wrong Service Account"
+title: "Mounting AWS Secrets Manager Secrets in Kubernetes: Two Wrong IAM Assumptions"
 date: 2027-01-03
 linked_posts:
   - /posts/the-iam-trust-that-pointed-at-the-wrong-service-account/
@@ -13,7 +13,7 @@ status: draft
 
 Moving payment credentials out of Kubernetes Secrets sounds like a two-hour task. It took me two days, because two things I believed about how the Secrets Store CSI driver authenticates to AWS were wrong — and both taught lessons that outlast the migration.
 
-I did this for two workloads: a payments API service and a web application backend. Their payment-provider keys moved into AWS Secrets Manager, read through the Secrets Store CSI driver with IRSA, mounted as tmpfs files under `/run/secrets/`. No secret value in Git, no Kubernetes Secret, no environment variable — no `secretObjects`, just CloudTrail-visible reads.
+I did this for two Kubernetes workloads on an Amazon EKS (Elastic Kubernetes Service) cluster: a payments API service and a web application backend. Their payment-provider keys moved into AWS Secrets Manager, read through the Secrets Store Container Storage Interface (CSI) driver using AWS Identity and Access Management (IAM) Roles for Service Accounts (IRSA), and mounted as tmpfs files under `/run/secrets/`. No secret value in Git, no Kubernetes Secret, no environment variable — no `secretObjects` (Kubernetes Secret mirroring), just auditable secret reads.
 
 **Problem one: I trusted the pod that mounts, not the pod that calls.** I caught this before rollout by checking which ServiceAccount the provider would actually authenticate as: my trust policy's `sub` matched no real ServiceAccount or pod. It pointed at `system:serviceaccount:kube-system:secrets-store-csi-driver` — a ServiceAccount that didn't exist in `kube-system`. The driver only mounts; the AWS SDK runs in the provider pod, `aws-secrets-store-csi-driver-provider` in a dedicated namespace. Under IRSA the provider authenticates as the workload's service-account token, so provider-role trust is only a fallback — the workload role is what must be authorized.
 
@@ -21,7 +21,7 @@ I did this for two workloads: a payments API service and a web application backe
 
 **Finding.** A trust `sub` naming a pod that never calls AWS grants nothing. The identity that consumes the secret is not always the identity that mounts it — find the caller before writing the trust.
 
-**Problem two: the fetch is authorized as the workload.** The trust policy was only the first hop. Under IRSA the provider assumes the consumer role on the workload's behalf, using the workload pod's service-account token, so Secrets Manager authorizes the call as that workload identity — not the provider's. The provider logged `AccessDeniedException` on `secretsmanager:GetSecretValue` for an assumed-role ARN naming the workload's pre-existing role, then `Access to KMS is not allowed`. Every consumer role needs its own `GetSecretValue` on the secret and `kms:Decrypt` on its CMK.
+**Problem two: the fetch is authorized as the workload.** The trust policy was only the first hop. Under IRSA the provider assumes the consumer role on the workload's behalf, using the workload pod's service-account token, so Secrets Manager authorizes the call as that workload identity — not the provider's. The provider logged `AccessDeniedException` on `secretsmanager:GetSecretValue` for an assumed-role ARN naming the workload's pre-existing role, then `Access to KMS is not allowed`. Every consumer role needs its own `GetSecretValue` on the secret and `kms:Decrypt` on its CMK (customer-managed key).
 
 **What I did.** Created a dedicated role scoped to exactly the payment secret's ARN, attached the equivalent policy to the web app's pre-existing role, and added `kms:Decrypt` for both.
 
@@ -30,7 +30,7 @@ I did this for two workloads: a payments API service and a web application backe
 ## Final findings
 
 - Name the identity that makes the call, not the one that mounts the volume. A trust policy is only the first hop.
-- Trust and authorization are distinct; an IAM Allow is necessary but not sufficient when a principal-enumerating KMS key policy is a second gate.
+- Trust and authorization are distinct; an IAM allow is necessary but not sufficient when a principal-enumerating AWS KMS (Key Management Service) key policy is a second gate.
 - Skip `secretObjects`: tmpfs only means no Kubernetes Secret and nothing in etcd to leak.
 - Rotation ends in a restart when the app parses config at boot.
 
@@ -46,8 +46,9 @@ aws, kubernetes, security, technical, postmortem
 
 ## Notes
 
-- [ ] Post Medium same day as blog — use canonical URL pointing to blog post
-- [ ] LinkedIn auto-scheduled via Publora workflow (linkedin-publish.yml) for D+1 09:00 JKT
+- [ ] Post Medium same day as blog — set canonical URL pointing to the blog post
+- [ ] Schedule LinkedIn via Publora workflow (linkedin-publish.yml) for D+1 09:00 JKT
+- [ ] This is original Medium content, not a cross-post
 - [ ] Ensure all links use full HTTPS URLs (Medium strips relative paths)
 - [ ] Consider paywall: storytelling content often performs well behind paywall
 
