@@ -11,26 +11,22 @@ status: draft
 
 ## Content to Copy
 
-I keep my dotfiles in a public GitHub repo and push them from a small sync script. This is a postmortem of a gap in its secret guard: the guard inspects each diff, and it stopped a password from entering a new commit — but the same password was already in the repo's history, and the fix that mattered was rotating it, not rewriting history.
+I keep my personal setup files in a public repository so I can reuse them on any machine. A small script updates them, and before each push a safety check scans the changes for anything that looks like a password. Recently it stopped me: a real password was written into a file and was about to become public. That felt reassuring.
 
-My dotfiles drift sync refused to run. `env-sync.sh --push` scanned the would-be diff and aborted with `env-sync: ABORT — credential-looking line; nothing written`. A plaintext service password was sitting in a service config file, headed for a public GitHub repo.
+Then I asked the question I should have asked sooner: how long had that password been exposed? The same password had been saved in the repository three weeks before the safety check went in. The check could never see a copy that already existed before it. The password had been public the whole time — the alert only pointed at the newest copy.
 
-That felt like safety. Then I asked when the leak actually started: the same value was committed on December 4 — three weeks before the abort. The guard was added December 15. It was never going to see a value committed eleven days before it existed. The password had been public the whole time, and the abort only announced the newest copy.
+**The quick fix.** I replaced the password with a blank placeholder and ran the update again. That cleans what is about to be published; it does not touch what is already published.
 
-**The fix, compressed.** Swapped the value for a template placeholder and re-ran — five files synced, one skipped.
-
-**The lesson that mattered.** The tree was clean; the old commit was not, and anyone with the repo could read the credential out of it. My reflex was a history rewrite. I rejected it: this repo is consumed downstream as a SHA-pinned clone, and rewriting breaks the pin the repo exists to guarantee.
-
-So the honest follow-up is the unglamorous one: rotate the service password at the source and treat the leaked value as burned. The placeholder fixes the working tree; it does nothing for the copy already public — rotation is the only remediation that does.
+**The part that mattered.** The current files were clean, but the older version was not — anyone could still read the password from the project's history. My first instinct was to rewrite that history, which is the usual advice. I stopped: another project relies on a fixed snapshot of this one, and rewriting the history would break that dependency. The cost would have been worse than the leak. So I changed the password at the source and treated the old one as no longer safe. The placeholder fixes the file; changing the password is the only thing that makes the leaked one useless.
 
 ## Final findings
 
-- A guard that inspects only the diff is a boundary check, not a history check. When one fires, run `git log -S'<literal value>'` (or `git log -G '<regex>'`) over history for the same value — `-S` takes a literal string, not a pattern.
-- Clean working tree, still-leaked secret. Deletion from the tip is not deletion from history — and neither makes the value useless; only rotation does.
-- When a guard fires, the interesting question is not "what did it catch" but "why didn't it catch this sooner."
-- Let the repo's contracts choose the remediation. A SHA-pin can make a rewrite more dangerous than the leak it removes.
+- A check that only looks at new changes is a gate, not a memory. When it stops you, check how far back the problem really goes.
+- Cleaning the latest version is not cleaning history. Only changing the leaked password makes the old copy useless.
+- When a check fires, the useful question is not "what did it catch" but "why didn't it catch this sooner."
+- Let the real constraints choose the fix. A dependency on a fixed snapshot can make rewriting history more dangerous than the leak it removes.
 
-Every time a safety tool stops me, I check whether it stopped the first copy or the fourth. A tool that only sees forward is worth having — as long as I stop assuming it looks backward.
+Every time a safety tool stops me, I check whether it stopped the first copy or the fourth. A tool that only looks forward is worth having — as long as I stop assuming it looks back.
 
 → Full story: https://vianhanif.link/posts/the-secret-guard-aborted-my-push/
 

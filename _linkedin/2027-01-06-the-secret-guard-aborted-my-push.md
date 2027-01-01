@@ -10,19 +10,19 @@ status: draft
 
 # LinkedIn Post (Text-Only, Teaser)
 
-My public dotfiles repo syncs through a small script with a secret guard that scans each diff before pushing. It aborted with "credential-looking line; nothing written" — the guard caught a plaintext password in the diff. Good.
+I keep my personal setup files (dotfiles) in a public repository. A small script updates them, and before each push a safety check scans what is about to be saved for anything that looks like a password. It stopped me: a real password was written into a file and was about to become public. Good.
 
-Then I checked when it actually leaked: the same value was committed on December 4 — three weeks earlier. The guard was added December 15. It was never going to see a value committed before it existed.
+Then I checked how long it had actually been exposed. The same password had been saved in that public repository three weeks earlier — before the safety check existed. It was never going to catch a copy that predated it.
 
-The guard didn't catch the leak. It caught the newest copy of one.
+The check didn't catch the leak. It caught the newest copy of one.
 
-Field notes:
-- A guard that inspects only the diff is a boundary check, not a history check. When one fires, run `git log -S'<literal value>'` (or `git log -G '<regex>'`) — `-S` takes a literal string, not a pattern.
-- Clean working tree, still-leaked secret. Only rotation makes the value useless; the old commit stays readable either way.
-- My reflex was a history rewrite. I rejected it — a downstream repo SHA-pins this one, and rewriting breaks that contract. The constraint chose the response, not the severity.
-- So the only real follow-up is rotation at the source — the placeholder fixes the tree, never the copy already public.
+What I took away:
+- A check that only looks at what is new is a gate, not a memory. When it fires, ask how far back the problem really goes.
+- Cleaning the latest version does not clean history. Only changing the leaked password makes the old copy useless.
+- My instinct was to rewrite the project's history. I didn't — another project relies on a fixed snapshot of this one, and rewriting would break that promise. The cost, not the panic, chose the fix.
+- So the real follow-up was changing the password at the source. The placeholder fixes the file; it never touches the copy already made public.
 
-Your guard sees tomorrow's diff. History keeps last month's leak.
+Your safety check sees tomorrow's change. History keeps last month's leak.
 
 #Security #DevOps #Dotfiles #Postmortem #TechNotes
 
