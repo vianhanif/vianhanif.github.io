@@ -4,7 +4,7 @@ title: "CC BY-NC 4.0: The License I Chose for This Blog"
 date: 2026-08-30
 linked_posts:
   - /posts/cc-by-nc-4-0-the-license-i-chose-for-this-blog/
-medium_post: https://medium.com/@vianhanif/cc-by-nc-4-0-the-license-i-chose-for-this-blog
+blog_post: https://vianhanif.link/posts/cc-by-nc-4-0-the-license-i-chose-for-this-blog/
 status: draft
 ---
 
@@ -22,15 +22,15 @@ I landed on CC BY-NC 4.0 — non-commercial, share freely, credit me, and if mon
 
 # Comment (First Comment)
 
-Full story on Medium → https://medium.com/@vianhanif/cc-by-nc-4-0-the-license-i-chose-for-this-blog
+Full story → https://vianhanif.link/posts/cc-by-nc-4-0-the-license-i-chose-for-this-blog/
 
 ---
 
 ## Notes
 
-- [ ] Schedule via Fedica for D+1 (blog/Medium publish day + 1)
+- [ ] Auto-schedule via Publora workflow (linkedin-publish.yml) for D+1 09:00 JKT after status: ready is merged
   - Post text-only (no links in main body)
   - CTA: teaser ends with a hook
-  - Comment: "Full story on Medium → https://medium.com/@vianhanif/cc-by-nc-4-0-the-license-i-chose-for-this-blog"
+  - Comment: "Full story → https://vianhanif.link/posts/cc-by-nc-4-0-the-license-i-chose-for-this-blog/"
   - Schedule comment to post immediately after LinkedIn post goes live
   - Wait 10-15 minutes before engaging with comments

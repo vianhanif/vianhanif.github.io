@@ -4,7 +4,7 @@ title: "Saving OpenCode Sessions After Laptop Swap"
 date: 2026-10-12
 linked_posts:
   - /posts/saving-opencode-sessions-after-laptop-swap/
-medium_post: https://medium.com/@vianhanif/[slug]
+blog_post: https://vianhanif.link/posts/saving-opencode-sessions-after-laptop-swap/
 status: draft
 ---
 
@@ -44,15 +44,15 @@ Back up the folder. Check the path. One SQL update. That's it.
 
 # Comment (First Comment)
 
-Full walkthrough on Medium → https://medium.com/@vianhanif/[slug]
+Full story → https://vianhanif.link/posts/saving-opencode-sessions-after-laptop-swap/
 
 ---
 
 ## Notes
 
-- [ ] Schedule via Fedica for D+1 (blog/Medium publish day + 1)
+- [ ] Auto-schedule via Publora workflow (linkedin-publish.yml) for D+1 09:00 JKT after status: ready is merged
   - Post text-only (no links in main body)
   - Format: tip-sharing, step-by-step checklist
-  - Comment: "Full walkthrough on Medium → [URL]"
+  - Comment: "Full story → [URL]"
   - Schedule comment to post immediately after LinkedIn post goes live
   - Wait 10-15 minutes before engaging with comments

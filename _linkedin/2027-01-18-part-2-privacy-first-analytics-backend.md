@@ -30,7 +30,7 @@ Full story → https://vianhanif.link/posts/part-2-privacy-first-analytics-backe
 
 ## Notes
 
-- [ ] Schedule via Fedica for D+1 (blog publish day + 1)
+- [ ] Auto-schedule via Publora workflow (linkedin-publish.yml) for D+1 09:00 JKT (blog publish day + 1)
   - Post text-only (no links in main body)
   - CTA: teaser ends with a rule, not a question
   - Comment: "Full story → https://vianhanif.link/posts/part-2-privacy-first-analytics-backend/"

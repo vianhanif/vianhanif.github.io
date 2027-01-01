@@ -4,7 +4,7 @@ title: "Debugging 9router Headroom: The Silent 404 That Masked a Version Mismatc
 date: 2026-07-25
 linked_posts:
   - /posts/headroom-integration-autopsy/
-medium_post: https://medium.com/@vianhanif/headroom-integration-autopsy
+blog_post: https://vianhanif.link/posts/headroom-integration-autopsy/
 status: draft
 ---
 

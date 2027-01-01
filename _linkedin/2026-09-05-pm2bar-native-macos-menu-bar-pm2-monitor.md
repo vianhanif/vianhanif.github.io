@@ -5,6 +5,7 @@ date: 2026-09-05
 linked_posts:
   - /posts/your-pid-file-is-a-lie-what-cloudflare-tunnel-taught-me-about-process-supervision/
   - /posts/pm2bar-native-macos-menu-bar-pm2-monitor/
+blog_post: https://vianhanif.link/posts/your-pid-file-is-a-lie-what-cloudflare-tunnel-taught-me-about-process-supervision/
 status: draft
 ---
 
@@ -35,7 +36,7 @@ Full story → https://vianhanif.link/posts/pm2bar-native-macos-menu-bar-pm2-mon
 ## Notes
 
 - [ ] Post text-only (no links in main body)
-- [ ] Schedule via Fedica for D+1 (blog/Medium publish day + 1)
+- [ ] Auto-schedule via Publora workflow (linkedin-publish.yml) for D+1 09:00 JKT after status: ready is merged
 - [ ] CTA: teaser ends with a hook
 - [ ] Comment: "Full story → https://vianhanif.link/posts/pm2bar-native-macos-menu-bar-pm2-monitor/"
 - [ ] Schedule comment to post immediately after LinkedIn post goes live

@@ -5,7 +5,7 @@ date: 2026-08-10
 linked_posts:
   - /posts/headroom-integration-autopsy/
   - /posts/headroom-round-two/
-medium_post: https://medium.com/p/[import-id]
+blog_post: https://vianhanif.link/posts/headroom-integration-autopsy/
 status: draft
 ---
 
@@ -27,15 +27,15 @@ The token saver is on. The dashboard renders. 992 requests compressed, 2.1M toke
 
 # Comment (First Comment)
 
-Full story on Medium → https://medium.com/p/[import-id]
+Full story → https://vianhanif.link/posts/headroom-integration-autopsy/
 
 ---
 
 ## Notes
 
-- [ ] Schedule via Fedica for D+1 (blog/Medium publish day + 1)
+- [ ] Auto-schedule via Publora workflow (linkedin-publish.yml) for D+1 09:00 JKT after status: ready is merged
   - Post text-only (no links in main body)
   - CTA: teaser ends with a hook
-  - Comment: "Full story on Medium → https://medium.com/p/[import-id]"
+  - Comment: "Full story → https://vianhanif.link/posts/headroom-integration-autopsy/"
   - Schedule comment to post immediately after LinkedIn post goes live
   - Wait 10-15 minutes before engaging with comments

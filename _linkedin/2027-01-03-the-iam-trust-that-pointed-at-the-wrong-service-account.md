@@ -26,7 +26,7 @@ Net: no secret values in Git or CI, tmpfs files only, no secretObjects, reads vi
 
 # Comment (First Comment)
 
-Full story → https://medium.com/@vianhanif/the-iam-trust-that-pointed-at-the-wrong-service-account
+Full story → https://vianhanif.link/posts/the-iam-trust-that-pointed-at-the-wrong-service-account/
 
 ---
 
@@ -35,6 +35,6 @@ Full story → https://medium.com/@vianhanif/the-iam-trust-that-pointed-at-the-w
 - [ ] Auto-schedule via Publora workflow (linkedin-publish.yml) for D+1 09:00 JKT after status: ready is merged
   - Post text-only (no links in main body)
   - CTA: teaser ends on the trust-policy lesson
-  - Comment: "Full story → https://medium.com/@vianhanif/the-iam-trust-that-pointed-at-the-wrong-service-account"
+  - Comment: "Full story → https://vianhanif.link/posts/the-iam-trust-that-pointed-at-the-wrong-service-account/"
   - Schedule comment to post immediately after LinkedIn post goes live
   - Wait 10-15 minutes before engaging with comments

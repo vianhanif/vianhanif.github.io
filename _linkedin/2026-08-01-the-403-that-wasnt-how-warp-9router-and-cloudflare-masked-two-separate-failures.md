@@ -4,6 +4,7 @@ title: "The 403 That Wasn't: How Warp, 9router, and Cloudflare Masked Two Separa
 date: 2026-08-01
 linked_posts:
   - /posts/the-403-that-wasnt-how-warp-9router-and-cloudflare-masked-two-separate-failures/
+blog_post: https://vianhanif.link/posts/the-403-that-wasnt-how-warp-9router-and-cloudflare-masked-two-separate-failures/
 status: draft
 ---
 

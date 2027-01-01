@@ -4,7 +4,7 @@ title: "Why I Need Analytics for My Personal Blog"
 date: 2026-10-07
 linked_posts:
   - /posts/part-1-why-i-need-analytics-for-my-personal-blog/
-medium_post:
+blog_post: https://vianhanif.link/posts/part-1-why-i-need-analytics-for-my-personal-blog/
 status: draft
 ---
 
@@ -26,15 +26,15 @@ Not to chase trends. To let people know.
 
 # Comment (First Comment)
 
-Full story on Medium →
+Full story →
 
 ---
 
 ## Notes
 
-- [ ] Schedule via Fedica for D+1 (blog/Medium publish day + 1)
+- [ ] Auto-schedule via Publora workflow (linkedin-publish.yml) for D+1 09:00 JKT after status: ready is merged
   - Post text-only (no links in main body)
   - CTA: teaser ends with hook
-  - Comment: "Full story on Medium → https://[username].medium.com/[slug]"
+  - Comment: "Full story → https://vianhanif.link/posts/part-1-why-i-need-analytics-for-my-personal-blog/"
   - Schedule comment to post immediately after LinkedIn post goes live
   - Wait 10-15 minutes before engaging with comments

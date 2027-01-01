@@ -5,7 +5,7 @@ date: 2026-10-26
 linked_posts:
   - /posts/what-changed-in-opencode-v2/
   - /posts/opencode-v2-upgrade-decision/
-medium_post: https://medium.com/@vianhanif/what-changed-in-opencode-v2
+blog_post: https://vianhanif.link/posts/what-changed-in-opencode-v2/
 status: draft
 ---
 
@@ -29,15 +29,15 @@ Most people never need the elaboration. They just want the server to stay open.
 
 # Comment (First Comment)
 
-Full story on Medium → https://medium.com/@vianhanif/what-changed-in-opencode-v2
+Full story → https://vianhanif.link/posts/what-changed-in-opencode-v2/
 
 ---
 
 ## Notes
 
-- [ ] Schedule via Fedica for D+1 (blog/Medium publish day + 1)
+- [ ] Auto-schedule via Publora workflow (linkedin-publish.yml) for D+1 09:00 JKT after status: ready is merged
   - Post text-only (no links in main body)
   - CTA: teaser ends with plain hook
-  - Comment: "Full story on Medium → https://medium.com/@vianhanif/what-changed-in-opencode-v2"
+  - Comment: "Full story → https://vianhanif.link/posts/what-changed-in-opencode-v2/"
   - Schedule comment to post immediately after LinkedIn post goes live
   - Wait 10-15 minutes before engaging

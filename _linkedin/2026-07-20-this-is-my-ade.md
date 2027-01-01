@@ -6,7 +6,7 @@ linked_posts:
   - /posts/the-tunnel/
   - /posts/warp-came-back-around/
   - /posts/this-is-my-ade/
-medium_post: https://medium.com/@vianhanif/this-is-my-ade
+blog_post: https://vianhanif.link/posts/the-tunnel/
 status: draft
 ---
 
@@ -40,15 +40,15 @@ That's the ceiling a custom ADE buys you. Not a better subscription. A better ce
 
 # Comment (First Comment)
 
-Full story on Medium → https://medium.com/@vianhanif/this-is-my-ade
+Full story → https://vianhanif.link/posts/the-tunnel/
 
 ---
 
 # Notes
 
-- [ ] Schedule on Fedica: https://fedica.com/
+- [ ] Auto-schedule via Publora workflow (linkedin-publish.yml) for D+1 09:00 JKT after status: ready is merged
   - Post text-only (no links in main body)
   - CTA: teaser ends with a hook
-  - Comment: "Full story on Medium → https://medium.com/@vianhanif/this-is-my-ade"
+  - Comment: "Full story → https://vianhanif.link/posts/the-tunnel/"
   - Schedule comment to post immediately after post goes live
   - Wait 10-15 minutes before engaging with comments

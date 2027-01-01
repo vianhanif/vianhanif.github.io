@@ -4,7 +4,7 @@ title: "Your MCP Server Isn't Timing Out. Your Laptop Is Asleep."
 date: 2026-10-21
 linked_posts:
   - /posts/your-mcp-server-isnt-timing-out-your-laptop-is-asleep/
-medium_post: https://medium.com/@vianhanif/your-mcp-server-isnt-timing-out-your-laptop-is-asleep
+blog_post: https://vianhanif.link/posts/your-mcp-server-isnt-timing-out-your-laptop-is-asleep/
 status: draft
 ---
 
@@ -26,15 +26,15 @@ The bug was never in the network layer. It was in the power management.
 
 # Comment (First Comment)
 
-Full story on Medium → https://medium.com/@vianhanif/your-mcp-server-isnt-timing-out-your-laptop-is-asleep
+Full story → https://vianhanif.link/posts/your-mcp-server-isnt-timing-out-your-laptop-is-asleep/
 
 ---
 
 ## Notes
 
-- [ ] Schedule via Fedica for D+1 (blog/Medium publish day + 1)
+- [ ] Auto-schedule via Publora workflow (linkedin-publish.yml) for D+1 09:00 JKT after status: ready is merged
   - Post text-only (no links in main body)
   - CTA: teaser ends with a hook
-  - Comment: "Full story on Medium → https://medium.com/@vianhanif/your-mcp-server-isnt-timing-out-your-laptop-is-asleep"
+  - Comment: "Full story → https://vianhanif.link/posts/your-mcp-server-isnt-timing-out-your-laptop-is-asleep/"
   - Schedule comment to post immediately after LinkedIn post goes live
   - Wait 10-15 minutes before engaging with comments
