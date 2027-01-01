@@ -1,5 +1,5 @@
 ---
-layout: post
+layout: page
 title: "Rebuilding My Agent Sandbox: OpenCode V2, a Cloudflare Access Lockout, and an 84 MB Rulebook"
 date: 2026-12-31
 linked_posts:
@@ -12,17 +12,15 @@ status: draft
 
 # LinkedIn Post (Text-Only, Teaser)
 
-I put a security lock on my AI agent sandbox. Then my own clients couldn't get in.
+I rebuilt my AI agent sandbox — the demo box I use to show how I run coding agents — and one afternoon three things went wrong. All three were the same mistake: I trusted what looked healthy instead of testing what mattered.
 
-One afternoon, three things broke — and all three were the same mistake: I trusted what looked healthy instead of testing what mattered.
+1. **My desktop app couldn't connect, but the browser could.** My desktop app had moved to a newer version of OpenCode while the sandbox was still on the old one — and the two versions don't speak the same language. The browser worked the whole time because the old server was showing its own built-in page, and a server can always talk to itself. Lesson: test with the tool you actually use.
 
-1. **The client couldn't see the server.** My desktop app was on OpenCode V2, the sandbox on V1. The browser worked the whole time — because the V1 server served its own web UI, and a server can always talk to itself. Lesson: a self-hosted web UI proves nothing about your API clients. Test with the client you actually use.
+2. **I added a security lock — and it locked out my own tools.** The browser could follow the "please sign in" redirect; the command-line tool and desktop app just saw a login page they couldn't use. Lesson: match the lock to the visitor. Login pages are for people in browsers; machines need a key made for them. The more automated the tool, the earlier it breaks — so the humans keep thinking everything works.
 
-2. **The lock locked out the clients.** Cloudflare Access stopped the CLI and desktop app while the browser kept loading. Access redirects unauthenticated requests to an SSO login page — browsers follow, API clients stall on HTML. Lesson: match auth to the consumer. SSO for browsers; service tokens or WAF/IP rules for APIs. Automated clients fail first and loudest.
+3. **A folder I assumed was a running service was 84 MB of old scripts and no service at all.** Its only real job was one 51 KB rules file. I replaced it with a small, pinned copy of my own rules. Lesson: a label is not a fact. Measure before you keep carrying something.
 
-3. **The rulebook came with 84 MB of baggage.** A folder I assumed was a running sidecar was a vendored checkout with no daemon; its real job was one 51 KB rules file. Lesson: "sidecar" is a hypothesis, not a process. Measure before you keep maintaining it.
-
-And the part I'm not done with: containment. My permissions block is a speed bump, not a boundary — scoped credentials do the real work. One rulebook, nothing running I can't explain.
+The part I'm still working on: containment. My permission rules are a speed bump, not a wall — the real fix is giving the sandbox only the credentials it needs. One rulebook, nothing running I can't explain.
 
 #OpenCode #9router #Infrastructure #Technical #Postmortem
 
