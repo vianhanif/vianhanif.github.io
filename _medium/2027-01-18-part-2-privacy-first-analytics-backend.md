@@ -11,36 +11,50 @@ status: draft
 
 ## Content to Copy
 
-Part 1 — [Why My Jekyll Blog Needs Privacy-First Analytics](https://vianhanif.link/posts/part-1-why-i-need-analytics-for-my-personal-blog/) — set the goal: measure readership without surveillance. This post is how the counting works.
+Part 1 — [Why My Jekyll Blog Needs Privacy-First Analytics](https://vianhanif.link/posts/part-1-why-i-need-analytics-for-my-personal-blog/) — set the goal. I wanted to measure readership without surveillance. This post explains how the counting works.
 
-My blog is a static Jekyll site — a generator that turns Markdown into plain HTML — with no server, no database, and no login. That makes it cheap and private, but it leaves nothing on a server to count readers. The counting is handled by a small Go service in a container on the VPS I already use, published through my existing Cloudflare Tunnel — the proxy that exposes a local service on a public hostname. It stores its data in SQLite (a single-file database), exposes three routes, and treats privacy as a deletion schedule: the visitor fingerprint is keyed with a secret that is destroyed every night. Scope: the counting backend and the public badge that reads it — no cookies, no scroll depth, no referrers, no sessions.
+My blog is a static Jekyll site. Jekyll turns Markdown into plain HTML. My site has no server, no database, and no login. That makes it cheap and private. But it leaves nothing on a server to count readers.
+
+A small Go service does the counting. It runs in a container on the VPS I already use. It is published through my existing Cloudflare Tunnel, a proxy that exposes a local service on a public hostname. The service stores its data in SQLite, a single-file database. It exposes three routes. Anonymity depends on one thing: the visitor fingerprint is keyed with a secret I destroy every night.
+
+Scope: the counting backend and the public badge that reads it. No cookies, no scroll depth, no referrers, no sessions.
 
 **Problem**
 
-The obvious design — hash the visitor's IP address and user agent (the browser's self-reported identity string), store the digest — looks anonymous and isn't. An unsalted `SHA-256(ip + ua + date)` is guessable by brute force: user-agent strings are a small, known set and IP addresses cluster, so anyone holding the table can rebuild the input.
+The obvious design looks anonymous, but it is not. It hashes the visitor's IP address and user agent, then stores the digest. The user agent is the browser's self-reported identity string. An unsalted `SHA-256(ip + ua + date)` is easy to guess by brute force. User-agent strings are a small, known set. IP addresses cluster. So anyone holding the table can rebuild the input.
 
-Two more assumptions failed the same way. Behind a proxy, the visitor's IP arrives in a request header, and a header is an assertion by the network, not a fact about the visitor. And the reader count is a Liquid include — a Jekyll template partial — that I first reused on list pages, where writing through its parent element deleted the surrounding card.
+Two more assumptions failed the same way. Behind a proxy, the visitor's IP arrives in a request header. A header is an assertion by the network, not a fact about the visitor.
+
+The reader count is also a Liquid include, a Jekyll template partial. I first reused it on list pages. There, writing through its parent element deleted the surrounding card.
 
 **What I did**
 
-I shipped a Go service with three routes: `POST /a/v` records a visit, `GET /a/v/{slug}` returns the public count, and `GET /a/v/health` answers `{"status":"ok"}`.
+I shipped a Go service with three routes. `POST /a/v` records a visit. `GET /a/v/{slug}` returns the public count. `GET /a/v/health` answers `{"status":"ok"}`.
 
-The service uses a keyed hash — an HMAC (hash-based message authentication code) — whose key expires. Each day (midnight Asia/Jakarta) gets a random 32-byte key written to a `0600` file readable only by its owner, and used as `HMAC-SHA256(K_day, ip + "\x00" + ua)`. Only that day's digests sit in the database. Rollover runs at startup and every fifteen minutes, and is idempotent: it counts the day's digests into a `daily_histogram` row, deletes the raw `visit_digest` rows, then unlinks the key file and zeroes the key in memory. The public number is the sum of the histograms plus today's pending digests. A missing key is never regenerated — the request fails `503` rather than falling back to an unsalted hash.
+The service uses a keyed hash. This is an HMAC, short for hash-based message authentication code. Its key expires. Each day at midnight Asia/Jakarta it gets a random 32-byte key. The key is written to a `0600` file that only its owner can read. It is used as `HMAC-SHA256(K_day, ip + "\x00" + ua)`. Only that day's digests sit in the database.
 
-Behind the tunnel the connection arrives from the tunnel process, so the real visitor IP comes in a forwarded header. The service honours `CF-Connecting-IP`, then `True-Client-IP`, then the last `X-Forwarded-For` hop, but only from peers inside a configured trusted range; out of the box that range is loopback only.
+Rollover runs at startup and every fifteen minutes. It is idempotent, so running it twice gives the same result. It counts the day's digests into a `daily_histogram` row. Then it deletes the raw `visit_digest` rows. Then it unlinks the key file and zeroes the key in memory.
 
-My tunnel runs in a separate container, so I opened the range to the whole shared Docker bridge subnet. That is wider than needed: every other container on that network can send the header too, so any one of them could poison the counts. The correct scope is the single peer that terminates the tunnel, by its address — not the subnet its neighbours happen to share. That tightening was not shipped when I wrote this, but the principle is fixed: a forwarded-IP header is an assertion by the network, not a fact about the visitor.
+The public number is the sum of the histograms plus today's pending digests. A missing key is never regenerated. The request fails with `503` instead of falling back to an unsalted hash.
 
-The badge is a self-contained include. The first version wrote the count through `document.currentScript.parentElement.innerHTML`, which is harmless on a single post page, where the parent is the wrapper placed there for exactly this. On a list page the include renders once per card, and `innerHTML =` replaced whatever surrounded it — the whole meta row, date and tags included. The rewrite emits its own badge, sets `textContent` on the value span only, and removes just that badge if the request fails. It renders on the post page, the home-page cards, the archives list, and the related-post cards. Each badge fetches its own count — one request per card; a batch endpoint is a small change if the lists grow.
+Behind the tunnel, the connection comes from the tunnel process. So the real visitor IP arrives in a forwarded header. The service honours `CF-Connecting-IP` first, then `True-Client-IP`, then the last `X-Forwarded-For` hop. It trusts these headers only from peers inside a configured range. Out of the box, that range is loopback only.
 
-Scroll depth, referrers, and sessions are not collected at all. The API still returns `avg_depth: 0` because the column exists; the collection never did. The only durable data is a daily per-post aggregate: day, slug, unique visitors.
+My tunnel runs in a separate container. So I opened the range to the whole shared Docker bridge subnet. That is wider than needed. Every other container on that network can send the header too. Any one of them could poison the counts.
+
+The correct scope is the single peer that ends the tunnel, found by its address. Not the subnet its neighbours happen to share. I had not shipped that tightening when I wrote this. But the principle is fixed. A forwarded-IP header is an assertion by the network, not a fact about the visitor.
+
+The badge is a self-contained include. The first version wrote the count through `document.currentScript.parentElement.innerHTML`. That is harmless on a single post page. There, the parent is the wrapper placed there for exactly this purpose. On a list page the include renders once per card. There, `innerHTML =` replaced whatever surrounded it, including the whole meta row, date and tags.
+
+The rewrite emits its own badge. It sets `textContent` on the value span only. It removes just that badge if the request fails. It renders on the post page, the home-page cards, the archives list, and the related-post cards. Each badge fetches its own count, so that is one request per card. A batch endpoint is a small change if the lists grow.
+
+Scroll depth, referrers, and sessions are not collected at all. The API still returns `avg_depth: 0` because the column exists. The collection never did. The only durable data is a daily per-post aggregate: day, slug, unique visitors.
 
 **Final findings**
 
-1. **Anonymity is a deletion schedule.** Choose a retention window, then make the data unrecoverable when it closes.
-2. **Fail closed.** If the key is gone, refuse the write rather than degrade to a guessable hash.
+1. **Anonymity depends on deletion.** Pick a retention window. When it closes, make the data unrecoverable.
+2. **Fail closed.** If the key is gone, refuse the write. Do not fall back to a guessable hash.
 3. **Forwarded headers are claims.** Trust them only from the peer you control, by address, not by subnet.
-4. **A component must own the page element it writes.** Writing through a parent is a single-instance assumption; loops expose it.
+4. **A component must own the page element it writes.** Writing through a parent assumes a single instance. Loops expose that.
 5. **Store the aggregate, not the event.** "Unique visitors per post per day" answers the question I actually have.
 
 → Full story: https://vianhanif.link/posts/part-2-privacy-first-analytics-backend/
