@@ -1,6 +1,6 @@
 ---
 layout: page
-title: "My AI Stack Got Boring — That Was the Point"
+title: "My AI Stack Got Boring, and That Was the Goal"
 date: 2027-01-21
 linked_posts:
   - /posts/my-ai-stack-got-boring/
@@ -10,17 +10,17 @@ status: draft
 
 # LinkedIn Post (Text-Only, Teaser)
 
-The AI stack I've been building for eight months is now the least interesting thing I run. I barely write about it anymore — and that silence turned out to be the whole point, just not the one I started with.
+I spent eight months building my own AI stack. Today it is the least interesting thing I run. I almost never write about it. That quiet turned out to be the goal. It was just not the goal I started with.
 
-I began with a cost-and-independence argument: own the pieces, make every layer swappable. I even called interchangeability "the real win." Honest correction: I never actually ran that swap test. The evidence it held is silence, not proof.
+I began with a cost and independence argument. Own the pieces. Make every layer easy to replace. I even said that being able to swap parts was the real win. Honest correction: I never tested that swap. The only evidence it works is silence, not proof.
 
-What kept demanding my attention instead were the joins — the places where two pieces I owned met. A status file that looked like a running service. A dashboard that answered while the real client couldn't connect. A cloud access rule pointed at the wrong task. A door closed before I handed a key to the caller still walking through it.
+What kept getting my attention was something else. It was the connections between the parts I owned. A status file that looked like a running service. A dashboard that answered while the real client could not connect. A cloud access rule pointed at the wrong task. A door closed before I gave a key to the caller still walking through it.
 
-They weren't separate incidents. They were one mistake repeated: trusting what a layer claimed about itself instead of checking what it did for the client that mattered.
+These were not separate incidents. They were one mistake, repeated. I trusted what a layer said about itself. I did not check what it did for the client that mattered.
 
-Once I owned every layer, no vendor owned those gaps for me. That was the real cost of independence — and the real lesson.
+Once I owned every layer, no vendor owned those gaps for me. That was the real cost of independence. It was also the real lesson.
 
-Full story in the comments. What's the last "it's obviously running" claim you actually verified?
+What is the last "it is obviously running" claim you actually checked?
 
 #Engineering #Infrastructure #SelfHosting #DevOps #TechNotes
 
