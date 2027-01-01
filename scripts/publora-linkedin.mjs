@@ -57,19 +57,19 @@ function norm(s) {
   return (s || '').replace(/\s+/g, ' ').trim().toLowerCase();
 }
 
-function nextTarget(dateStr) {
-  // D+1 09:00 Asia/Jakarta = D+2 02:00 UTC? No: date is a JKT calendar date.
-  // date 00:00 JKT = date-1 17:00 UTC. D+1 09:00 JKT = (date+1) 02:00 UTC.
-  const dPlus1 = Date.parse(`${dateStr}T00:00:00+07:00`) + 86400000 + 9 * 3600 * 1000;
-  let t = new Date(dPlus1);
-  if (t.getTime() <= now.getTime() + 60 * 1000) {
+function nextTarget(dateStr, occupied) {
+  // D+1 09:00 Asia/Jakarta = (date+1) 02:00 UTC; date is a JKT calendar date.
+  let t = Date.parse(`${dateStr}T00:00:00+07:00`) + 86400000 + 9 * 3600 * 1000;
+  if (t <= now.getTime() + 60 * 1000) {
     // missed slot: next 09:00 JKT (today if still ahead, else tomorrow)
     const jkt = new Date(now.getTime() + JKT_MS);
-    let cand = Date.parse(`${jkt.toISOString().slice(0, 10)}T09:00:00+07:00`);
-    if (cand <= now.getTime() + 60 * 1000) cand += 86400000;
-    t = new Date(cand);
+    t = Date.parse(`${jkt.toISOString().slice(0, 10)}T09:00:00+07:00`);
+    if (t <= now.getTime() + 60 * 1000) t += 86400000;
   }
-  return t;
+  // never clash: skip any slot already taken (Publora scheduled) or reserved (future posts' D+1)
+  while (occupied.has(t)) t += 86400000;
+  occupied.add(t);
+  return new Date(t);
 }
 
 const SITE = 'https://vianhanif.link';
@@ -175,6 +175,25 @@ const existing = await listExisting();
 const existingNorm = new Set(existing.map((p) => norm(p.content)));
 console.log(`existing publora posts checked: ${existing.length}`);
 
+// Slots already taken: scheduled Publora posts + D+1 09:00 JKT slots of future-dated posts on main.
+const occupied = new Set();
+for (const p of existing) {
+  if (['scheduled', 'publishing', 'retrying'].includes(p.status) && p.scheduledTime) {
+    const t = Date.parse(p.scheduledTime);
+    if (!Number.isNaN(t) && t > now.getTime()) occupied.add(t);
+  }
+}
+const postsDir = path.join(ROOT, '_posts');
+if (fs.existsSync(postsDir)) {
+  for (const f of fs.readdirSync(postsDir)) {
+    const m = f.match(/^(\d{4}-\d{2}-\d{2})-/);
+    if (m && m[1] > todayJkt) {
+      occupied.add(Date.parse(`${m[1]}T00:00:00+07:00`) + 86400000 + 9 * 3600 * 1000);
+    }
+  }
+}
+console.log(`reserved slots: ${[...occupied].map((t) => new Date(t).toISOString()).join(', ') || 'none'}`);
+
 // Publora free plan: 15 posts per calendar month (Asia/Jakarta). Guard locally before scheduling.
 const MONTHLY_LIMIT = Number(process.env.PUBLORA_MONTHLY_LIMIT || 15);
 const monthStart = new Date(`${todayJkt.slice(0, 7)}-01T00:00:00+07:00`).getTime();
@@ -202,7 +221,7 @@ for (const p of eligible) {
     console.error(`NOT LIVE ${p.file}: ${live.reason} — skipping (do not schedule LinkedIn before the blog post is live)`);
     continue;
   }
-  const scheduledTime = nextTarget(p.date).toISOString();
+  const scheduledTime = nextTarget(p.date, occupied).toISOString();
   const slug = p.file.replace(/^\d{4}-\d{2}-\d{2}-/, '').replace(/\.md$/, '');
   // Content-hash in the key: retries of the same content replay safely, while an edited
   // teaser gets a fresh key (Publora keeps idempotency keys forever; a changed body with
