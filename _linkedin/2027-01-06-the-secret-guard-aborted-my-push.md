@@ -1,6 +1,6 @@
 ---
 layout: page
-title: "What My Dotfiles Secret Guard Taught Me About Git History"
+title: "A Secret Guard That Only Sees Today's Diff: Checking Git History for Old Leaks"
 date: 2027-01-06
 linked_posts:
   - /posts/the-secret-guard-aborted-my-push/

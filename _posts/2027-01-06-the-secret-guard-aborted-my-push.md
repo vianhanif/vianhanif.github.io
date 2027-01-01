@@ -1,11 +1,11 @@
 ---
-title: "What My Dotfiles Secret Guard Taught Me About Git History"
+title: "A Secret Guard That Only Sees Today's Diff: Checking Git History for Old Leaks"
 date: 2027-01-06
 tags: [postmortem, technical, infrastructure]
 layout: post
 image:
   path: /assets/img/the-secret-guard-aborted-my-push.png
-  alt: "Title card: What My Dotfiles Secret Guard Taught Me About Git History"
+  alt: "Title card: A Secret Guard That Only Sees Today's Diff: Checking Git History for Old Leaks"
 ---
 
 I keep my personal machine configuration (dotfiles) in a Git repository so I can reuse it across machines. A small sync script pushes changes, and a secret guard inspects each diff before anything lands. That guard recently did its job — and in doing so, pointed at a deeper lesson about what a diff-only safety check can and cannot catch.
