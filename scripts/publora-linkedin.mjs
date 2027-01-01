@@ -71,6 +71,43 @@ function nextTarget(dateStr) {
   return t;
 }
 
+const SITE = 'https://vianhanif.link';
+
+function slugFromUrl(u) {
+  try {
+    return new URL(u).pathname.replace(/^\/posts\//, '').replace(/\/$/, '');
+  } catch {
+    return null;
+  }
+}
+
+// The post must be publicly live, not merely renderable: a future-dated post renders at its
+// permalink but stays in "Drafted" until a build happens after its date. Require:
+//  - permalink 200 with a canonical pointing at itself
+//  - NOT listed in the /drafted/ content list
+async function blogLive(p) {
+  const slug = slugFromUrl(p.blogUrl);
+  if (!slug) return { ok: false, reason: 'bad blog URL' };
+  const postUrl = `${SITE}/posts/${slug}/`;
+  const [postRes, draftedRes] = await Promise.all([
+    fetch(postUrl, { redirect: 'follow' }),
+    fetch(`${SITE}/drafted/`, { redirect: 'follow' }),
+  ]);
+  if (!postRes.ok) return { ok: false, reason: `permalink HTTP ${postRes.status}` };
+  const html = await postRes.text();
+  if (!html.includes(`rel="canonical" href="${postUrl}"`)) {
+    return { ok: false, reason: 'canonical mismatch' };
+  }
+  if (draftedRes.ok) {
+    const d = await draftedRes.text();
+    const m = d.match(/Drafted Posts<\/h1><div class="content">([\s\S]*?)<\/div>/);
+    if ((m ? m[1] : '').includes(`href="/posts/${slug}/"`)) {
+      return { ok: false, reason: 'still listed on /drafted/ (site not rebuilt since post date)' };
+    }
+  }
+  return { ok: true };
+}
+
 async function listExisting() {
   const all = [];
   for (let page = 1; page <= 10; page++) {
@@ -113,6 +150,12 @@ let failures = 0;
 for (const p of eligible) {
   if (existingNorm.has(norm(p.teaser))) {
     console.log(`SKIP ${p.file}: already scheduled/published on Publora`);
+    continue;
+  }
+  const live = await blogLive(p);
+  if (!live.ok) {
+    failures++;
+    console.error(`NOT LIVE ${p.file}: ${live.reason} — skipping (do not schedule LinkedIn before the blog post is live)`);
     continue;
   }
   const scheduledTime = nextTarget(p.date).toISOString();
