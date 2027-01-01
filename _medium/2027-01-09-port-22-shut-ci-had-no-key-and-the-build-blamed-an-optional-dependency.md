@@ -13,29 +13,31 @@ status: draft
 
 # 9router's Deploy Broke Twice: A Tailnet-Only Firewall, Then an Optional Dependency
 
-I run 9router — a self-hosted LLM routing proxy — on a VPS, deployed by a GitHub Actions pipeline. On December 28 I hardened that server's firewall so SSH was reachable only over a tailnet (Tailscale's private mesh VPN), and immediately broke my own deploy. Then the pull request that fixed the deploy failed again, for a completely unrelated reason: an optional dependency missing from an otherwise successful install. This is a postmortem of both failures — two root causes in one deploy chain, and two lessons that outlived the fixes.
+I run 9router, a small service I host myself that routes my AI requests, on a rented cloud server. An automated pipeline (GitHub Actions) builds and deploys it whenever I push changes. In December I tightened the server's security so that remote login worked only over my private network — a tailnet, Tailscale's private mesh VPN — instead of the open internet. That immediately broke my own deploy, because the machines GitHub uses to run my pipeline aren't on that private network. Then, once I fixed that, the deploy failed a second time for a completely unrelated reason: the build needed a code library that the installer had silently skipped because it was labelled "optional."
 
-## Problem one: port 22 stopped answering
+Two failures, two root causes, and two lessons that outlived the fixes.
 
-Two deploy runs died at the first SSH step with `dial tcp <DEPLOY_HOST>:22: i/o timeout`. That timeout was the whole diagnosis: the packets were silently dropped, not refused. I had set `ufw` to `22/tcp ALLOW 100.64.0.0/10` with `INPUT DROP`, so SSH was open only to the tailnet. GitHub-hosted runners aren't on my tailnet, so their traffic to the public IP vanished. Production stayed on the previous images — nothing user-facing broke — but the pipeline had lost its way in.
+## Problem one: remote login stopped answering
 
-**What I did.** I added a `tailscale/github-action@v3` step right after checkout so the runner joins the tailnet before any SSH step, with `authkey: secrets.<TAILNET_AUTH_KEY>` and `tags: tag:ci`, and set the deploy host secret to the tailnet IP (a separate manual step); the public IP stays blocked.
+My deploy died at its very first step — connecting to the server — and the error looked like a timeout, not a rejection. That detail mattered. I had configured the server's firewall to silently ignore anything that wasn't coming from my private network, so GitHub's build machines were dropped before they could even be told "no." A timeout means no one answered; a refusal means someone answered and said no. My users were unaffected — the live site stayed on the last working version — but my pipeline couldn't get in.
 
-**Finding.** A firewall rule is also an auth decision. Closing a door without provisioning the key is a self-lockout, and the symptom tells you which side is wrong: `timeout` is a silent drop, `refused` is a decision.
+**What I did.** I added a step to the pipeline that connects the build machine to my private network before it tries to reach the server, so it can log in through the private route while the public one stays closed. Closing a door is only safe once the caller you still need has a key.
+
+**Finding.** A firewall rule is also an access-control decision. Lock a door without giving the people you rely on a key, and you've locked yourself out — and the symptom (a hang instead of a rejection) tells you which mistake you made.
 
 ## Problem two: an optional dependency that wasn't optional
 
-The required build check then failed at "Build & push 9router" with `Module not found: Can't resolve '@aws-sdk/credential-providers'`. The Dockerfile copies only `package.json` and runs `npm install`. That package sits in 9router's `optionalDependencies` — npm treats those as best-effort, so a missing optional package isn't an install failure. It was absent after a successful `npm install` (`added 544 packages`), and nothing failed loudly until webpack tried to resolve it. The same failure had appeared once before — an October run where the same commit built fine eleven minutes later — so it was likely a transient registry/resolution flake; no fetch error was logged, and there was no lockfile upstream to make `npm ci` an option.
+Once the login was fixed, the pipeline failed at a different stage: building the app. It needed a code library that the installer had skipped, because that library was marked "optional" — and npm installs optional libraries on a best-effort basis, so a missing one doesn't fail the install. The install had reported success, and nothing complained until the build actually tried to use the missing piece. The same failure had appeared once before, then vanished on its own minutes later, which pointed at a flaky package download rather than a bug in my code.
 
-**What I did.** I kept `npm install` but pinned fetch retries and backoff, then added a guard that `require.resolve`s a pinned list of load-bearing packages and re-installs them `--no-save` if absent — failing loudly at install time instead of as a confusing webpack error later. The build went green.
+**What I did.** I kept the install as-is but made the build verify up front that every piece it can't live without is actually present — re-fetching any that are missing — so it fails early and clearly instead of late and confusingly. The build went green.
 
-**Finding.** "Optional" describes how npm installs a package, not whether the build can live without it. If code imports it unconditionally, it's a hard dependency wearing an optional name.
+**Finding.** "Optional" describes how the installer treats a package, not whether your app can survive without it. If your code needs it unconditionally, it's a required dependency wearing an optional name.
 
 ## Final findings
 
-- Firewall changes are auth changes. Provision the caller's access before you close the port — and read the symptom: a hang is a silent drop, a refusal is a decision.
-- "Optional" is an install-time claim, not a build-time guarantee. If code imports it unconditionally, it's a hard dependency wearing an optional name.
-- Verify at the boundary you control: a require-time resolve gate catches load-bearing gaps the installer won't.
+- Firewall changes are access-control changes. Give the systems you depend on a way in before you close the door — and read the symptom: a hang is a silent drop, a refusal is a decision.
+- "Optional" is an install-time label, not a build-time guarantee. If your code imports something unconditionally, it's required.
+- Verify the things you can't live without at the point you control, so a missing piece fails early instead of deep in the build.
 
 ## Sources
 

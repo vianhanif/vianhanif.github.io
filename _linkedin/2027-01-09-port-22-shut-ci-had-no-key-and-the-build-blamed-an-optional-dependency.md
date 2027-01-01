@@ -10,15 +10,14 @@ status: draft
 
 # LinkedIn Post (Text-Only, Teaser)
 
-I run 9router, a self-hosted LLM routing proxy, on a VPS deployed by a GitHub Actions pipeline. On December 28 I hardened the VPS firewall to accept SSH only over a tailnet — Tailscale's private mesh VPN — and locked my own CI out of the deploy. The fix for that then failed its build on a dependency npm was allowed to skip. Two failures, two root causes, two lessons that outlived the fixes.
+I run 9router, a small service I host myself that routes my AI requests, on a rented cloud server with an automated deploy pipeline. In December I tightened the server's security so remote login worked only over my private network (a tailnet, Tailscale's private mesh VPN) — and locked my own pipeline out, because GitHub's build machines weren't on that network.
 
-I'd set `ufw` to `22/tcp ALLOW 100.64.0.0/10` with `INPUT DROP` — SSH open only to the tailnet. GitHub-hosted runners aren't on my tailnet, so their packets to the public IP got silently dropped. The tell was the error: `dial tcp ...:22: i/o timeout`. Not refused. Dropped.
+The fix for that then failed a second time, for a totally unrelated reason: the build needed a code library the installer had silently skipped because it was labelled "optional."
 
-**What I did:** joined the runner to the tailnet (`tailscale/github-action@v3`, `tag:ci`) before any SSH step, so it reaches the box over the tailnet while the public IP stays closed — because closing a door is only safe once the caller you still need has a key.
+Two failures, two root causes, two lessons that outlived the fixes:
 
-Then that PR's required build check failed on `@aws-sdk/credential-providers` — an `optionalDependencies` entry missing after a successful `npm install` (likely a transient registry/resolution flake; no fetch error was logged, and no lockfile to fall back to `npm ci`). I added a `require.resolve` guard that reinstalls the load-bearing deps and fails loudly at install time, not later in the webpack build.
-
-What stuck: a firewall rule is an auth decision; "optional" is an install-time claim, not a build-time guarantee; and the real dependency graph is whatever your code imports.
+- A firewall rule is also an access decision. Give the systems you rely on a key before you close the door.
+- "Optional" describes how the installer treats a package, not whether your app can live without it.
 
 #AI #DevOps #CI #Tailscale #DeveloperTools
 
