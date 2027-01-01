@@ -4,7 +4,6 @@ title: "OpenCode V2 + 9router: 9 Traps in a Custom Provider Setup"
 date: 2026-10-23
 linked_posts:
   - /posts/opencode-v2-provider-traps/
-  - /posts/one-click-config-wipe/
   - /posts/opencode-v2-upgrade-decision/
 status: draft
 ---
@@ -28,7 +27,7 @@ The rest of the traps, in the order you'll meet them: a V1-shaped config block b
 
 Then there are the verification traps. One error message is usually two failures — read from where the request is issued, not where the error is printed. A UI reflects intent while the artifact reflects reality, so grep what was actually written. And a preview environment seeded from prod will happily route you to a model that's been deprecated since, returning `410 ModelDeprecated` while prod returns `200`.
 
-The last trap is the one that can cost you data: back up your config before any tool writes it. The same tool in this story had a path where a file that failed to parse was treated as empty, then written over. That's [a separate post](https://vianhanif.link/posts/one-click-config-wipe/), because it deserves one.
+The last trap is the one that can cost you data: back up your config before any tool writes it. The same tool had a path where a file that failed to parse was treated as empty, then written over.
 
 → Full story: https://vianhanif.link/posts/opencode-v2-provider-traps/
 
@@ -52,4 +51,3 @@ opencode, developer-tools, debugging, technical, tips
 - [OpenCode configuration](https://opencode.ai/docs/config)
 - [OpenCode providers](https://opencode.ai/docs/providers)
 - [OpenCode V2 docs](https://opencode.ai/v2/docs/)
-- [One Trailing Comma, One Wiped Config](https://vianhanif.link/posts/one-click-config-wipe/)
