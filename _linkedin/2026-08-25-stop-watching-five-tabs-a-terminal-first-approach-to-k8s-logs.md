@@ -4,6 +4,7 @@ title: "Stop Watching Five Tabs: A Terminal-First Approach to K8s Logs"
 date: 2026-08-25
 linked_posts:
   - /posts/stop-watching-five-tabs-a-terminal-first-approach-to-k8s-logs/
+blog_post: https://vianhanif.link/posts/stop-watching-five-tabs-a-terminal-first-approach-to-k8s-logs/
 status: draft
 ---
 
@@ -36,7 +37,7 @@ Full story → https://vianhanif.link/posts/stop-watching-five-tabs-a-terminal-f
 ## Notes
 
 - [ ] Post text-only (no links in main body)
-- [ ] Schedule via Fedica for D+1
+- [ ] Auto-schedule via Publora workflow (linkedin-publish.yml) for D+1 09:00 JKT
 - [ ] CTA: teaser ends with hook
 - [ ] Comment: "Full story → https://vianhanif.link/posts/stop-watching-five-tabs-a-terminal-first-approach-to-k8s-logs/"
 - [ ] Schedule comment to post immediately after LinkedIn post goes live

@@ -5,7 +5,7 @@ date: 2026-10-29
 linked_posts:
   - /posts/one-click-config-wipe/
   - /posts/opencode-v2-provider-traps/
-medium_post: https://medium.com/@vianhanif/one-click-config-wipe
+blog_post: https://vianhanif.link/posts/one-click-config-wipe/
 status: draft
 ---
 
@@ -38,15 +38,15 @@ Never write back a document you couldn't read.
 
 # Comment (First Comment)
 
-Full story on Medium → https://medium.com/@vianhanif/one-click-config-wipe
+Full story → https://vianhanif.link/posts/one-click-config-wipe/
 
 ---
 
 ## Notes
 
-- [ ] Schedule via Fedica for D+1 (blog/Medium publish day + 1)
+- [ ] Auto-schedule via Publora workflow (linkedin-publish.yml) for D+1 09:00 JKT after status: ready is merged
   - Post text-only (no links in main body)
   - CTA: teaser ends with a rule, not a question
-  - Comment: "Full story on Medium → https://medium.com/@vianhanif/one-click-config-wipe"
+  - Comment: "Full story → https://vianhanif.link/posts/one-click-config-wipe/"
   - Schedule comment to post immediately after LinkedIn post goes live
   - Wait 10-15 minutes before engaging with comments

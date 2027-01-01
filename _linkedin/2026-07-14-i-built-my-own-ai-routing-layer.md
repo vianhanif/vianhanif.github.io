@@ -6,7 +6,7 @@ linked_posts:
   - /posts/tools-i-built-around-opencode/
   - /posts/the-router-my-colleague-showed-me/
   - /posts/what-i-changed-in-9router/
-medium_post: https://medium.com/@vianhanif/i-built-my-own-ai-routing-layer
+blog_post: https://vianhanif.link/posts/tools-i-built-around-opencode/
 status: draft
 ---
 
@@ -34,15 +34,15 @@ The router became what the failures demanded.
 
 # Comment (First Comment)
 
-Full story on Medium → https://medium.com/@vianhanif/i-built-my-own-ai-routing-layer
+Full story → https://vianhanif.link/posts/tools-i-built-around-opencode/
 
 ---
 
 # Notes
 
-- [ ] Schedule on Fedica: https://fedica.com/
+- [ ] Auto-schedule via Publora workflow (linkedin-publish.yml) for D+1 09:00 JKT after status: ready is merged
   - Post text-only (no links in main body)
   - CTA: teaser ends with a hook
-  - Comment: "Full story on Medium → https://medium.com/@vianhanif/i-built-my-own-ai-routing-layer"
+  - Comment: "Full story → https://vianhanif.link/posts/tools-i-built-around-opencode/"
   - Schedule comment to post immediately after post goes live
   - Wait 10-15 minutes before engaging with comments

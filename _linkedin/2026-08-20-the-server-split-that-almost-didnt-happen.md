@@ -4,6 +4,7 @@ title: "Running 9router's API Server Without the Dashboard"
 date: 2026-08-20
 linked_posts:
   - /posts/the-server-split-that-almost-didnt-happen/
+blog_post: https://vianhanif.link/posts/the-server-split-that-almost-didnt-happen/
 status: draft
 ---
 
@@ -35,7 +36,7 @@ Full story → https://vianhanif.link/posts/the-server-split-that-almost-didnt-h
 
 # Notes
 
-- [ ] Schedule via Fedica for D+1 (blog/Medium publish day + 1)
+- [ ] Auto-schedule via Publora workflow (linkedin-publish.yml) for D+1 09:00 JKT after status: ready is merged
 - [ ] Post text-only (no links in main body)
 - [ ] CTA: teaser ends with a hook
 - [ ] Hashtags at the bottom of post body

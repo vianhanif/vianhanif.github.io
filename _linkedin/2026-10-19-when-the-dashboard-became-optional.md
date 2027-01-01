@@ -4,7 +4,7 @@ title: "Making the 9router Dashboard Optional with Docker Compose Profiles"
 date: 2026-10-19
 linked_posts:
   - /posts/when-the-dashboard-became-optional/
-medium_post: https://medium.com/@vianhanif/when-the-dashboard-became-optional
+blog_post: https://vianhanif.link/posts/when-the-dashboard-became-optional/
 status: draft
 ---
 
@@ -22,15 +22,15 @@ Optionality in a development environment isn't just about resources. It's about 
 
 # Comment (First Comment)
 
-Full story on Medium → https://medium.com/@vianhanif/when-the-dashboard-became-optional
+Full story → https://vianhanif.link/posts/when-the-dashboard-became-optional/
 
 ---
 
 ## Notes
 
-- [ ] Schedule via Fedica for D+1 (blog/Medium publish day + 1)
+- [ ] Auto-schedule via Publora workflow (linkedin-publish.yml) for D+1 09:00 JKT after status: ready is merged
   - Post text-only (no links in main body)
   - CTA: teaser ends with a hook
-  - Comment: "Full story on Medium → https://medium.com/@vianhanif/when-the-dashboard-became-optional"
+  - Comment: "Full story → https://vianhanif.link/posts/when-the-dashboard-became-optional/"
   - Schedule comment to post immediately after LinkedIn post goes live
   - Wait 10-15 minutes before engaging with comments

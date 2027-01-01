@@ -26,7 +26,7 @@ The lesson: privacy is per-user, not per-service. Before you close a door, check
 
 # Comment (First Comment)
 
-Full story → https://medium.com/@vianhanif/tailnet-tls-caddy-and-the-public-api-i-couldnt-make-private
+Full story → https://vianhanif.link/posts/tailnet-tls-caddy-and-the-public-api-i-couldnt-make-private/
 
 ---
 
@@ -35,6 +35,6 @@ Full story → https://medium.com/@vianhanif/tailnet-tls-caddy-and-the-public-ap
 - [ ] Auto-schedule via Publora workflow (linkedin-publish.yml) for D+1 09:00 JKT after status: ready is merged
   - Post text-only (no links in main body)
   - CTA: teaser ends with a rule, not a question
-  - Comment: "Full story → https://medium.com/@vianhanif/tailnet-tls-caddy-and-the-public-api-i-couldnt-make-private"
+  - Comment: "Full story → https://vianhanif.link/posts/tailnet-tls-caddy-and-the-public-api-i-couldnt-make-private/"
   - Schedule comment to post immediately after LinkedIn post goes live
   - Wait 10-15 minutes before engaging with comments

@@ -6,7 +6,7 @@ linked_posts:
   - /posts/how-i-used-ai-agents-as-my-editorial-pipeline/
   - /posts/this-is-my-ade/
   - /posts/tools-i-built-around-opencode/
-medium_post: https://medium.com/@vianhanif/how-i-used-ai-agents-as-my-editorial-pipeline
+blog_post: https://vianhanif.link/posts/how-i-used-ai-agents-as-my-editorial-pipeline/
 status: draft
 ---
 
@@ -32,15 +32,15 @@ It's not faster writing. It's more deliberate writing.
 
 # Comment (First Comment)
 
-Full story on Medium → https://medium.com/@vianhanif/how-i-used-ai-agents-as-my-editorial-pipeline
+Full story → https://vianhanif.link/posts/how-i-used-ai-agents-as-my-editorial-pipeline/
 
 ---
 
 # Notes
 
-- [ ] Schedule via Fedica for D+1 (Sep 29) — https://fedica.com/
+- [ ] Auto-schedule via Publora workflow (linkedin-publish.yml) for D+1 09:00 JKT (Sep 29) — https://fedica.com/
   - Post text-only (no links in main body)
   - CTA: teaser ends with a hook
-  - Comment: "Full story on Medium → https://medium.com/@vianhanif/how-i-used-ai-agents-as-my-editorial-pipeline"
+  - Comment: "Full story → https://vianhanif.link/posts/how-i-used-ai-agents-as-my-editorial-pipeline/"
   - Schedule comment to post immediately after post goes live
   - Wait 10-15 minutes before engaging with comments

@@ -6,7 +6,7 @@ linked_posts:
   - /posts/opencode-v2-provider-traps/
   - /posts/one-click-config-wipe/
   - /posts/opencode-v2-upgrade-decision/
-medium_post: https://medium.com/@vianhanif/opencode-v2-provider-traps
+blog_post: https://vianhanif.link/posts/opencode-v2-provider-traps/
 status: draft
 ---
 
@@ -37,15 +37,15 @@ Field notes from the rest of the list:
 
 # Comment (First Comment)
 
-Full story on Medium → https://medium.com/@vianhanif/opencode-v2-provider-traps
+Full story → https://vianhanif.link/posts/opencode-v2-provider-traps/
 
 ---
 
 ## Notes
 
-- [ ] Schedule via Fedica for D+1 (blog/Medium publish day + 1)
+- [ ] Auto-schedule via Publora workflow (linkedin-publish.yml) for D+1 09:00 JKT after status: ready is merged
   - Post text-only (no links in main body)
   - CTA: list format performs well for saves/shares
-  - Comment: "Full story on Medium → https://medium.com/@vianhanif/opencode-v2-provider-traps"
+  - Comment: "Full story → https://vianhanif.link/posts/opencode-v2-provider-traps/"
   - Schedule comment to post immediately after LinkedIn post goes live
   - Wait 10-15 minutes before engaging with comments

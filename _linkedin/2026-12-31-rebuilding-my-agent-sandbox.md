@@ -6,7 +6,7 @@ linked_posts:
   - /posts/rebuilding-my-agent-sandbox/
   - /posts/opencode-v2-upgrade-decision/
   - /posts/your-pid-file-is-a-lie-what-cloudflare-tunnel-taught-me-about-process-supervision/
-medium_post: https://medium.com/@vianhanif/rebuilding-my-agent-sandbox
+blog_post: https://vianhanif.link/posts/rebuilding-my-agent-sandbox/
 status: draft
 ---
 
@@ -30,15 +30,15 @@ And the part I'm not done with: containment. My permissions block is a speed bum
 
 # Comment (First Comment)
 
-Full story on Medium → https://medium.com/@vianhanif/rebuilding-my-agent-sandbox
+Full story → https://vianhanif.link/posts/rebuilding-my-agent-sandbox/
 
 ---
 
 ## Notes
 
-- [ ] Schedule via Fedica for D+1 (blog/Medium publish day + 1)
+- [ ] Auto-schedule via Publora workflow (linkedin-publish.yml) for D+1 09:00 JKT after status: ready is merged
   - Post text-only (no links in main body)
   - CTA: teaser ends on the accepted-limitation hook
-  - Comment: "Full story on Medium → https://medium.com/@vianhanif/rebuilding-my-agent-sandbox"
+  - Comment: "Full story → https://vianhanif.link/posts/rebuilding-my-agent-sandbox/"
   - Schedule comment to post immediately after LinkedIn post goes live
   - Wait 10-15 minutes before engaging with comments

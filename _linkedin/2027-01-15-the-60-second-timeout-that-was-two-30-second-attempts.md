@@ -33,7 +33,7 @@ Only retry what a second attempt can actually fix.
 
 # Comment (First Comment)
 
-Full story → https://medium.com/@vianhanif/the-60-second-timeout-that-was-two-30-second-attempts
+Full story → https://vianhanif.link/posts/the-60-second-timeout-that-was-two-30-second-attempts/
 
 ---
 
@@ -42,6 +42,6 @@ Full story → https://medium.com/@vianhanif/the-60-second-timeout-that-was-two-
 - [ ] Auto-schedule via Publora workflow (linkedin-publish.yml) for D+1 09:00 JKT after status: ready is merged
   - Post text-only (no links in main body)
   - CTA: teaser ends with a rule, not a question
-  - Comment: "Full story → https://medium.com/@vianhanif/the-60-second-timeout-that-was-two-30-second-attempts"
+  - Comment: "Full story → https://vianhanif.link/posts/the-60-second-timeout-that-was-two-30-second-attempts/"
   - Schedule comment to post immediately after LinkedIn post goes live
   - Wait 10-15 minutes before engaging with comments
