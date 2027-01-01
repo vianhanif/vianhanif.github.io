@@ -14,7 +14,7 @@ The AI stack I've been building for eight months is now the least interesting th
 
 I began with a cost-and-independence argument: own the pieces, make every layer swappable. I even called interchangeability "the real win." Honest correction: I never actually ran that swap test. The evidence it held is silence, not proof.
 
-What kept demanding my attention instead were the seams — the places where two pieces I owned met. A status file that looked like a running service. A dashboard that answered while the real client couldn't connect. A cloud access rule pointed at the wrong task. A door closed before I handed a key to the caller still walking through it.
+What kept demanding my attention instead were the joins — the places where two pieces I owned met. A status file that looked like a running service. A dashboard that answered while the real client couldn't connect. A cloud access rule pointed at the wrong task. A door closed before I handed a key to the caller still walking through it.
 
 They weren't separate incidents. They were one mistake repeated: trusting what a layer claimed about itself instead of checking what it did for the client that mattered.
 

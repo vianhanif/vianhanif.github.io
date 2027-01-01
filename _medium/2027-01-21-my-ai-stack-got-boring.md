@@ -17,7 +17,7 @@ I began with a cost-and-independence argument. When a vendor changed a default o
 
 Looking back, I got the destination roughly right and the reason nearly wrong. I claimed interchangeability as if it were tested. It wasn't: after that post I never once swapped the provider layer, and almost nothing I published afterward was about swapping or cost. The evidence the bet held is silence, not a test, and I should say so plainly.
 
-But the silence points at something real. What I kept writing about was never the router. It was the seams — the places where two pieces of a stack I owned met, and where a label stood in for a fact.
+But the silence points at something real. What I kept writing about was never the router. It was the joins — the places where two pieces of a stack I owned met, and where a label stood in for a fact.
 
 A status file that looked like a live tunnel and wasn't. A dashboard that answered while the API client I actually ship could not connect. A cloud access rule naming the task that stores a secret instead of the task that reads it. A firewall closed before the caller I still needed had a key. A private door I assumed was optional until I checked who dialed it.
 
