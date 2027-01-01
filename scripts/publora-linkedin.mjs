@@ -6,6 +6,7 @@
 // Dedupe: existing Publora posts with the same content (scheduled or published) are skipped.
 import fs from 'node:fs';
 import path from 'node:path';
+import crypto from 'node:crypto';
 
 const API = 'https://api.publora.com/api/v1';
 const KEY = (process.env.PUBLORA_API_KEY || '').trim();
@@ -203,7 +204,15 @@ for (const p of eligible) {
   }
   const scheduledTime = nextTarget(p.date).toISOString();
   const slug = p.file.replace(/^\d{4}-\d{2}-\d{2}-/, '').replace(/\.md$/, '');
-  const idem = `gha-linkedin-${p.date}-${slug}`.slice(0, 200);
+  // Content-hash in the key: retries of the same content replay safely, while an edited
+  // teaser gets a fresh key (Publora keeps idempotency keys forever; a changed body with
+  // the old key returns 422 IDEMPOTENCY_KEY_CONFLICT).
+  const contentHash = crypto
+    .createHash('sha256')
+    .update(`${p.teaser}\n${p.blogUrl}`)
+    .digest('hex')
+    .slice(0, 12);
+  const idem = `gha-linkedin-${p.date}-${slug}-${contentHash}`.slice(0, 200);
   const payload = {
     content: p.teaser,
     platforms: [PLATFORM_ID],
