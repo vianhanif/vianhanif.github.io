@@ -9,7 +9,7 @@ image:
   alt: "Architecture diagram: GitLab MRs enter a target and trigger gate, pass through intake, context, correctness, security, tests, and draft-post stages, produce a review-v1 result, then a post gate writes a draft file or one MR note; state and golden tests support the pipeline."
 ---
 
-`glab-worker` is a Go service that reviews GitLab merge requests. A merge request (MR) is GitLab's name for a pull request. The worker starts from a mention or an assignment. It runs a fixed review profile. Then a policy decides if the result stays local or becomes an MR note. I built it and run it for my own reviews at work. I wanted those reviews to be consistent. My teammates still use their own review tools. This post covers the architecture and the reason for each choice. The source repo is private, so there are no code links here.
+`glab-worker` is a Go service that reviews GitLab merge requests. A merge request (MR) is GitLab's name for a pull request. The worker starts from a mention or an assignment. It runs a fixed review profile. Then a policy decides if the result stays local or becomes an MR note. I built it and run it for the merge requests I review at work. I wanted those reviews to be consistent. My teammates still use their own review tools. My team knows I use automation for reviews. They have been happy with the results so far. This post covers the architecture and the reason for each choice. The source repo is private, so there are no code links here.
 
 ## The problem: first reviews were uneven
 
