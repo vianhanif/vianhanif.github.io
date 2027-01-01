@@ -16,7 +16,7 @@ So I put those private services behind my own private network and gave each one 
 
 Then I checked who actually uses my API — and that's where the plan broke. My command-line tools live outside that private network. They can't reach an address that only exists inside it. A private-only API is an API only my laptop can use.
 
-So the API kept its public door, and the rest stayed private. The option I'd mentally filed as "probably removable" turned out to be the one my own tools depended on.
+So the API kept its public door, and the dashboard and sandbox stayed behind the private one. The option I'd mentally filed as "probably removable" turned out to be the one my own tools depended on.
 
 The lesson: privacy is per-user, not per-service. Before you close a door, check who still walks through it.
 
