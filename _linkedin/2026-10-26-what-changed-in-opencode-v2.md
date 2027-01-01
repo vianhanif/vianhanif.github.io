@@ -1,6 +1,6 @@
 ---
 layout: post
-title: "What Changed in OpenCode V2"
+title: "OpenCode V2 Explained: One Server, Portable Sessions, Custom Providers"
 date: 2026-10-26
 linked_posts:
   - /posts/what-changed-in-opencode-v2/

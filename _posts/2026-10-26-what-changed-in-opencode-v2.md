@@ -6,7 +6,7 @@ layout: post
 permalink: /posts/what-changed-in-opencode-v2/
 ---
 
-I already wrote about [the decision to move from OpenCode V1 to V2](/posts/opencode-v2-upgrade-decision/) and about [a config bug that bit me on the other side](/posts/opencode-v2-provider-traps/). This is the part I skipped: what actually changed, in plain language — the shift from a server you ran by hand to one that stays open, and what that buys you. One story, no feature table.
+I already wrote about [the decision to move from OpenCode V1 to V2](/posts/opencode-v2-upgrade-decision/) and about [a config bug that bit me on the other side](/posts/opencode-v2-provider-traps/). This is the part I skipped: what changed between OpenCode V1 and V2, in plain language — the shift from a server you ran by hand to one that stays open, what it buys you, and where to start. One story, no feature table.
 
 ## The Story: A Drive-Through and a Workshop
 
@@ -41,7 +41,7 @@ Why this matters more than it sounds: it's the foundation for everything else on
 
 ### 2. Your work is remembered, portable, and won't get lost
 
-V2 added a *project layer* to the database — it binds sessions to the git worktree, not just a path string. When you move a folder or swap machines, V2 reconnects the session to the right place instead of treating it as an orphan. I hit the V1 side of that the hard way: [163 sessions to remap after a laptop swap](/posts/saving-opencode-sessions-after-laptop-swap/).
+V2 added a *project layer* to the database — it binds sessions to the git worktree, not just a path string, so a session belongs to the project rather than one absolute path. I hit the V1 side of that the hard way: [163 sessions to remap after a laptop swap](/posts/saving-opencode-sessions-after-laptop-swap/).
 
 The command you'll actually use:
 
@@ -106,7 +106,7 @@ Skills matter because they're **loaded on demand** — the workshop doesn't read
 
 ### 6. The workshop doesn't have to be your terminal
 
-MCP servers, plugins, and HTTP APIs exist if you want them — but they're optional. For most people, `opencode run "prompt"` in the terminal is enough. For the rest: MCP lets your agent talk to external systems with OAuth handled; the HTTP server lets you script it; editor plugins and a web interface exist if you want the workshop in VS Code or a browser. None of that breaks if you ignore it.
+MCP (Model Context Protocol) servers, plugins, and HTTP APIs exist if you want them — but they're optional. For most people, `opencode run "prompt"` in the terminal is enough. For the rest: MCP lets your agent talk to external systems with OAuth handled; the HTTP server lets you script it; editor plugins and a web interface exist if you want the workshop in VS Code or a browser. None of that breaks if you ignore it.
 
 One thing went the other way, and it's the only real step back: **V2 doesn't run LSP (Language Server Protocol).** It still reads your `lsp` config without complaining, but it won't start language servers or surface their diagnostics. If the agent needs to see type errors or lint, pipe that output in yourself — it isn't a setting you're missing.
 
@@ -116,7 +116,7 @@ The point is: **the workshop stays open whether you walk in the front door or us
 
 - **It doesn't make the model smarter.** Same model in, same quality out. V2 improves the *plumbing*.
 - **It doesn't remove the need to read what it wrote.** Permissions and approval prompts help; they don't review your diff.
-- **Configs can break.** JSONC is powerful, and the comment-stripping logic can be fragile — [I found a data-loss bug](/posts/opencode-v2-provider-traps/) where a misplaced try-catch would wipe your entire config on a syntax error.
+- **Configs can break.** OpenCode configs are JSON with comments (JSONC), and tooling that strict-parses them will choke — [I found a data-loss bug](/posts/opencode-v2-provider-traps/) where a bare `catch` treated a config that failed to parse as empty and wiped it on the next write.
 - **It ships fast, and some of that is deliberate breaking change.** V2 calls out three: plugins, the server API, and terminal config. On top of that, commands and database schema churn. Check `opencode --help` before trusting a guide, including this one.
 - **Your V1 plugins don't run in V2.** The plugin API was replaced, not extended. Anything you wrote for V1 needs porting — this is one of the three breaking changes the migration guide names, not an oversight.
 - **The server API changed shape.** If you scripted against V1's API or clients, those contracts are gone. The HTTP server still exists, but the endpoints don't line up.
