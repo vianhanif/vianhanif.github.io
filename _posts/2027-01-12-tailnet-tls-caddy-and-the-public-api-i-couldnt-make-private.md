@@ -6,10 +6,12 @@ layout: post
 permalink: /posts/tailnet-tls-caddy-and-the-public-api-i-couldnt-make-private/
 image:
   path: /assets/img/tailnet-tls-caddy-and-the-public-api-i-couldnt-make-private.png
-  alt: "Thumbnail card: 9router TLS — Tailscale, Caddy, and the Public API I Couldn't Make Private"
+  alt: "Architecture diagram: two access doors to one VPS — a tailnet Caddy serving dashboard and OpenCode sandbox on Let's Encrypt certs bound to 100.x.y.z:443, and a Cloudflare Tunnel reaching caddy:80 → 9router-api:20127 for CLI clients that cannot join a tailnet"
 ---
 
 9router is my self-hosted LLM (large language model) proxy stack — a Next.js dashboard, the API, and an OpenCode agent sandbox running as Docker containers on one rented VPS (virtual private server). This post covers TLS (the certificates that make HTTPS trusted) for its private hostnames: giving them real certificates with Tailscale and Caddy, without opening a public port — and the one service, the API, that had to stay on the public Cloudflare Tunnel. The lesson outlived the setup: private networking is per-client.
+
+![Architecture diagram: two access doors to one VPS — a tailnet Caddy serving dashboard and OpenCode sandbox on Let's Encrypt certs bound to 100.x.y.z:443, and a Cloudflare Tunnel reaching caddy:80 → 9router-api:20127 for CLI clients that cannot join a tailnet](/assets/img/tailnet-tls-caddy-and-the-public-api-i-couldnt-make-private.png)
 
 **Problem**
 
