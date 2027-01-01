@@ -10,15 +10,15 @@ status: draft
 
 # LinkedIn Post (Text-Only, Teaser)
 
-I spent eight months building my own AI stack. Then it got boring — and boring turned out to be the win I had been chasing all along, just not the one I named.
+I spent eight months building my own AI stack. Then it got boring. That was the goal, but not the goal I first named.
 
-I thought owning every layer would buy me cost savings and freedom to swap any part. What actually kept breaking was never a part. It was the joins between them: a status file that looked alive, a dashboard that answered while the real client could not connect, a cloud access rule pointed at the wrong thing, a door closed before the caller had a key.
+I thought owning every layer would save money and let me swap any part. What kept breaking was never a part. It was the connections between them. A status file looked alive but was not. A dashboard answered while the real client could not connect. A cloud access rule pointed at the wrong thing. I closed a door before the caller had a key.
 
-Five incidents. One repeated mistake. Plus a claim I made in a blog post that I never actually tested.
+Five incidents. One repeated mistake. And one claim from an earlier post that I never tested.
 
-The full retro covers what those eight months changed in how I work: the mistake I kept repeating, the claim I had to correct, the habit shifts that stuck, and what I would do differently.
+The full retro covers what changed in my work. It has the mistake I repeated, the claim I corrected, the habits that stuck, and what I would do differently.
 
-What I learned was not about picking better tools. It was about trusting what I could verify instead of what looked healthy.
+What I learned was not about better tools. It was about checking what I can verify, not what looks healthy.
 
 Full story → link in the first comment.
 

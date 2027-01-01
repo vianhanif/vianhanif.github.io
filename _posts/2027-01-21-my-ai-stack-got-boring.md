@@ -25,7 +25,7 @@ But that silence shows something real. What I kept writing about was never the r
 - I closed a firewall before I gave a key to the caller I still needed. ([9router's Deploy Broke Twice](/posts/port-22-shut-ci-had-no-key-and-the-build-blamed-an-optional-dependency/))
 - I assumed a tailnet door was optional. Then I checked who used it. ([9router TLS](/posts/tailnet-tls-caddy-and-the-public-api-i-couldnt-make-private/))
 
-As a list, these look like separate incidents. They are not. They are one mistake, repeated. I trusted what a layer said about itself. I did not check what it did for the client that mattered. In July I wrote that "the reliability of the whole stack is determined by the weakest recovery path." That was half right. The weaker spot is the weakest trust assumption in a connection I built myself. A forwarded header is a claim, not a fact. A "sidecar" is a guess, not a process. An installer's "optional" is a promise nobody has to keep. When I own every layer, no vendor owns that gap for me. I made that trade, but I did not fully count its cost.
+As a list, these look like separate incidents. They are not. They are one mistake, repeated. I trusted what a layer said about itself. I did not check what it did for the client that mattered. In July I wrote that the whole stack depends on its weakest recovery path. That was half right. The weaker spot is the weakest trust assumption in a connection I built myself. A forwarded header is a claim, not a fact. A "sidecar" is a guess, not a process. An installer's "optional" is a promise nobody has to keep. When I own every layer, no vendor owns that gap for me. I made that trade, but I did not fully count its cost.
 
 **What changed in how I work**
 
@@ -47,7 +47,7 @@ If I could change the order, I would do three things. I would treat ownership as
 
 **Final findings**
 
-1. A label is a claim. Examples: a PID file, an "optional" dependency, a trust-policy subject, a forwarded header, and a "sidecar" you never confirmed was running.
+1. A label is a claim. Examples: a PID file, an "optional" dependency, a trust-policy subject, a forwarded header, and a "sidecar." You never confirmed it was running.
 2. Check with the client that matters. A check that can never fail proves nothing.
 3. Match permissions to the client. Give the caller access before you close the door.
 4. Measure before you trust a name. One command can turn a guess into three files worth keeping.
