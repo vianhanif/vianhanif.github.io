@@ -1,6 +1,6 @@
 ---
 layout: page
-title: "One Trailing Comma, One Wiped Config: A Data-Loss Bug in 9router's OpenCode Writer"
+title: "9router: One Trailing Comma Wiped My OpenCode Config"
 date: 2026-10-29
 linked_posts:
   - /posts/one-click-config-wipe/
@@ -11,11 +11,13 @@ status: draft
 
 # LinkedIn Post (Text-Only, Teaser)
 
-I found a bug that would have wiped my coding agent's setup — its extra tools and servers, plugins, custom models — after one click on a button whose whole job is to save that setup.
+I run my own AI router, 9router — a self-hosted tool, forked from an open-source project, that sends my model requests to whichever provider I choose. One of its dashboard buttons writes the config file for my coding agent, OpenCode: the file that holds its extra tools and servers, plugins, and custom models.
+
+That button had a bug that would have wiped the whole file after one click — and reported success.
 
 The code was six lines. Read the config file. Parse it. If parsing failed, carry on with an empty object. Write that object back over the file.
 
-If the file was missing, starting fresh is right. If the file existed but couldn't be parsed, starting fresh means the tool overwrote the real file with a nearly blank one — and reported success.
+If the file was missing, starting fresh is right. If the file existed but couldn't be parsed, starting fresh means the tool overwrote the real file with a nearly blank one.
 
 The trigger was ordinary: OpenCode configs allow comments and trailing commas, so a perfectly valid file can fail a strict parser. The same feature already had a reader that handled those files. Two parsers, opposite expectations, and the destructive one won.
 
