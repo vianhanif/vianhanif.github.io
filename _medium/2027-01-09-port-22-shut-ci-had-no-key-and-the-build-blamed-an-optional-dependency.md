@@ -13,7 +13,7 @@ status: draft
 
 # 9router's Deploy Broke Twice: A Firewall That Locked Out My Pipeline, Then a Package the Installer Skipped
 
-I run 9router, a small service I host myself that routes my AI requests, on a rented cloud server. An automated pipeline (GitHub Actions) builds and deploys it whenever I push changes. In December I tightened the server's security so that remote login worked only over my private network — a tailnet, Tailscale's private mesh VPN — instead of the open internet. That immediately broke my own deploy, because the machines GitHub uses to run my pipeline aren't on that private network. Then, once I fixed that, the deploy failed a second time for a completely unrelated reason: the build needed a code library that the installer had silently skipped because it was labelled "optional."
+I run 9router, a small service I host myself that routes my AI requests, on a rented cloud server. An automated pipeline (GitHub Actions) builds and deploys it whenever I push changes. In December I tightened the server's security so that remote login worked only over my private network — a tailnet, Tailscale's private mesh VPN — instead of the open internet. That immediately broke my own deploy, because the machines GitHub uses to run my pipeline aren't on that private network. Then, once I fixed that, the pipeline failed a second time for a completely unrelated reason: the build needed a code library that the installer had silently skipped because it was labelled "optional."
 
 Two failures, two root causes, and two lessons that outlived the fixes.
 
@@ -27,7 +27,7 @@ My deploy died at its very first step — connecting to the server — and the e
 
 ## Problem two: an optional dependency that wasn't optional
 
-Once the login was fixed, the pipeline failed at a different stage: building the app. It needed a code library that the installer had skipped, because that library was marked "optional" — and npm installs optional libraries on a best-effort basis, so a missing one doesn't fail the install. The install had reported success, and nothing complained until the build actually tried to use the missing piece. The same failure had appeared once before, then vanished on its own minutes later, which pointed at a flaky package download rather than a bug in my code.
+Once the login was fixed, the pipeline failed at a different stage: building the app. It needed a code library that the installer had skipped, because that library was marked "optional" — and npm installs optional libraries on a best-effort basis, so a missing one doesn't fail the install. The install had reported success, and nothing complained until the build actually tried to use the missing piece. The same error had appeared twice before, in October, and later builds of the same code passed — so it was intermittent rather than a bug in my code.
 
 **What I did.** I kept the install as-is but made the build verify up front that every piece it can't live without is actually present — re-fetching any that are missing — so it fails early and clearly instead of late and confusingly. The build went green.
 
