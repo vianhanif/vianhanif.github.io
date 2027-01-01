@@ -14,8 +14,6 @@ The keys were several payment-provider credentials. They lived in `k8s` Secrets 
 
 It worked after both fixes. Two assumptions about how the CSI driver authenticates caused the problems. Both taught a lesson that still holds.
 
-![Architecture diagram: IRSA secret fetch — provider pod uses the workload ServiceAccount token, passes the role trust policy (gate 1), assumes a consumer role, then needs Secrets Manager GetSecretValue (gate 2) and the KMS key policy kms:Decrypt (gate 3) before the secret lands as a tmpfs file in the pod](/assets/img/iam-trust-wrong-service-account.png)
-
 ## Problem 1: I trusted the pod that mounts, not the pod that calls AWS
 
 Before rollout, I checked which ServiceAccount the provider would authenticate as. The trust policy `sub` matched no real ServiceAccount or pod. It pointed at `system:serviceaccount:kube-system:secrets-store-csi-driver`. That ServiceAccount did not exist in `kube-system`. The driver only mounts the volume. The AWS SDK runs in the provider pod, `aws-secrets-store-csi-driver-provider`, in the driver's namespace. Under IRSA, the provider authenticates with the workload's service-account token. So provider-role trust is only a fallback. The workload role is the one that must be authorized. Problem 2 covers this.
