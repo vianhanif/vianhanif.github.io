@@ -10,13 +10,13 @@ status: draft
 
 # LinkedIn Post (Text-Only, Teaser)
 
-I run 9router, a small stack of self-hosted services on one rented cloud server. Visiting its private pages from my own devices always triggered a browser warning — the encryption certificate didn't match the name I was typing. Annoying, and easy to dismiss, right up until you start ignoring warnings for real.
+I run 9router, a small stack of self-hosted services on one rented cloud server. Visiting its private pages from my own devices always triggered a browser warning. The certificate didn't match the name I was typing. That was annoying, and easy to dismiss. I dismissed it until I started ignoring warnings for real.
 
-So I put those private services behind my own private network and gave each one a proper, trusted certificate, without opening a single door to the public internet. It worked. Browsers stopped complaining, and every service looked safely tucked away.
+So I put those private services behind my own private network. I gave each one a proper, trusted certificate, without opening a single door to the public internet. It worked. Browsers stopped complaining, and every service looked safely tucked away.
 
-Then I checked who actually uses my API — and that's where the plan broke. My command-line tools live outside that private network. They can't reach an address that only exists inside it. A private-only API is an API only my laptop can use.
+Then I checked who actually uses my API. That is where the plan broke. My command-line tools live outside that private network. They can't reach an address that only exists inside it. A private-only API is an API only my laptop can use.
 
-So the API stayed on its public tunnel, while the dashboard and sandbox kept their private certificates. The option I'd mentally filed as "probably removable" turned out to be the one my own tools depended on.
+So the API stayed on its public tunnel. The dashboard and sandbox kept their private certificates. The option I thought was probably removable turned out to be the one my own tools depended on.
 
 The lesson: privacy is per-user, not per-service. Before you close a door, check who still walks through it.
 
