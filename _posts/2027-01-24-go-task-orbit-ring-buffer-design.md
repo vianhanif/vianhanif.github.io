@@ -1,0 +1,61 @@
+---
+title: "go-task-orbit's Ring Buffer: Design, Contracts, Trade-offs"
+date: 2027-01-24
+tags: [technical, infrastructure]
+layout: post
+permalink: /posts/go-task-orbit-ring-buffer-design/
+image:
+  path: /assets/img/go-task-orbit-ring-buffer-design.png
+  alt: "Title card: go-task-orbit's Ring Buffer: Design, Contracts, Trade-offs"
+---
+
+`go-task-orbit` is a Go runtime for running background jobs. A transport (SQS, Pub/Sub, Redis, or in-memory) delivers messages; a bounded ring buffer sits between that network poller and a fixed worker pool. This post is about that buffer: the architecture I am building, the contracts it exposes, and the reasoning behind each choice. The short version of the design is in the README's [Implementation section](https://github.com/vianhanif/go-task-orbit/blob/37afc4a1e2102b3acc15995a9963ae3486cfcab3/README.md#L30), and the longer version in [RING-BUFFER.md](https://github.com/vianhanif/go-task-orbit/blob/37afc4a1e2102b3acc15995a9963ae3486cfcab3/RING-BUFFER.md).
+
+## The problem: where the queue sits
+
+The pipeline is:
+
+```
+Transport → Poller → Ring Buffer / Timer Wheel → Dispatcher → Idempotency → Worker Pool → Ack/Retry/DLQ
+```
+
+The transport owns durability and delivery. The ring buffer owns local scheduling: it must be bounded (memory cannot grow with backlog), batch-friendly (a poll can hand over many messages at once), and explicit about what happens when producers outrun consumers. Why not a Go channel? Channels give you one receiver per channel, block-only backpressure, and no batch read without accumulating on top. [RING-BUFFER.md:36](https://github.com/vianhanif/go-task-orbit/blob/37afc4a1e2102b3acc15995a9963ae3486cfcab3/RING-BUFFER.md#L36) lays out that comparison.
+
+## What I did: the architecture
+
+The buffer lives in [`ring/buffer.go`](https://github.com/vianhanif/go-task-orbit/blob/37afc4a1e2102b3acc15995a9963ae3486cfcab3/ring/buffer.go), overflow modes in [`ring/policy.go`](https://github.com/vianhanif/go-task-orbit/blob/37afc4a1e2102b3acc15995a9963ae3486cfcab3/ring/policy.go), and the runtime wiring in [`ringq/ringq.go`](https://github.com/vianhanif/go-task-orbit/blob/37afc4a1e2102b3acc15995a9963ae3486cfcab3/ringq/ringq.go).
+
+**Power-of-two capacity.** `New` rounds the requested size up with `nextPowerOfTwo` (`buffer.go:26-27`, `:38-51`) and stores `mask = capacity - 1` (`:31`). Every slot access is `items[head & mask]` or `items[tail & mask]` (`:61`, `:121`, `:145`). That turns modulo into a single bitwise AND. The trade-off is visible rather than hidden: ask for 3 slots, get 4, and `Cap()` reports the real budget (`:161-163`). I accepted a slightly larger allocation for a cheaper hot-path index.
+
+**Explicit overflow policies.** `OverflowPolicy` has four values (`policy.go:6-11`): `Block`, `DropNewest`, `DropOldest`, `Reject`. In `Enqueue` (`buffer.go:52-101`), the non-full path writes a slot, bumps `head` and `count`, and signals. When full, `Block` waits on a `sync.Cond` until count drops or the buffer closes (`:70-82`); `DropNewest` discards the incoming item (`:84-85`); `DropOldest` overwrites at `head` and advances `tail` too, shedding the oldest slot (`:87-94`); `Reject` returns `ErrBufferFull` (`:96-97`). The pipeline itself runs with `ring.Block` (`ringq.go:124`) so a slow consumer pushes back on the poller instead of silently losing work by default. The other modes exist for workloads where shedding is the intended behavior — the policy is chosen at the boundary, not improvised inside a handler.
+
+**Mutex for structure, atomics for observation.** `Buffer` holds one `sync.Mutex` around enqueue and dequeue, plus a `sync.Cond` for blocked producers (`buffer.go:11-22`). `head`/`tail` are the mutex-protected truth; `_head`/`_tail` are atomics published after each slot and index change (`:64`, `:91-92`, `:125`, `:150`) only so `Len()` (`:155-158`) can compute `head - tail` without taking the lock. That makes queue depth cheap for metrics and health checks without stalling producers. I did not chase a lock-free ring: handlers are I/O-bound, the mutex covers a slot write and an index bump, and simplicity with predictable behavior wins there. The docs-audit cleanup [`e2c4599`](https://github.com/vianhanif/go-task-orbit/commit/e2c4599f88ac4d00b6b6db8a82884eb6966a19b2) was partly about making the prose say exactly this — lock-minimized, not magic. If dispatch ever becomes the bottleneck, the lock-free multi-producer ring is the upgrade path, not the starting point.
+
+**Batch dequeue.** `DequeueBatch(max)` (`buffer.go:130-153`) removes up to `max` items in one lock acquisition, nils the cleared slots (`:146`) so the buffer does not retain references, and broadcasts to wake producers. The dispatcher takes 10 at a time in normal operation (`ringq.go:258`) and 100 at a time while draining on shutdown (`:249`). Batching amortizes the lock and reduces wakeups per message while keeping any one batch short.
+
+**Close.** `Close()` sets `closed` and broadcasts (`buffer.go:165-170`); a blocked producer wakes and returns `ErrBufferFull` (`:56-57`, `:74-75`). One terminal error keeps the state machine small, though distinguishing "full, retry later" from "closed, gone" is on the list of API fixes still to make; so are surfacing drops and reporting the rounded capacity explicitly.
+
+**Delayed work is a separate queue.** Messages with `NotBefore > 0` do not enter the ring immediately. The poller checks that field and hands the message to `timerWheel.Insert` (`ringq.go:214-218`). The wheel (`internal/timerwheel/wheel.go`) is a map from unix-second tick to slots (`:16-20`, `:28-39`) on a one-second ticker (`:9`, `:41-47`); expired batches flow through `runTimer` into `ringBuf.Enqueue` (`ringq.go:224-241`). A map-backed hashed wheel was chosen over a fixed slot array because a fixed wheel wraps and caps the maximum delay, while the map supports any delay with memory proportional to pending messages ([changelog](https://github.com/vianhanif/go-task-orbit/blob/37afc4a1e2102b3acc15995a9963ae3486cfcab3/changelog/20260531-IO-359-eta-delayed-task-enqueue.md)). The timer integration landed in [`479ec09`](https://github.com/vianhanif/go-task-orbit/commit/479ec09), nanosecond-precision expiry fixed premature firing in [`20b31be`](https://github.com/vianhanif/go-task-orbit/commit/20b31be), and [`7ccfe45`](https://github.com/vianhanif/go-task-orbit/commit/7ccfe45) made local retries respect the backoff delay. Local `Retry` re-enters the ring directly (`ringq.go:331`); `RetryWithDelay` goes back through the transport so the delay and redelivery semantics stay with the durable layer.
+
+**Shutdown is part of the queue design.** `Run` (`ringq.go:108-202`) stops in a deliberate order: cancel the dispatcher and drain whatever is already in the ring, stop the timer, close the transport and wait for the poller, stop the worker pool and let in-flight handlers finish, then close the ring and move anything left in the timer wheel toward it (`:184-196`). The intent is sources before sinks: stop new arrivals, finish accepted work, then release the queue. The current ordering closes the ring *before* that timer-wheel drain, so late delayed messages hit a closed buffer — the drain/close order is the first thing to tighten when the queue API changes land.
+
+## Final findings
+
+- **Bound the queue, not just the workers.** A fixed capacity chosen at creation is what makes latency, memory, and backpressure predictable; every later feature (batching, paging, drain) builds on that bound.
+- **Put overflow policy in the queue's API.** Block, drop-newest, drop-oldest, and reject are four different product decisions. Making them explicit at `New` is better than letting each caller invent one.
+- **Claim the optimization you actually implement.** A brief mutex plus lock-free `Len()` is the honest label. Reserve lock-free structures for the day the profile asks for them.
+- **Give each timing problem its own structure.** Ready work lives in the ring; future work lives in the timer wheel. Mixing delays into the ring would turn capacity into a function of time.
+- **Shutdown order is a contract.** "Drain the timer into the ring" only works while the ring is still open; the error types and ordering around close deserve the same care as the happy path.
+
+The queue design is stable; the boundary details — distinct closed/full errors, visible drops, explicit drain ordering — are what's still evolving.
+
+## Sources
+
+- [go-task-orbit — public repo](https://github.com/vianhanif/go-task-orbit) at commit [`37afc4a`](https://github.com/vianhanif/go-task-orbit/commit/37afc4a1e2102b3acc15995a9963ae3486cfcab3)
+- [`ring/buffer.go`](https://github.com/vianhanif/go-task-orbit/blob/37afc4a1e2102b3acc15995a9963ae3486cfcab3/ring/buffer.go) — `New`/rounding (`:26-27`, `:38-51`), `Enqueue` and overflow switch (`:52-101`), `DequeueBatch` (`:130-153`), `Len()` atomic read (`:155-158`), `Close` (`:165-170`)
+- [`ring/policy.go`](https://github.com/vianhanif/go-task-orbit/blob/37afc4a1e2102b3acc15995a9963ae3486cfcab3/ring/policy.go) — overflow policy values (`:6-11`)
+- [`ringq/ringq.go`](https://github.com/vianhanif/go-task-orbit/blob/37afc4a1e2102b3acc15995a9963ae3486cfcab3/ringq/ringq.go) — `ring.New(..., ring.Block)` (`:124`), poller `NotBefore` branch (`:214-218`), `runTimer` (`:224-241`), dispatcher batches (`:249`, `:258`), `Run` shutdown order (`:108-202`, drain at `:184-196`)
+- [`internal/timerwheel/wheel.go`](https://github.com/vianhanif/go-task-orbit/blob/37afc4a1e2102b3acc15995a9963ae3486cfcab3/internal/timerwheel/wheel.go) — tick interval (`:9`), map buckets (`:16-20`, `:28-39`), `Start` (`:41-47`)
+- [`RING-BUFFER.md`](https://github.com/vianhanif/go-task-orbit/blob/37afc4a1e2102b3acc15995a9963ae3486cfcab3/RING-BUFFER.md) — channel comparison (`:36`), synchronization rationale (`:100-108`)
+- Commits: [`e2c4599`](https://github.com/vianhanif/go-task-orbit/commit/e2c4599f88ac4d00b6b6db8a82884eb6966a19b2) (docs audit), [`479ec09`](https://github.com/vianhanif/go-task-orbit/commit/479ec09) (timer wheel + backoff), [`20b31be`](https://github.com/vianhanif/go-task-orbit/commit/20b31be) (expiry precision), [`7ccfe45`](https://github.com/vianhanif/go-task-orbit/commit/7ccfe45) (retry backoff delay)
+- [Go `sync` package docs](https://pkg.go.dev/sync) — `Mutex`, `Cond`, `WaitGroup`
