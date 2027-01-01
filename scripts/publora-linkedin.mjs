@@ -74,6 +74,23 @@ function nextTarget(dateStr, occupied) {
 
 const SITE = 'https://vianhanif.link';
 
+// LinkedIn gets the post's image (diagram or card) as media. Resolve the matching
+// _posts file's frontmatter image.path to a public https URL for Publora mediaUrls.
+function postImageUrl(p) {
+  const slug = slugFromUrl(p.blogUrl);
+  if (!slug) return null;
+  const postsDir = path.join(ROOT, '_posts');
+  if (!fs.existsSync(postsDir)) return null;
+  const file = fs
+    .readdirSync(postsDir)
+    .find((f) => f.endsWith(`-${slug}.md`) || f === `${slug}.md`);
+  if (!file) return null;
+  const raw = fs.readFileSync(path.join(postsDir, file), 'utf8');
+  const m = raw.match(/^image:\s*\n\s*path:\s*(\S+)\s*$/m);
+  if (!m) return null;
+  return `${SITE}/${m[1].replace(/^\/+/, '')}`;
+}
+
 function slugFromUrl(u) {
   try {
     return new URL(u).pathname.replace(/^\/posts\//, '').replace(/\/$/, '');
@@ -232,13 +249,16 @@ for (const p of eligible) {
     .digest('hex')
     .slice(0, 12);
   const idem = `gha-linkedin-${p.date}-${slug}-${contentHash}`.slice(0, 200);
+  const mediaUrl = postImageUrl(p);
   const payload = {
     content: p.teaser,
     platforms: [PLATFORM_ID],
     scheduledTime,
     requireFutureSchedule: true,
     firstComment: { text: `Full story → ${p.blogUrl}`, platforms: ['linkedin'] },
+    ...(mediaUrl ? { mediaUrls: [mediaUrl], expectedMediaType: 'image' } : {}),
   };
+  if (mediaUrl) console.log(`MEDIA ${p.file} -> ${mediaUrl}`);
   const r = await fetch(`${API}/create-post`, {
     method: 'POST',
     headers: {
