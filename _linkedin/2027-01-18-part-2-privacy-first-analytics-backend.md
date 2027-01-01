@@ -10,13 +10,16 @@ status: draft
 
 # LinkedIn Post (Text-Only, Teaser)
 
-My blog has no server, no database, and no third-party tracker. I still wanted to know which posts get read. So I built a small counting service of my own. Its privacy depends on one nightly step: deleting the key.
+Your analytics can be private, and still count readers. My blog has no server and no tracking script. Here is how I counted visits anyway.
 
-The fingerprint that stands for a visitor is keyed with a secret. A plain hash of an IP address looks anonymous, but it is not. Anyone holding the table can test guesses until one matches. A key destroyed every day removes that option. Once the day's key is gone, yesterday's fingerprints cannot be reversed. Anonymity depends on deletion, not on a hash function.
+Three details decide if this works:
+- A visitor fingerprint is keyed with a secret I destroy every night.
+- A forwarded IP header is trusted from one address only.
+- The page badge owns the element it writes.
 
-Two smaller lessons came from the same work. Behind a tunnel, the visitor's address arrives in a header the network can assert. Trust the whole shared network and any neighbour can fake the numbers. Trust only the one peer that ends the tunnel, and the header means something. Also, a small frontend component that writes through its parent works once. Reuse it in a list and it deletes its neighbours.
+The first decides whether yesterday's data can be reversed. The second decides whether a neighbour can fake your numbers. The third decides whether reusing the component breaks the page.
 
-The rule I keep: store the aggregate, not the event. A daily count per post answers the question without keeping a record of anyone.
+Rule I keep: store the aggregate, not the event. Full Go + SQLite build in the post.
 
 #Analytics #Privacy #GoLang #SQLite #Jekyll #SelfHosting
 
