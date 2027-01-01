@@ -12,7 +12,7 @@ I moved payment credentials for two workloads on an Amazon EKS (Elastic Kubernet
 
 The keys were several payment-provider credentials. They lived in `k8s` Secrets and Helm values. One key was hardcoded in app settings. My goal was simple. No secret in Git, no Kubernetes Secret, no env var. Only tmpfs (in-memory) files under `/run/secrets/`. No `secretObjects` (Kubernetes Secret mirroring).
 
-It worked in the end. Two assumptions about how the CSI driver authenticates got in the way. Both taught a lesson that still holds.
+It worked after both fixes. Two assumptions about how the CSI driver authenticates caused the problems. Both taught a lesson that still holds.
 
 ![Architecture diagram: IRSA secret fetch — provider pod uses the workload ServiceAccount token, passes the role trust policy (gate 1), assumes a consumer role, then needs Secrets Manager GetSecretValue (gate 2) and the KMS key policy kms:Decrypt (gate 3) before the secret lands as a tmpfs file in the pod](/assets/img/iam-trust-wrong-service-account.png)
 
