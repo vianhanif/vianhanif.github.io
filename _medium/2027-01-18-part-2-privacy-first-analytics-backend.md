@@ -21,7 +21,13 @@ Scope: the counting backend and the public badge that reads it. No cookies, no s
 
 **Problem**
 
-The obvious design looks anonymous, but it is not. It hashes the visitor's IP address and user agent, then stores the digest. The user agent is the browser's self-reported identity string. An unsalted `SHA-256(ip + ua + date)` is easy to guess by brute force. User-agent strings are a small, known set. IP addresses cluster. So anyone holding the table can rebuild the input.
+The obvious design looks anonymous, but it is not. It hashes the visitor's IP address and user agent, then stores the digest. The user agent is the browser's self-reported identity string.
+
+```
+unsalted: SHA-256(ip + ua + date)
+```
+
+That is easy to guess by brute force. User-agent strings are a small, known set. IP addresses cluster. So anyone holding the table can rebuild the input.
 
 Two more assumptions failed the same way. Behind a proxy, the visitor's IP arrives in a request header. A header is an assertion by the network, not a fact about the visitor.
 
@@ -29,25 +35,57 @@ The reader count is also a Liquid include, a Jekyll template partial. I first re
 
 **What I did**
 
-I shipped a Go service with three routes. `POST /a/v` records a visit. `GET /a/v/{slug}` returns the public count. `GET /a/v/health` answers `{"status":"ok"}`.
+I shipped a Go service with three routes:
 
-The service uses a keyed hash. This is an HMAC, short for hash-based message authentication code. Its key expires. Each day at midnight Asia/Jakarta it gets a random 32-byte key. The key is written to a `0600` file that only its owner can read. It is used as `HMAC-SHA256(K_day, ip + "\x00" + ua)`. Only that day's digests sit in the database.
+```
+POST /a/v           record a visit
+GET  /a/v/{slug}    public count
+GET  /a/v/health    {"status":"ok"}
+```
 
-Rollover runs at startup and every fifteen minutes. It is idempotent, so running it twice gives the same result. It counts the day's digests into a `daily_histogram` row. Then it deletes the raw `visit_digest` rows. Then it unlinks the key file and zeroes the key in memory.
+The service uses a keyed hash. This is an HMAC, short for hash-based message authentication code. Its key expires.
+
+```
+key file:  0600, owner-read only, random 32 bytes per day
+day:       midnight Asia/Jakarta
+hash:      HMAC-SHA256(K_day, ip + "\x00" + ua)
+```
+
+Only that day's digests sit in the database. Rollover runs at startup and every fifteen minutes. It is idempotent, so running it twice gives the same result. It counts the day's digests into a `daily_histogram` row. Then it deletes the raw `visit_digest` rows. Then it unlinks the key file and zeroes the key in memory.
 
 The public number is the sum of the histograms plus today's pending digests. A missing key is never regenerated. The request fails with `503` instead of falling back to an unsalted hash.
 
-Behind the tunnel, the connection comes from the tunnel process. So the real visitor IP arrives in a forwarded header. The service honours `CF-Connecting-IP` first, then `True-Client-IP`, then the last `X-Forwarded-For` hop. It trusts these headers only from peers inside a configured range. Out of the box, that range is loopback only.
+Behind the tunnel, the connection comes from the tunnel process. So the real visitor IP arrives in a forwarded header. The service reads these headers in order:
+
+```
+1. CF-Connecting-IP
+2. True-Client-IP
+3. last X-Forwarded-For hop
+```
+
+It trusts these headers only from peers inside a configured range. Out of the box, that range is loopback only.
 
 My tunnel runs in a separate container. So I opened the range to the whole shared Docker bridge subnet. That is wider than needed. Every other container on that network can send the header too. Any one of them could poison the counts.
 
 The correct scope is the single peer that ends the tunnel, found by its address. Not the subnet its neighbours happen to share. I had not shipped that tightening when I wrote this. But the principle is fixed. A forwarded-IP header is an assertion by the network, not a fact about the visitor.
 
-The badge is a self-contained include. The first version wrote the count through `document.currentScript.parentElement.innerHTML`. That is harmless on a single post page. There, the parent is the wrapper placed there for exactly this purpose. On a list page the include renders once per card. There, `innerHTML =` replaced whatever surrounded it, including the whole meta row, date and tags.
+The badge is a self-contained include. The first version wrote the count through the parent element:
+
+```js
+document.currentScript.parentElement.innerHTML = ...
+```
+
+That is harmless on a single post page. There, the parent is the wrapper placed there for exactly this purpose. On a list page the include renders once per card. There, `innerHTML =` replaced whatever surrounded it, including the whole meta row, date and tags.
 
 The rewrite emits its own badge. It sets `textContent` on the value span only. It removes just that badge if the request fails. It renders on the post page, the home-page cards, the archives list, and the related-post cards. Each badge fetches its own count, so that is one request per card. A batch endpoint is a small change if the lists grow.
 
-Scroll depth, referrers, and sessions are not collected at all. The API still returns `avg_depth: 0` because the column exists. The collection never did. The only durable data is a daily per-post aggregate: day, slug, unique visitors.
+Scroll depth, referrers, and sessions are not collected at all. The API still returns this field because the column exists:
+
+```json
+{"avg_depth": 0}
+```
+
+The collection never did. The only durable data is a daily per-post aggregate: day, slug, unique visitors.
 
 **Final findings**
 
