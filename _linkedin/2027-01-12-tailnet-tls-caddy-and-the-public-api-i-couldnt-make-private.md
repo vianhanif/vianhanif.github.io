@@ -10,15 +10,13 @@ status: draft
 
 # LinkedIn Post (Text-Only, Teaser)
 
-I run 9router, a small stack of self-hosted services on one rented cloud server. Visiting its private pages from my own devices always triggered a browser warning. The certificate didn't match the name I was typing. That was annoying, and easy to dismiss. I dismissed it until I started ignoring warnings for real.
+I gave my private services real HTTPS certificates without opening a public port. Then one service could not stay private.
 
-So I put those private services behind my own private network. I gave each one a proper, trusted certificate, without opening a single door to the public internet. It worked. Browsers stopped complaining, and every service looked safely tucked away.
+I run 9router, a small stack of self-hosted services, on one rented cloud server. My private pages used to show a browser warning. The certificate didn't match the private hostnames. I fixed that with my private network (a tailnet) and a Caddy web server. Caddy proved I owned the domain with DNS records, not a public port. Its port bound only to the tailnet address.
 
-Then I checked who actually uses my API. That is where the plan broke. My command-line tools live outside that private network. They can't reach an address that only exists inside it. A private-only API is an API only my laptop can use.
+The setup looked finished. Then I checked who calls my API. My command-line tools live outside the tailnet. They cannot reach a private address. A private-only API would only work on my own laptop. So the API stayed on its public tunnel. The dashboard and sandbox kept their private certificates. The option I thought was removable was the one my tools needed.
 
-So the API stayed on its public tunnel. The dashboard and sandbox kept their private certificates. The option I thought was probably removable turned out to be the one my own tools depended on.
-
-The lesson: privacy is per-user, not per-service. Before you close a door, check who still walks through it.
+The rule: private networking is per-client. Before you remove a public path, check who still uses it.
 
 #DevOps #Tailscale #Caddy #Cloudflare #SelfHosting
 

@@ -9,7 +9,7 @@ image:
   alt: "Architecture diagram: two access doors to one VPS — a tailnet Caddy serving dashboard and OpenCode sandbox on Let's Encrypt certs bound to 100.x.y.z:443, and a Cloudflare Tunnel reaching caddy:80 → 9router-api:20127 for CLI clients that cannot join a tailnet"
 ---
 
-9router is my self-hosted LLM (large language model) proxy stack. It runs a Next.js dashboard, the API, and an OpenCode agent sandbox as Docker containers on one rented VPS (virtual private server). This post covers TLS (the certificates that make HTTPS trusted) for its private hostnames. I gave them real certificates with Tailscale and Caddy, without opening a public port. One service, the API, had to stay on the public Cloudflare Tunnel. The lesson outlived the setup: private networking is per-client.
+9router is my self-hosted LLM (large language model) proxy stack. It runs a Next.js dashboard, the API, and an OpenCode agent sandbox. All three are Docker containers on one rented VPS (virtual private server). This post covers TLS (the certificates that make HTTPS trusted) for its private hostnames. I gave them real certificates with Tailscale and Caddy, without opening a public port. One service, the API, had to stay on the public Cloudflare Tunnel. The main lesson: private networking is per-client.
 
 ![Architecture diagram: two access doors to one VPS — a tailnet Caddy serving dashboard and OpenCode sandbox on Let's Encrypt certs bound to 100.x.y.z:443, and a Cloudflare Tunnel reaching caddy:80 → 9router-api:20127 for CLI clients that cannot join a tailnet](/assets/img/tailnet-tls-caddy-and-the-public-api-i-couldnt-make-private.png)
 
@@ -19,23 +19,40 @@ Before this change, every 9router service was reachable through one of two doors
 
 **What I did**
 
-I added a separate `docker-compose.tailnet.yml` with a `caddy-tailnet` container. It serves the dashboard and the OpenCode sandbox, plus the API at first. Stock Caddy has no Cloudflare DNS module, so I built a small custom image. Caddy uses `acme_dns cloudflare` to issue Let's Encrypt certs over a DNS-01 challenge. This proves domain ownership through DNS records, not by serving a file on port 80.
+I added a separate `docker-compose.tailnet.yml` with a `caddy-tailnet` container. It serves the dashboard and the OpenCode sandbox, plus the API at first. Stock Caddy has no Cloudflare DNS module, so I built a small custom image. The tailnet Caddyfile enables the Cloudflare DNS module:
 
-The private hostnames point at a `100.x.y.z` CGNAT address (carrier-grade NAT, Tailscale's `100.64.0.0/10` range). These addresses are unroutable off the tailnet. Before binding Caddy, I had to free `:443`. I captured `tailscale serve status`, ran `tailscale serve reset`, then started Caddy. The compose file pins the port binding to `${TAILNET_IP}:443`, never `0.0.0.0`. A `caddy-validate` workflow builds that image and runs `caddy validate` with it on both Caddyfiles. Validating with stock Caddy would fail to load the `acme_dns` provider. The result looked tidy: dashboard and sandbox on real certs, browser warnings gone, nothing new exposed.
+```caddyfile
+{
+	email {env.ACME_EMAIL}
+	acme_dns cloudflare {env.CF_API_TOKEN}
+}
+```
+
+This issues Let's Encrypt certs over a DNS-01 challenge. That proves domain ownership through DNS records, not by serving a file on port 80.
+
+The private hostnames point at a `100.x.y.z` CGNAT address. CGNAT is carrier-grade NAT. The range is Tailscale's `100.64.0.0/10`. These addresses cannot be reached outside the tailnet. Before binding Caddy, I had to free `:443`. I captured `tailscale serve status`, ran `tailscale serve reset`, then started Caddy. The compose file binds the ports to the tailnet IP, never `0.0.0.0`:
+
+```yaml
+ports:
+  - "${TAILNET_IP}:443:443/tcp"
+  - "${TAILNET_IP}:443:443/udp"
+```
+
+A `caddy-validate` workflow builds that image. It runs `caddy validate` with it on both Caddyfiles. Validating with stock Caddy would fail to load the `acme_dns` provider. The result looked tidy: dashboard and sandbox on real certs, browser warnings gone, nothing new exposed.
 
 **Finding**
 
-The API is the part of the stack my own tools talk to. It was on the tailnet too. Caddy reverse-proxied it to `9router-api:20127`, so now everything was on real certs. Then I checked who actually calls the API. The answer was Warp and other CLI (command-line) clients. These don't accept private, CGNAT, or tailnet IPs. This is the same reasoning I recorded in PR #64. A tailnet-only API is an API only my laptop can reach. So I took it back off the private door. I dropped its hostname entry from the tailnet Caddyfile and left it on the Cloudflare Tunnel. The tunnel's `caddy:80` forwards to `9router-api:20127`, the path it always had. The sandbox stayed tailnet-only. The dashboard kept both doors. The door I thought was probably removable turned out to be the one my own tools depended on.
+The API is the part of the stack my own tools talk to. It was on the tailnet too. Caddy forwarded API requests to `9router-api:20127`, so now everything was on real certs. Then I checked who actually calls the API. The answer was Warp and other CLI (command-line) clients. These don't accept private, CGNAT, or tailnet IPs. This is the same reasoning I recorded in PR #64. A tailnet-only API is an API only my laptop can reach. So I took it back off the private door. I dropped its hostname entry from the tailnet Caddyfile and left it on the Cloudflare Tunnel. The tunnel's `caddy:80` forwards to `9router-api:20127`, the path it always had. The sandbox stayed tailnet-only. The dashboard kept both doors. The door I thought was probably removable turned out to be the one my own tools depended on.
 
-While reconciling that, I found the hostname had already drifted. `cloudflared/config.yml.example` said `9routerapi.vianhanif.link`. The committed tunnel config still said `9router.vianhanif.link`. The correct spelling was `9router-api.vianhanif.link`. I matched the live box's hyphenated spelling and updated the sample. I documented `cloudflared` as required, not optional. It is the only door non-browser CLI clients can walk through.
+While fixing that, I found the hostname spelled three different ways. `cloudflared/config.yml.example` said `9routerapi.vianhanif.link`. The committed tunnel config still said `9router.vianhanif.link`. The correct spelling was `9router-api.vianhanif.link`. I matched the live server's hyphenated spelling and updated the sample. I documented `cloudflared` as required, not optional. It is the only path non-browser CLI clients can use.
 
 **Final findings**
 
-1. Private networking is per-client. A tailnet only helps clients that can join it. CLI tools and CI runners outside the tailnet can't dial a CGNAT address.
-2. Bind to the tailnet interface explicitly, never `0.0.0.0`. Otherwise you re-expose what you just privatized.
-3. Before claiming a port, find who already owns it. Capture `tailscale serve status`, reset it, then cut over.
+1. Private networking is per-client. A tailnet only helps clients that can join it. CLI tools and CI runners outside the tailnet cannot reach a CGNAT address.
+2. Bind to the tailnet interface explicitly, never `0.0.0.0`. Otherwise you expose the service again.
+3. Before claiming a port, find who already owns it. Capture `tailscale serve status`, reset it, then start Caddy.
 4. Validate a config with the same image that runs it. Otherwise the validator fails on the module the real image has.
-5. The thing you think is optional is often load-bearing for a client you forgot. Read the config before deleting anything.
+5. The thing you think is optional is often important to a client you forgot. Read the config before deleting anything.
 
 **Sources**
 
