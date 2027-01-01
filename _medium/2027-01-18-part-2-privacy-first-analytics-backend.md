@@ -43,7 +43,7 @@ analytics, technical, personal
 - [ ] Consider paywall: storytelling content often performs well behind paywall
 
 ## Sources
-- [Part 1 — Why I Need Analytics for My Personal Blog](https://vianhanif.link/posts/part-1-why-i-need-analytics-for-my-personal-blog/)
+- [Part 1 — Why My Jekyll Blog Needs Privacy-First Analytics](https://vianhanif.link/posts/part-1-why-i-need-analytics-for-my-personal-blog/)
 - [Reader count display on post lists (PR #14)](https://github.com/vianhanif/vianhanif.github.io/pull/14)
 - [Privacy page](https://vianhanif.link/privacy/)
 - [Go `crypto/hmac`](https://pkg.go.dev/crypto/hmac)
