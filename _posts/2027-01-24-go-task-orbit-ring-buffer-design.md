@@ -11,8 +11,6 @@ image:
 
 `go-task-orbit` is a Go runtime for running background jobs. A transport (SQS, Pub/Sub, Redis, or in-memory) delivers messages. A ring buffer sits between the network poller and a fixed worker pool. It is a queue that reuses its slots, with a fixed maximum size. This post is about that buffer. It covers the architecture I am building, the contracts it exposes, and the reason for each choice. A short version of the design is in the README's [Implementation section](https://github.com/vianhanif/go-task-orbit/blob/37afc4a1e2102b3acc15995a9963ae3486cfcab3/README.md#L30). The longer version is in [RING-BUFFER.md](https://github.com/vianhanif/go-task-orbit/blob/37afc4a1e2102b3acc15995a9963ae3486cfcab3/RING-BUFFER.md).
 
-![Architecture diagram: transport poller → enqueue with overflow policies → bounded power-of-two ring buffer → batch dequeue → worker pool, with a timer wheel feeding delayed work](/assets/img/go-task-orbit-ring-buffer-design.png)
-
 ## The problem: where the queue sits
 
 The pipeline is:
