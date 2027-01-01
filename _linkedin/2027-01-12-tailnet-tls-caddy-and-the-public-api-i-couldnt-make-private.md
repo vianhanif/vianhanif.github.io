@@ -10,15 +10,15 @@ status: draft
 
 # LinkedIn Post (Text-Only, Teaser)
 
-My homelab runs 9router, a small stack of Docker services on one box. I fronted its private hosts with real Let's Encrypt certs — no inbound ports, Caddy doing DNS-01 through Cloudflare, reachable only over my Tailscale tailnet (a private mesh network of my own devices). Everything looked tidy: private, encrypted, validated in CI.
+I run a handful of self-hosted services on one home machine. Visiting them from my own devices always triggered a browser warning — the encryption certificate didn't match the name I was typing. Annoying, and easy to dismiss, right up until you start ignoring warnings for real.
 
-Then I checked who actually calls my API. Warp and other CLI clients reject CGNAT and private tailnet IPs. A tailnet-only API is an API only my own laptop can reach.
+So I put those private services behind my own private network and gave each one a proper, trusted certificate, without opening a single door to the public internet. It worked. Browsers stopped complaining, and every service looked safely tucked away.
 
-So I kept the Caddy tailnet front door for the dashboard and the opencode sandbox, and left the API dual-homed on the Cloudflare Tunnel — the one door I'd been treating as optional was the only one non-browser CLI clients could walk through. While reconciling the config I also found the same hostname spelled three different ways across the committed tunnel config and the example file.
+Then I checked who actually uses my API — and that's where the plan broke. My command-line tools live outside that private network. They can't reach an address that only exists inside it. A private-only API is an API only my laptop can use.
 
-What I did: built a tailnet-only Caddy image with the Cloudflare DNS module, bound it explicitly to the tailnet IP (never `0.0.0.0`), added a CI step that validates the configs with the same image, and documented `cloudflared` as required instead of optional.
+So the API kept its public door, and the rest stayed private. The option I'd mentally filed as "probably removable" turned out to be the one my own tools depended on.
 
-The lesson: private networking is per-client, and the thing labeled "optional" is often load-bearing. Read the config before deleting a door.
+The lesson: privacy is per-user, not per-service. Before you close a door, check who still walks through it.
 
 #DevOps #Tailscale #Caddy #Cloudflare #SelfHosting
 
