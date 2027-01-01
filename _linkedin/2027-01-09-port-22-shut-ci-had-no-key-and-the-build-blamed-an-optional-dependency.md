@@ -10,16 +10,16 @@ status: draft
 
 # LinkedIn Post (Text-Only, Teaser)
 
-I run 9router, a small service I host myself that routes my AI requests. It runs on a rented cloud server with an automated deploy pipeline. In December, I tightened the server's security. Remote login now worked only over my private network, a tailnet. A tailnet is a private mesh VPN made by Tailscale.
+I locked my own deploy pipeline out of my server. The firewall was not refusing connections — it was silently dropping them.
 
-That change locked my own pipeline out. GitHub's build machines were not on that network.
+Here is what the timeout hid. GitHub's build machines were not on my private network (a tailnet, Tailscale's private mesh VPN). After I fixed that, a second failure hit. npm had skipped a package marked "optional" that the build needed.
 
-After I fixed that, the pipeline failed a second time for a different reason. The build needed a code library the installer had skipped. The installer skipped it because it was labelled "optional."
+The post explains how I found both causes. It also covers the install-time guard that now fails early. And it names the one fix I still owe the repo.
 
-Two failures, two root causes, two lessons that outlived the fixes:
+Full story in the first comment.
 
-- A firewall rule is also an access decision. Give the systems you rely on a key before you close the door.
-- "Optional" describes how the installer treats a package. It does not say whether your app can run without it.
+- A firewall rule is also an access decision. Give systems access before you close the port.
+- "Optional" describes how npm installs a package. It does not say whether your app can run without it.
 
 #AI #DevOps #CI #Tailscale #DeveloperTools
 
