@@ -5,10 +5,12 @@ tags: [personal, technical, analytics]
 layout: post
 image:
   path: /assets/img/part-2-privacy-first-analytics-backend.png
-  alt: "Title card: Part 2 — A Go + SQLite Analytics Beacon for My Jekyll Blog"
+  alt: "Architecture diagram: a browser beacon on the post page sends POST /a/v to a Go service, which rate-limits and fails closed without a daily HMAC key, hashes visitor data with a 32-byte daily key, and stores daily per-post counts in SQLite; a public badge reads GET /a/v/{slug}"
 ---
 
 Part 1 — [Why My Jekyll Blog Needs Privacy-First Analytics](/posts/part-1-why-i-need-analytics-for-my-personal-blog/) — set the goal: measure readership without surveillance. This post is how the counting works.
+
+![Architecture diagram: browser beacon POSTs /a/v to a Go service, HMAC-hashed with a daily key and stored as daily per-post counts in SQLite; a public badge reads GET /a/v/{slug}](/assets/img/part-2-privacy-first-analytics-backend.png)
 
 My blog is a static Jekyll site — a generator that turns Markdown into plain HTML — with no server, no database, and no login. That makes it cheap and private, but it leaves nothing on a server to count readers. The counting is handled by a small Go service in a container on the VPS I already use, published through my existing Cloudflare Tunnel — the proxy that exposes a local service on a public hostname. It stores its data in SQLite (a single-file database), exposes three routes, and treats privacy as a deletion schedule: the visitor fingerprint is keyed with a secret that is destroyed every night. Scope: the counting backend and the public badge that reads it — no cookies, no scroll depth, no referrers, no sessions.
 
