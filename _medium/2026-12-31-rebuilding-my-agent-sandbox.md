@@ -13,44 +13,73 @@ status: draft
 
 ## Content to Copy
 
-My agent sandbox is the box I demo and never maintain: one OpenCode container on a Tencent Cloud VPS (a rented virtual server), serving its web interface through a Cloudflare tunnel, with every model call routed through [9router](https://github.com/vianhanif/9router). It exists to show how I run agents day to day, so it has to keep pace with the client I actually use. One afternoon I rebuilt it, and three things went wrong.
+My agent sandbox is a demo server. I run it to show how I use agents, and I rarely maintain it. It is one OpenCode container on a Tencent Cloud VPS (a rented virtual server). It serves a web interface through a Cloudflare tunnel. Every model call goes through [9router](https://github.com/vianhanif/9router).
 
-The fixes were forgettable. The lessons weren't — and all three were the same mistake: I trusted what looked healthy instead of testing what mattered.
+The sandbox has to keep up with the client I actually use. One afternoon I rebuilt it. Three things went wrong.
 
-## Problem 1 — the client couldn't see the server
+The fixes were small and forgettable. The lessons were not. All three failures shared one mistake: I trusted what looked healthy instead of testing what mattered.
 
-**Problem.** My desktop app runs OpenCode V2; the sandbox ran V1. V1→V2 is an intentional breaking change to the server API (the interface clients talk to), so a V2 client cannot attach to a V1 server. The browser worked the whole time — the V1 server was serving its own web interface, and a server can always talk to itself. [Client-side half of this story](https://vianhanif.link/posts/opencode-v2-upgrade-decision/).
+![Diagram: three sandbox failures — a V2 client cannot attach to a V1 server while the browser works, Cloudflare Access passes browsers but stalls API clients, and an 84 MB folder turned out to be one 51 KB rules file with nothing running](https://vianhanif.link/assets/img/rebuilding-my-agent-sandbox.png)
 
-**What I did.** Migrated to V2 ([`@opencode/cli`](https://www.npmjs.com/package/@opencode/cli), which replaced `opencode-ai`), pointed the terminal UI (TUI) at `opencode serve`, re-paired the desktop app.
+## Problem 1: the client could not see the server
 
-**Finding.** A self-hosted web interface proves nothing about your API clients. The browser was the one client that *could not fail*, and I read its success as health. A check only counts when it exercises the client you actually use; anything else measures what the server never gets wrong.
+**Problem.** My desktop app runs OpenCode V2. The sandbox ran OpenCode V1. V1 to V2 is an intentional breaking change to the server API (the interface that clients talk to). So a V2 client cannot attach to a V1 server.
 
-## Problem 2 — the lock locked out the clients
+The browser kept working the whole time. That was not a sign of health. The V1 server served its own web interface, and a server can always talk to itself. ([The client-side half of this story](https://vianhanif.link/posts/opencode-v2-upgrade-decision/)).
 
-**Problem.** I put Cloudflare Access — an email allowlist — in front of the tunnel. The command-line client (CLI) and desktop app stopped working; the browser kept loading.
+**What I did.** I moved the sandbox to V2. I installed the new CLI package, `@opencode/cli`, which replaced `opencode-ai`. Then I started the server and re-paired the desktop app.
 
-**What I did.** Removed Access, kept the token-managed tunnel, no published host ports, and HTTP Basic auth (a plain username-and-password prompt).
+```bash
+npm install -g @opencode/cli   # replaces opencode-ai
+opencode serve                 # start the local server
+opencode pair                  # one-time link to re-pair the app
+```
 
-**Finding.** Access redirects unauthenticated requests to its single sign-on (SSO) login page. A browser follows that redirect; an API client stalls on an HTML login it cannot parse. I built a door only the wrong visitors had a key to. Auth has to match the consumer: SSO for humans in browsers, service tokens or web application firewall (WAF) / IP rules for machines. The failure mode is inverted: the more automated your client, the worse it breaks, so the humans keep seeing "it works."
+**Finding.** A self-hosted web interface proves nothing about your API clients. The browser was the one client that could not fail. I read its success as health. A check only counts when it tests the client you actually use. Anything else measures what the server never gets wrong.
 
-## Problem 3 — the rulebook came with 84 MB of baggage
+## Problem 2: the lock locked out the clients
 
-**Problem.** `~/.firstmate` was a vendored checkout — a local copy of someone else's code — that I assumed was a sidecar, something running, like the process ID (PID) file I once mistook for a live process ([that trap, in the tunnel post](https://vianhanif.link/posts/your-pid-file-is-a-lie-what-cloudflare-tunnel-taught-me-about-process-supervision/)).
+**Problem.** I put Cloudflare Access (an email allowlist) in front of the tunnel. The command-line client (CLI) and the desktop app stopped working. The browser kept loading.
 
-**What I did.** Measured instead of assuming: 84 MB, 273 scripts, no background service running. Its real job was a 51 KB `AGENTS.md`, a tmux working directory, and dead configs. Replaced it with my own pinned [`vianhanif/agents`](https://github.com/vianhanif/agents) repo, cloned at image build, `AGENTS.md` copied into `~/.config/opencode` at boot.
+**What I did.** I removed Access. I kept the token-managed tunnel and published no host ports. I added HTTP Basic auth (a plain username-and-password prompt).
 
-**Finding.** "Sidecar" is a hypothesis, not a process. One command turned an 84 MB assumption into three files worth keeping. Measuring is cheaper than the belief it replaces — if you measure before you keep maintaining the thing.
+**Finding.** Access redirects unauthenticated requests to its single sign-on (SSO) login page. A browser follows that redirect. An API client stalls on an HTML login page that it cannot parse. So the lock let the wrong visitors in and kept the right ones out. Auth has to match the consumer. Use SSO for humans in browsers. Use service tokens or web application firewall (WAF) / IP rules for machines. The failure is also silent. The more automated your client, the earlier it breaks. So the humans keep seeing "it works."
+
+## Problem 3: the rulebook came with 84 MB of extra files
+
+**Problem.** `~/.firstmate` was a vendored checkout (a local copy of someone else's code). I assumed it was a sidecar, meaning something running. I once made the same mistake with a process ID (PID) file that I mistook for a live process ([that trap, in the tunnel post](https://vianhanif.link/posts/your-pid-file-is-a-lie-what-cloudflare-tunnel-taught-me-about-process-supervision/)).
+
+**What I did.** I measured instead of assuming. The folder was 84 MB with 273 scripts and no background service running. Its real job was a 51 KB `AGENTS.md`, a tmux working directory, and some dead configs. I replaced it with my own pinned [`vianhanif/agents`](https://github.com/vianhanif/agents) repo. The image build clones the repo and copies `AGENTS.md` into `~/.config/opencode` at boot.
+
+```bash
+git clone https://github.com/vianhanif/agents
+cp agents/AGENTS.md ~/.config/opencode/AGENTS.md
+```
+
+**Finding.** "Sidecar" is a guess, not a running process. One command turned an 84 MB assumption into three files worth keeping. Measuring is cheaper than the belief it replaces. Measure before you keep maintaining the thing.
 
 ## Final findings
 
-1. Test with the client you actually use; a server's own web interface only proves it can talk to itself.
-2. Match auth to the consumer: SSO for browsers, service tokens or WAF/IP rules for APIs. Automated clients fail first and loudest.
-3. Measure before trusting a label — "sidecar" is a hypothesis, not a running process.
-4. Containment starts with least privilege: narrow credentials beat a permissions speed bump.
+1. Test with the client you actually use. A server's own web interface only proves it can talk to itself.
+2. Match auth to the consumer. Use SSO for browsers, and service tokens or WAF/IP rules for APIs.
+3. Measure before you trust a label. "Sidecar" is a guess, not a running process.
+4. Containment starts with least privilege. Narrow credentials beat a permissions speed bump.
 
 ## What I haven't solved
 
-Containment is the part I'm still not done with. My `permissions` block denies editing `~/.config/**`, `~/.ssh/**`, and commands that dump environment variables (`printenv`, `env`, `cat /proc/*/environ`) — a speed bump, not a boundary. The real work is scoped credentials: I dropped GitLab and AWS, so the box holds only what it needs. One rulebook, nothing running I can't explain.
+Containment is the part I am still not done with. My `permissions` block is a speed bump, not a boundary. It denies editing `~/.config/**` and `~/.ssh/**`. It also denies commands that dump environment variables.
+
+```jsonc
+"permissions": [
+  { "action": "edit",  "resource": "~/.config/**",           "effect": "deny" },
+  { "action": "edit",  "resource": "~/.ssh/**",              "effect": "deny" },
+  { "action": "shell", "resource": "printenv *",             "effect": "deny" },
+  { "action": "shell", "resource": "env *",                  "effect": "deny" },
+  { "action": "shell", "resource": "cat /proc/*/environ *",  "effect": "deny" }
+]
+```
+
+The real fix is scoped credentials. I removed GitLab and AWS access, so the box holds only what it needs. Right now: one rulebook, and nothing running that I cannot explain.
 
 → Full story: https://vianhanif.link/posts/rebuilding-my-agent-sandbox/
 
