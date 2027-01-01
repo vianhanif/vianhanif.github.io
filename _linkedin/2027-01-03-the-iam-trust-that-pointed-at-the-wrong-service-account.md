@@ -10,17 +10,17 @@ status: draft
 
 # LinkedIn Post (Text-Only, Teaser)
 
-I moved payment credentials for two Kubernetes workloads into AWS Secrets Manager so they'd stop existing in Git, in Kubernetes Secrets, and in environment variables. The apps read them as mounted files instead.
+I moved payment credentials for two Kubernetes workloads into AWS Secrets Manager. They no longer live in Git, Kubernetes Secrets, or environment variables. The apps read them from mounted files instead.
 
-Then the pods couldn't mount them — and the reason was two wrong assumptions about who authenticates to AWS when secrets are mounted.
+Then the pods could not mount the files. The cause was two wrong assumptions about who authenticates to AWS.
 
-Wrong identity. My trust policy pointed at a service account that didn't exist. The pod that mounts a secret is not always the pod that makes the AWS call — in our setup the provider pod does the calling, using the workload's own service-account identity. I caught it before rollout by checking which identity actually authenticates. Find the caller before writing the trust.
+Wrong identity. My trust policy pointed at a ServiceAccount that did not exist. The pod that mounts a secret is not always the pod that calls AWS. In our setup, the provider pod makes the call. It uses the workload's own service-account identity. I caught this before rollout by checking which identity actually authenticates. Find the caller before you write the trust.
 
-Wrong layer of authorization. The trust policy was only the first hop. Under IRSA (IAM Roles for Service Accounts), AWS authorizes the read as the workload, not the provider. Each workload role needs permission to read the secret and to decrypt it with the customer-managed key. And because our key policy lists the allowed principals explicitly instead of delegating to IAM, an allow on the secret alone wasn't enough.
+Wrong layer of authorization. The trust policy was only the first step. Under IRSA (IAM Roles for Service Accounts), AWS treats the read as the workload, not the provider. Each workload role needs permission to read the secret. It also needs permission to decrypt it with the customer-managed key. Our key policy lists allowed principals by name. So an allow on the secret alone was not enough.
 
-Final lesson: trust and authorization are separate layers. Name the identity that makes the call, not the one that mounts; authorize the identity that reads the secret.
+Final lesson: trust and authorization are separate layers. Name the identity that makes the call, not the one that mounts. Authorize the identity that reads the secret.
 
-Net: no secret values in Git or CI, mounted in-memory files only, no secret mirroring, and secret reads stay auditable.
+Net: no secret values in Git or CI. Files are mounted in memory only. No secret mirroring. Secret reads stay auditable.
 
 #AWS #Kubernetes #Security #DevOps #SecretsManagement
 
