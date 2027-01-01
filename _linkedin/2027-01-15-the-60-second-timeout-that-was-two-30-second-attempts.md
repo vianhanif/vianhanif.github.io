@@ -4,7 +4,7 @@ title: "9router: The 60-Second Timeout That Was Two 30-Second Attempts"
 date: 2027-01-15
 linked_posts:
   - /posts/the-60-second-timeout-that-was-two-30-second-attempts/
-medium_post: https://medium.com/@vianhanif/the-60-second-timeout-that-was-two-30-second-attempts
+blog_post: https://vianhanif.link/posts/the-60-second-timeout-that-was-two-30-second-attempts/
 status: draft
 ---
 
@@ -33,15 +33,15 @@ Only retry what a second attempt can actually fix.
 
 # Comment (First Comment)
 
-Full story on Medium → https://medium.com/@vianhanif/the-60-second-timeout-that-was-two-30-second-attempts
+Full story → https://medium.com/@vianhanif/the-60-second-timeout-that-was-two-30-second-attempts
 
 ---
 
 ## Notes
 
-- [ ] Schedule via Fedica for D+1 (blog/Medium publish day + 1)
+- [ ] Schedule via Fedica for D+1 (blog publish day + 1)
   - Post text-only (no links in main body)
   - CTA: teaser ends with a rule, not a question
-  - Comment: "Full story on Medium → https://medium.com/@vianhanif/the-60-second-timeout-that-was-two-30-second-attempts"
+  - Comment: "Full story → https://medium.com/@vianhanif/the-60-second-timeout-that-was-two-30-second-attempts"
   - Schedule comment to post immediately after LinkedIn post goes live
   - Wait 10-15 minutes before engaging with comments

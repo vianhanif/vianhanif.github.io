@@ -4,7 +4,7 @@ title: "A Secret Guard That Only Sees Today's Diff: Checking Git History for Old
 date: 2027-01-06
 linked_posts:
   - /posts/the-secret-guard-aborted-my-push/
-medium_post: https://medium.com/@vianhanif/the-secret-guard-aborted-my-push
+blog_post: https://vianhanif.link/posts/the-secret-guard-aborted-my-push/
 status: draft
 ---
 
@@ -24,15 +24,15 @@ The outcome is clean: the file holds a placeholder, the repository is private, a
 
 # Comment (First Comment)
 
-Full story on Medium → https://medium.com/@vianhanif/the-secret-guard-aborted-my-push
+Full story → https://medium.com/@vianhanif/the-secret-guard-aborted-my-push
 
 ---
 
 ## Notes
 
-- [ ] Schedule via Fedica for D+1 (blog/Medium publish day + 1)
+- [ ] Schedule via Fedica for D+1 (blog publish day + 1)
   - Post text-only (no links in main body)
   - CTA: teaser ends with a rule, not a question
-  - Comment: "Full story on Medium → https://medium.com/@vianhanif/the-secret-guard-aborted-my-push"
+  - Comment: "Full story → https://medium.com/@vianhanif/the-secret-guard-aborted-my-push"
   - Schedule comment to post immediately after LinkedIn post goes live
   - Wait 10-15 minutes before engaging with comments

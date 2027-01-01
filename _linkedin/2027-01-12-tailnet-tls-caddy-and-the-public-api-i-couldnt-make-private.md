@@ -4,7 +4,7 @@ title: "Homelab TLS with Tailscale and Caddy — and the Public API I Couldn't M
 date: 2027-01-12
 linked_posts:
   - /posts/tailnet-tls-caddy-and-the-public-api-i-couldnt-make-private/
-medium_post: https://medium.com/@vianhanif/tailnet-tls-caddy-and-the-public-api-i-couldnt-make-private
+blog_post: https://vianhanif.link/posts/tailnet-tls-caddy-and-the-public-api-i-couldnt-make-private/
 status: draft
 ---
 
@@ -26,15 +26,15 @@ The lesson: privacy is per-user, not per-service. Before you close a door, check
 
 # Comment (First Comment)
 
-Full story on Medium → https://medium.com/@vianhanif/tailnet-tls-caddy-and-the-public-api-i-couldnt-make-private
+Full story → https://medium.com/@vianhanif/tailnet-tls-caddy-and-the-public-api-i-couldnt-make-private
 
 ---
 
 ## Notes
 
-- [ ] Schedule via Fedica for D+1 (blog/Medium publish day + 1)
+- [ ] Schedule via Fedica for D+1 (blog publish day + 1)
   - Post text-only (no links in main body)
   - CTA: teaser ends with a rule, not a question
-  - Comment: "Full story on Medium → https://medium.com/@vianhanif/tailnet-tls-caddy-and-the-public-api-i-couldnt-make-private"
+  - Comment: "Full story → https://medium.com/@vianhanif/tailnet-tls-caddy-and-the-public-api-i-couldnt-make-private"
   - Schedule comment to post immediately after LinkedIn post goes live
   - Wait 10-15 minutes before engaging with comments
