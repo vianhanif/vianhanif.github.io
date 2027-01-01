@@ -8,11 +8,11 @@ image:
   alt: "Thumbnail card: closed port and a cut cable, with the post title on a dark gradient"
 ---
 
-I run 9router — a self-hosted LLM routing proxy — on a VPS, deployed by a GitHub Actions pipeline. On December 28 I hardened that server's firewall so SSH was reachable only over a tailnet (Tailscale's private mesh VPN), and immediately broke my own deploy. Then the pull request that fixed the deploy failed again, for a completely unrelated reason: an optional dependency missing from an otherwise successful install. This is a postmortem of both failures — two root causes in one deploy chain, and two lessons that outlived the fixes.
+I run 9router — a self-hosted LLM routing proxy that routes my AI requests — on a rented cloud server (a VPS), with an automated GitHub Actions pipeline that builds and deploys it whenever I push changes. On December 28 I tightened that server's firewall so remote login (SSH) worked only over my private network — a tailnet (Tailscale's private mesh VPN) — instead of the open internet, and immediately broke my own deploy, because GitHub's build machines are not on that network. Then, once I fixed that, the deploy failed a second time for a completely unrelated reason: the build needed a code library the installer had silently skipped because it was labelled "optional." This is a postmortem of both failures — two root causes in one deploy chain, and two lessons that outlived the fixes.
 
 ## Problem one: port 22 stopped answering
 
-Deploy runs `52369304581` and `52369106117` both died at the first SSH step: `dial tcp <DEPLOY_HOST>:22: i/o timeout`. That timeout was the whole diagnosis. I had set `ufw` to `22/tcp ALLOW 100.64.0.0/10` with `INPUT DROP` — SSH open only to the tailnet. GitHub-hosted runners are not on my tailnet, so their packets to the public IP were dropped, silently. A refused connection means something answered and said no; a timeout means nothing answered at all. Production stayed on the previous images; only my pipeline lost its way in.
+Deploy runs `52369304581` and `52369106117` both died at the first SSH step: `dial tcp <DEPLOY_HOST>:22: i/o timeout`. That timeout was the whole diagnosis. I had set `ufw` to `22/tcp ALLOW 100.64.0.0/10` with `INPUT DROP` — SSH open only to the tailnet. GitHub-hosted runners are not on my tailnet, so their packets to the public IP were dropped, silently. A refused connection means something answered and said no; a timeout means nothing answered at all. Production stayed on the previous images — nothing user-facing broke — but my pipeline had lost its way in.
 
 **What I did.** [PR #66](https://github.com/vianhanif/9router-deploy/pull/66) adds a `tailscale/github-action@v3` step right after checkout — `authkey: secrets.<TAILNET_AUTH_KEY>`, `tags: tag:ci` — so the runner is on the tailnet before any SSH step, and set the deploy host secret to the tailnet IP (a separate manual step). The public IP stays blocked.
 
@@ -20,7 +20,7 @@ Deploy runs `52369304581` and `52369106117` both died at the first SSH step: `di
 
 ## Problem two: an optional dependency that wasn't optional
 
-PR #66's required `build` check then failed at "Build & push 9router" (run `52373323143`):
+Once the login was fixed, the pipeline failed at a different stage: building the app. PR #66's required `build` check failed at "Build & push 9router" (run `52373323143`):
 
 ```
 Module not found: Can't resolve '@aws-sdk/credential-providers'
