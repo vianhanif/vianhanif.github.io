@@ -19,7 +19,7 @@ In December, I tightened the server's security. Remote login now worked only ove
 
 Once I fixed that, the pipeline failed a second time for a different reason. The build needed a code library the installer had skipped. The installer skipped it because it was labelled "optional."
 
-Two failures, two root causes, and two lessons that outlived the fixes.
+Two failures, two root causes, and two lessons that still apply after the fixes.
 
 ## Problem one: remote login stopped answering
 
@@ -29,9 +29,9 @@ I had set the firewall to silently drop any packet not from my private network. 
 
 My users were unaffected. The live site stayed on the last working version. But my pipeline could not get in.
 
-**What I did.** I added a step to the pipeline. It connects the build machine to my private network before it tries to reach the server. The build machine can then log in through the private route while the public one stays closed. Closing a door is safe only when the caller you still need has a key.
+**What I did.** I added a step to the pipeline. It connects the build machine to my private network before it tries to reach the server. The build machine can then log in through the private route while the public one stays closed. Close a port only after the caller you still need can get in.
 
-**Finding.** A firewall rule is also an access decision. If you lock the door without giving your helpers a key, you lock yourself out. The symptom tells you which mistake you made: a hang, not a rejection.
+**Finding.** A firewall rule is also an access decision. If you lock the port without giving your helpers access, you lock yourself out. The error tells you which mistake you made: a hang, not a rejection.
 
 ## Problem two: an optional dependency that wasn't optional
 
@@ -41,15 +41,15 @@ npm installs optional libraries on a best-effort basis. So a missing optional li
 
 The same error had appeared twice before, in October. Later builds of the same code passed. So the problem was intermittent, not a bug in my code.
 
-**What I did.** I kept the install as-is. I made the build check up front that every key piece is present. If one is missing, the build fetches it again. Then it fails early and clearly instead of late and confusingly. The build went green.
+**What I did.** I kept the install as-is. I made the build check up front that every key piece is present. If one is missing, the build fetches it again. Then it fails early and clearly instead of late and confusingly. The build then passed.
 
-**Finding.** "Optional" describes how the installer treats a package. It does not say whether your app can run without it. If your code needs it unconditionally, it is a required dependency with an optional name.
+**Finding.** "Optional" describes how the installer treats a package. It does not say whether your app can run without it. If your code needs it unconditionally, it is a required dependency, even if labelled optional.
 
 ## Final findings
 
-- Firewall changes are access-control changes. Give the systems you depend on a way in before you close the door. Then read the symptom: a hang is a silent drop, and a refusal is a decision.
+- Firewall changes are access-control changes. Give the systems you depend on a way in before you close the port. Then check the error: a hang is a silent drop, and a refusal is a decision.
 - "Optional" is an install-time label, not a build-time guarantee. If your code imports something unconditionally, it is required.
-- Verify the things you can't live without at the point you control. Then a missing piece fails early instead of deep in the build.
+- Verify the things you can't live without at the point you control. Then a missing piece fails early, not deep in the build.
 
 ## Sources
 
