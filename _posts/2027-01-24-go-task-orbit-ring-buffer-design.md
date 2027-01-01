@@ -6,10 +6,12 @@ layout: post
 permalink: /posts/go-task-orbit-ring-buffer-design/
 image:
   path: /assets/img/go-task-orbit-ring-buffer-design.png
-  alt: "Title card: go-task-orbit's Ring Buffer: Design, Contracts, Trade-offs"
+  alt: "Architecture diagram: transport poller → enqueue with overflow policies → bounded ring buffer → dequeue → workers, plus a timer wheel feeding delayed work"
 ---
 
 `go-task-orbit` is a Go runtime for running background jobs. A transport (SQS, Pub/Sub, Redis, or in-memory) delivers messages; a bounded ring buffer sits between that network poller and a fixed worker pool. This post is about that buffer: the architecture I am building, the contracts it exposes, and the reasoning behind each choice. The short version of the design is in the README's [Implementation section](https://github.com/vianhanif/go-task-orbit/blob/37afc4a1e2102b3acc15995a9963ae3486cfcab3/README.md#L30), and the longer version in [RING-BUFFER.md](https://github.com/vianhanif/go-task-orbit/blob/37afc4a1e2102b3acc15995a9963ae3486cfcab3/RING-BUFFER.md).
+
+![Architecture diagram: transport poller → enqueue with overflow policies → bounded power-of-two ring buffer → batch dequeue → worker pool, with a timer wheel feeding delayed work](/assets/img/go-task-orbit-ring-buffer-design.png)
 
 ## The problem: where the queue sits
 
