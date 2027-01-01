@@ -1,6 +1,6 @@
 ---
 layout: page
-title: "9router's Deploy Broke Twice: A Firewall That Locked Me Out, Then a Package the Installer Skipped"
+title: "9router's Deploy Broke Twice: A Firewall That Locked Out My Pipeline, Then a Package the Installer Skipped"
 date: 2027-01-09
 linked_posts:
   - /posts/port-22-shut-ci-had-no-key-and-the-build-blamed-an-optional-dependency/

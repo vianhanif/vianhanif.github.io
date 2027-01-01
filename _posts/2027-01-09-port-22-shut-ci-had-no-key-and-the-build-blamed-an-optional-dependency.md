@@ -1,5 +1,5 @@
 ---
-title: "9router's Deploy Broke Twice: A Firewall That Locked Me Out, Then a Package the Installer Skipped"
+title: "9router's Deploy Broke Twice: A Firewall That Locked Out My Pipeline, Then a Package the Installer Skipped"
 date: 2027-01-09
 tags: [infrastructure, technical, postmortem]
 layout: post
@@ -8,7 +8,7 @@ image:
   alt: "Thumbnail card: closed port and a cut cable, with the post title on a dark gradient"
 ---
 
-I run 9router — a self-hosted LLM routing proxy that routes my AI requests — on a rented cloud server (a VPS), with an automated GitHub Actions pipeline that builds and deploys it whenever I push changes. On December 28 (UTC) I tightened that server's firewall so remote login (SSH) worked only over my private network — a tailnet (Tailscale's private mesh VPN) — instead of the open internet, and immediately broke my own deploy, because GitHub's build machines are not on that network. Then, once I fixed that, the deploy failed a second time for a completely unrelated reason: the build needed a code library the installer had silently skipped because it was labelled "optional." This is a postmortem of both failures — two root causes in one deploy chain, and two lessons that outlived the fixes.
+I run 9router — a self-hosted LLM proxy that routes my AI requests — on a rented cloud server (a VPS), with an automated GitHub Actions pipeline that builds and deploys it whenever I push changes. On December 28 (UTC) I tightened that server's firewall so remote login (SSH) worked only over my private network — a tailnet (Tailscale's private mesh VPN) — instead of the open internet, and immediately broke my own deploy, because GitHub's build machines are not on that network. Then, once I fixed that, the deploy failed a second time for a completely unrelated reason: the build needed a code library the installer had silently skipped because it was labelled "optional." This is a postmortem of both failures — two root causes in one deploy chain, and two lessons that outlived the fixes.
 
 ## Problem one: port 22 stopped answering
 
