@@ -131,9 +131,37 @@ const files = fs.existsSync(LINKEDIN_DIR)
   : [];
 
 const preps = files.map((f) => parsePrep(path.join(LINKEDIN_DIR, f))).filter(Boolean);
-const eligible = preps.filter(
-  (p) => p.status === 'ready' && p.date && p.date <= todayJkt && p.blogUrl && p.teaser
-);
+const ONLY = (process.env.INPUT_SLUG || '').trim();
+let eligible;
+if (ONLY) {
+  const want = ONLY.replace(/^_linkedin\//, '').replace(/\.md$/, '');
+  eligible = preps.filter((p) => {
+    const slug = p.file.replace(/^\d{4}-\d{2}-\d{2}-/, '').replace(/\.md$/, '');
+    return (
+      slug === want ||
+      p.file === want ||
+      p.file === `${want}.md` ||
+      (p.blogUrl || '').replace(/\/$/, '').endsWith(`/${want}`)
+    );
+  });
+  if (eligible.length === 0) {
+    const postsDir = path.join(ROOT, '_posts');
+    const posts = fs.existsSync(postsDir) ? fs.readdirSync(postsDir) : [];
+    const hasPost = posts.some(
+      (f) => f.endsWith('.md') && f.replace(/^\d{4}-\d{2}-\d{2}-/, '').replace(/\.md$/, '') === want
+    );
+    fail(
+      hasPost
+        ? `No _linkedin prep found for "${want}". Add the LinkedIn prep first, then re-dispatch.`
+        : `No LinkedIn prep or post found for "${want}".`
+    );
+  }
+  console.log(`manual input slug=${want} -> ${eligible.map((p) => p.file).join(', ')}`);
+} else {
+  eligible = preps.filter(
+    (p) => p.status === 'ready' && p.date && p.date <= todayJkt && p.blogUrl && p.teaser
+  );
+}
 console.log(`today(JKT)=${todayJkt} preps=${preps.length} eligible=${eligible.length}`);
 for (const p of eligible) console.log(`- ${p.file} date=${p.date} blog=${p.blogUrl}`);
 
