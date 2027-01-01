@@ -174,10 +174,25 @@ const existing = await listExisting();
 const existingNorm = new Set(existing.map((p) => norm(p.content)));
 console.log(`existing publora posts checked: ${existing.length}`);
 
+// Publora free plan: 15 posts per calendar month (Asia/Jakarta). Guard locally before scheduling.
+const MONTHLY_LIMIT = Number(process.env.PUBLORA_MONTHLY_LIMIT || 15);
+const monthStart = new Date(`${todayJkt.slice(0, 7)}-01T00:00:00+07:00`).getTime();
+const usedThisMonth = existing.filter((p) => {
+  const t = p.createdAt ? Date.parse(p.createdAt) : NaN;
+  return !Number.isNaN(t) && t >= monthStart;
+}).length;
+let remainingThisMonth = Math.max(0, MONTHLY_LIMIT - usedThisMonth);
+console.log(`publora month=${todayJkt.slice(0, 7)} used=${usedThisMonth} remaining=${remainingThisMonth}/${MONTHLY_LIMIT}`);
+
 let failures = 0;
 for (const p of eligible) {
   if (existingNorm.has(norm(p.teaser))) {
     console.log(`SKIP ${p.file}: already scheduled/published on Publora`);
+    continue;
+  }
+  if (remainingThisMonth <= 0) {
+    failures++;
+    console.error(`LIMIT ${p.file}: Publora monthly limit reached (${MONTHLY_LIMIT}/month, used ${usedThisMonth}) — not scheduled`);
     continue;
   }
   const live = await blogLive(p);
@@ -209,7 +224,8 @@ for (const p of eligible) {
   let j = {};
   try { j = JSON.parse(text); } catch {}
   if (r.ok && j.success !== false) {
-    console.log(`SCHEDULED ${p.file} at ${scheduledTime} -> ${j.postGroupId || j.post?.postGroupId || 'ok'}`);
+    remainingThisMonth--;
+    console.log(`SCHEDULED ${p.file} at ${scheduledTime} -> ${j.postGroupId || j.post?.postGroupId || 'ok'} (remaining this month: ${remainingThisMonth})`);
   } else {
     failures++;
     console.error(`FAILED ${p.file}: HTTP ${r.status} ${text.slice(0, 500)}`);
