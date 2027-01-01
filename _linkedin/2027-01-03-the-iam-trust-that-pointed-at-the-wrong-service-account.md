@@ -32,7 +32,7 @@ Full story → https://medium.com/@vianhanif/the-iam-trust-that-pointed-at-the-w
 
 ## Notes
 
-- [ ] Schedule via Fedica for D+1 (blog publish day + 1)
+- [ ] Auto-schedule via Publora workflow (linkedin-publish.yml) for D+1 09:00 JKT after status: ready is merged
   - Post text-only (no links in main body)
   - CTA: teaser ends on the trust-policy lesson
   - Comment: "Full story → https://medium.com/@vianhanif/the-iam-trust-that-pointed-at-the-wrong-service-account"

@@ -29,7 +29,7 @@ Full story → https://vianhanif.link/posts/[slug]/
 
 ## Notes
 
-- [ ] Schedule via Fedica for D+1 (blog publish day + 1)
+- [ ] Auto-schedule via Publora workflow (linkedin-publish.yml) for D+1 09:00 JKT after status: ready is merged
   - Post text-only (no links in main body)
   - CTA: teaser ends with a hook
   - Comment: "Full story → https://vianhanif.link/posts/[slug]/"

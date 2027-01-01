@@ -1,0 +1,153 @@
+#!/usr/bin/env node
+// Schedules LinkedIn teasers via Publora for posts that are live on the blog.
+// Runs daily at 08:00 Asia/Jakarta from .github/workflows/linkedin-publish.yml.
+// A prep is eligible when: _linkedin/*.md has status: ready, its date is today or earlier (Asia/Jakarta).
+// Target time: D+1 09:00 Asia/Jakarta (02:00 UTC). If that passed, next 09:00 Asia/Jakarta.
+// Dedupe: existing Publora posts with the same content (scheduled or published) are skipped.
+import fs from 'node:fs';
+import path from 'node:path';
+
+const API = 'https://api.publora.com/api/v1';
+const KEY = (process.env.PUBLORA_API_KEY || '').trim();
+const PLATFORM_ID = (process.env.PUBLORA_LINKEDIN_PLATFORM_ID || '').trim();
+const ROOT = process.cwd();
+const LINKEDIN_DIR = path.join(ROOT, '_linkedin');
+
+if (!KEY) fail('Missing PUBLORA_API_KEY');
+if (!PLATFORM_ID.startsWith('linkedin-')) fail('PUBLORA_LINKEDIN_PLATFORM_ID must look like linkedin-<id>');
+
+const JKT_MS = 7 * 3600 * 1000;
+const now = new Date();
+const todayJkt = new Date(now.getTime() + JKT_MS).toISOString().slice(0, 10);
+
+function fail(msg) {
+  console.error(msg);
+  process.exit(1);
+}
+
+function parsePrep(file) {
+  const raw = fs.readFileSync(file, 'utf8').replace(/\r\n/g, '\n');
+  const parts = raw.split(/^---\s*$/m);
+  if (parts.length < 3) return null;
+  const fm = parts[1];
+  const body = parts.slice(2).join('\n---\n');
+  const get = (re) => (fm.match(re) || [])[1]?.trim();
+  const title = get(/^title:\s*"?(.*?)"?\s*$/m);
+  const date = get(/^date:\s*(\d{4}-\d{2}-\d{2})\s*$/m);
+  const status = get(/^status:\s*(\S+)\s*$/m);
+  let blogUrl = get(/^blog_post:\s*(\S+)\s*$/m);
+  if (!blogUrl) {
+    const m = fm.match(/linked_posts:\s*\n\s*-\s*(\/posts\/[^\s]+)/);
+    if (m) blogUrl = 'https://vianhanif.link' + m[1];
+  }
+  // teaser: text under "# LinkedIn Post" heading, up to the next `---` or `# Comment`
+  const m = body.match(/#\s*LinkedIn Post[^\n]*\n([\s\S]*?)(?=\n---\s*\n|\n#\s*Comment|$)/i);
+  let teaser = (m ? m[1] : body).trim();
+  teaser = teaser
+    .replace(/^\s*---\s*$/gm, '')
+    .replace(/\*\*(.*?)\*\*/g, '$1')
+    .replace(/`([^`]+)`/g, '$1')
+    .replace(/\n{3,}/g, '\n\n')
+    .trim();
+  return { file: path.basename(file), title, date, status, blogUrl, teaser };
+}
+
+function norm(s) {
+  return (s || '').replace(/\s+/g, ' ').trim().toLowerCase();
+}
+
+function nextTarget(dateStr) {
+  // D+1 09:00 Asia/Jakarta = D+2 02:00 UTC? No: date is a JKT calendar date.
+  // date 00:00 JKT = date-1 17:00 UTC. D+1 09:00 JKT = (date+1) 02:00 UTC.
+  const dPlus1 = Date.parse(`${dateStr}T00:00:00+07:00`) + 86400000 + 9 * 3600 * 1000;
+  let t = new Date(dPlus1);
+  if (t.getTime() <= now.getTime() + 60 * 1000) {
+    // missed slot: next 09:00 JKT (today if still ahead, else tomorrow)
+    const jkt = new Date(now.getTime() + JKT_MS);
+    let cand = Date.parse(`${jkt.toISOString().slice(0, 10)}T09:00:00+07:00`);
+    if (cand <= now.getTime() + 60 * 1000) cand += 86400000;
+    t = new Date(cand);
+  }
+  return t;
+}
+
+async function listExisting() {
+  const all = [];
+  for (let page = 1; page <= 10; page++) {
+    const r = await fetch(`${API}/list-posts?limit=100&page=${page}`, {
+      headers: { 'x-publora-key': KEY },
+    });
+    if (!r.ok) {
+      console.error(`list-posts failed: ${r.status} ${await r.text()}`);
+      break;
+    }
+    const j = await r.json();
+    const posts = j.posts || j.data || [];
+    all.push(...posts);
+    if (posts.length < 100) break;
+  }
+  return all;
+}
+
+const files = fs.existsSync(LINKEDIN_DIR)
+  ? fs.readdirSync(LINKEDIN_DIR).filter((f) => f.endsWith('.md') && f !== 'template.md').sort()
+  : [];
+
+const preps = files.map((f) => parsePrep(path.join(LINKEDIN_DIR, f))).filter(Boolean);
+const eligible = preps.filter(
+  (p) => p.status === 'ready' && p.date && p.date <= todayJkt && p.blogUrl && p.teaser
+);
+console.log(`today(JKT)=${todayJkt} preps=${preps.length} eligible=${eligible.length}`);
+for (const p of eligible) console.log(`- ${p.file} date=${p.date} blog=${p.blogUrl}`);
+
+if (eligible.length === 0) {
+  console.log('Nothing to schedule.');
+  process.exit(0);
+}
+
+const existing = await listExisting();
+const existingNorm = new Set(existing.map((p) => norm(p.content)));
+console.log(`existing publora posts checked: ${existing.length}`);
+
+let failures = 0;
+for (const p of eligible) {
+  if (existingNorm.has(norm(p.teaser))) {
+    console.log(`SKIP ${p.file}: already scheduled/published on Publora`);
+    continue;
+  }
+  const scheduledTime = nextTarget(p.date).toISOString();
+  const slug = p.file.replace(/^\d{4}-\d{2}-\d{2}-/, '').replace(/\.md$/, '');
+  const idem = `gha-linkedin-${p.date}-${slug}`.slice(0, 200);
+  const payload = {
+    content: p.teaser,
+    platforms: [PLATFORM_ID],
+    scheduledTime,
+    requireFutureSchedule: true,
+    firstComment: { text: `Full story → ${p.blogUrl}`, platforms: ['linkedin'] },
+  };
+  const r = await fetch(`${API}/create-post`, {
+    method: 'POST',
+    headers: {
+      'x-publora-key': KEY,
+      'Content-Type': 'application/json',
+      'Idempotency-Key': idem,
+    },
+    body: JSON.stringify(payload),
+  });
+  const text = await r.text();
+  let j = {};
+  try { j = JSON.parse(text); } catch {}
+  if (r.ok && j.success !== false) {
+    console.log(`SCHEDULED ${p.file} at ${scheduledTime} -> ${j.postGroupId || j.post?.postGroupId || 'ok'}`);
+  } else {
+    failures++;
+    console.error(`FAILED ${p.file}: HTTP ${r.status} ${text.slice(0, 500)}`);
+  }
+}
+if (process.env.GITHUB_STEP_SUMMARY) {
+  fs.appendFileSync(
+    process.env.GITHUB_STEP_SUMMARY,
+    `### LinkedIn Publora\n- eligible: ${eligible.length}\n- failures: ${failures}\n`
+  );
+}
+if (failures) process.exit(1);

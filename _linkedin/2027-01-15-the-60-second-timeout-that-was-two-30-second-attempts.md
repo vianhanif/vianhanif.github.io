@@ -39,7 +39,7 @@ Full story → https://medium.com/@vianhanif/the-60-second-timeout-that-was-two-
 
 ## Notes
 
-- [ ] Schedule via Fedica for D+1 (blog publish day + 1)
+- [ ] Auto-schedule via Publora workflow (linkedin-publish.yml) for D+1 09:00 JKT after status: ready is merged
   - Post text-only (no links in main body)
   - CTA: teaser ends with a rule, not a question
   - Comment: "Full story → https://medium.com/@vianhanif/the-60-second-timeout-that-was-two-30-second-attempts"
