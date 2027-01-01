@@ -31,7 +31,7 @@ Full story → https://medium.com/@vianhanif/port-22-shut-ci-had-no-key-and-the-
 
 ## Notes
 
-- [ ] Schedule via Fedica for D+1 (blog publish day + 1)
+- [ ] Auto-schedule via Publora workflow (linkedin-publish.yml) for D+1 09:00 JKT after status: ready is merged
   - Post text-only (no links in main body)
   - CTA: teaser ends with a hook
   - Comment: "Full story → https://medium.com/@vianhanif/port-22-shut-ci-had-no-key-and-the-build-blamed-an-optional-dependency"

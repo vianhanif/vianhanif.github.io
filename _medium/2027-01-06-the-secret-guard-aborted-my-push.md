@@ -43,7 +43,7 @@ postmortem, technical, infrastructure
 ## Notes
 
 - [ ] Post Medium same day as blog — use canonical URL pointing to blog post
-- [ ] Schedule LinkedIn via Fedica for D+1 (next day)
+- [ ] LinkedIn auto-scheduled via Publora workflow (linkedin-publish.yml) for D+1 09:00 JKT
 - [ ] This is original Medium content, not a cross-post
 - [ ] Ensure all links use full HTTPS URLs (Medium strips relative paths)
 
