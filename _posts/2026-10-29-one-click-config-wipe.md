@@ -1,5 +1,5 @@
 ---
-title: "9router: One Trailing Comma Wiped My OpenCode Config"
+title: "9router: The Config Button That Silently Rebuilt My OpenCode Config"
 date: 2026-10-29
 tags: [opencode, 9router, technical, postmortem, data-loss]
 layout: post
@@ -8,9 +8,9 @@ permalink: /posts/one-click-config-wipe/
 
 9router is the self-hosted AI router I run: a fork of the open-source [9router](https://github.com/decolua/9router) project ([my fork](https://github.com/vianhanif/9router)), with a dashboard that sends my model traffic to whichever upstream provider I choose. One of its buttons writes the OpenCode config — the file that tells my coding agent how to reach that router.
 
-That button could delete the rest of the file. Not corrupt it. Not partially update it. Rebuild it from scratch with only the single provider entry it was asked to write, drop everything else — MCP (Model Context Protocol) servers, plugins, custom models — and report success.
+The bug was in how that button read the file. It used a bare `JSON.parse`, and when parsing failed for any reason, the `catch` silently carried on from `{}` and wrote that object back. "I couldn't read your config" became "you have no config." The write then replaced the file with one holding only the 9router entry — dropping MCP (Model Context Protocol) servers, plugins, custom models — and reported success.
 
-This is the postmortem of that bug: how six lines turned a config parse failure into data loss, why a perfectly valid OpenCode config triggers it, the fix, and what the fix still leaves open. It lived in `src/app/api/cli-tools/opencode-settings/route.js`, the endpoint behind the button, and it's the more serious of the two bugs I found there: the other one made my agent use the wrong transport; this one eats user data. The fix shipped as [PR #45](https://github.com/vianhanif/9router/pull/45) (merged as `ebcb1fdb`); the data-loss commits are `140acc50` and `68fd29ae`, with `1ce75921` topping the branch.
+This is the postmortem of that latent bug: the six lines, why a perfectly valid OpenCode config can fail a strict parser (the most ordinary trigger is a comment or a trailing comma, both of which OpenCode allows), the fix, and what the fix still leaves open. It never wiped my own config — mine has no comments, so the parse never failed — and I found it while writing a changelog for the other bug in the same endpoint, the one that made my agent use the wrong transport. The fix shipped as [PR #45](https://github.com/vianhanif/9router/pull/45) (merged as `ebcb1fdb`); the data-loss commits are `140acc50` and `68fd29ae`, with `1ce75921` topping the branch.
 
 ## The Bug Is Six Lines
 

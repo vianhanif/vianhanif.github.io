@@ -1,6 +1,6 @@
 ---
 layout: page
-title: "9router: One Trailing Comma Wiped My OpenCode Config"
+title: "9router: The Config Button That Silently Rebuilt My OpenCode Config"
 date: 2026-10-29
 linked_posts:
   - /posts/one-click-config-wipe/
@@ -13,18 +13,17 @@ status: draft
 
 I run my own AI router, 9router — a self-hosted tool, forked from an open-source project, that sends my model requests to whichever provider I choose. One of its dashboard buttons writes the config file for my coding agent, OpenCode: the file that holds its extra tools and servers, plugins, and custom models.
 
-That button had a bug that would have wiped the whole file after one click — and reported success.
+The bug was in how that button read that file. It parsed the config, and when the parse failed for any reason, it quietly carried on with an empty object — then wrote that object back. "I couldn't read your config" became "you have no config". The file ended up holding only the router's own entry; everything else was dropped, and the dashboard said it worked.
 
-The code was six lines. Read the config file. Parse it. If parsing failed, carry on with an empty object. Write that object back over the file.
+It never fired on my machine — my config has no comments, so the parse never failed. I found it while writing a changelog for a different bug in the same button. The ordinary trigger is something perfectly valid: OpenCode configs allow comments and trailing commas, so a real file can defeat a strict parser.
 
-If the file was missing, starting fresh is right. If the file existed but couldn't be parsed, starting fresh means the tool overwrote the real file with a nearly blank one.
+The code was six lines. Read the file. Parse it. If parsing failed, carry on with an empty object. Write that object back. If the file was missing, starting fresh is right. If the file existed but couldn't be read, starting fresh means overwriting it.
 
-The trigger was ordinary: OpenCode configs allow comments and trailing commas, so a perfectly valid file can fail a strict parser. The same feature already had a reader that handled those files. Two parsers, opposite expectations, and the destructive one won.
+The same button already had a reader that handled trailing commas. Two parsers, opposite expectations, and the destructive one won.
 
 Field notes:
 - Treating "I couldn't read the file" as "there was no file" is a data-loss bug in waiting.
-- The worst failure is silent success: a success response, an "applied" message, and a valid but almost-empty file on disk.
-- I found it while writing a changelog, not while testing. My own config had no comments, so it never fired on my machine.
+- The worst failure is silent success: a success response, an "applied" message, and a valid file that is no longer yours.
 - A destructive path needs a test harness, not a quick look. Clicking a button and seeing a plausible file proves nothing.
 
 Never write back a document you couldn't read.
