@@ -6,7 +6,7 @@ layout: post
 permalink: /posts/one-click-config-wipe/
 ---
 
-9router is the self-hosted AI router I run: a fork of the open-source [9router](https://github.com/decolua/9router) project ([my fork](https://github.com/vianhanif/9router)), with a dashboard that sends my model traffic to whichever upstream provider I choose. One of its buttons writes the OpenCode config — the file that tells my coding agent how to reach that router.
+9router is the self-hosted AI router I run: a fork of the open-source [9router](https://github.com/decolua/9router) project ([my fork](https://github.com/vianhanif/9router)), with a dashboard that sends my model traffic to whichever upstream provider I choose. Its dashboard has an in-app "configure OpenCode" action: it updates OpenCode's config file (`~/.config/opencode/opencode.json` on the machine running 9router) so the OpenCode CLI and desktop app send their model calls to 9router.
 
 The bug was in how that button read the file. It used a bare `JSON.parse`, and when parsing failed for any reason, the `catch` silently carried on from `{}` and wrote that object back. "I couldn't read your config" became "you have no config." The write then replaced the file with one holding only the 9router entry — dropping MCP (Model Context Protocol) servers, plugins, custom models — and reported success.
 

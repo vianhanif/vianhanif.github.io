@@ -11,7 +11,7 @@ status: draft
 
 # LinkedIn Post (Text-Only, Teaser)
 
-I run my own AI router, 9router — a self-hosted tool, forked from an open-source project, that sends my model requests to whichever provider I choose. One of its dashboard buttons writes the config file for my coding agent, OpenCode: the file that holds its extra tools and servers, plugins, and custom models.
+I run my own AI router, 9router — a self-hosted tool, forked from an open-source project, that sends my model requests to whichever provider I choose. Its dashboard has a "Configure OpenCode" button: it updates OpenCode's config file — the settings the OpenCode CLI and desktop app use, including extra tools and servers, plugins, and custom models — so their model calls go to 9router.
 
 The bug was in how that button read that file. It parsed the config, and when the parse failed for any reason, it quietly carried on with an empty object — then wrote that object back. "I couldn't read your config" became "you have no config". The file ended up holding only the router's own entry; everything else was dropped, and the dashboard said it worked.
 
