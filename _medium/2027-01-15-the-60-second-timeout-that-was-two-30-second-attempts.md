@@ -1,6 +1,6 @@
 ---
 layout: page
-title: "9router: A 60-Second Timeout That Was Two Retried 30-Second Attempts"
+title: "9router: The 60-Second Timeout That Was Two 30-Second Attempts"
 date: 2027-01-15
 linked_posts:
   - /posts/the-60-second-timeout-that-was-two-30-second-attempts/
@@ -47,6 +47,4 @@ The transferable lessons: the wait you see may be several attempts added togethe
 ## Sources
 - [PR #22 — stop retrying timeouts so the router falls back immediately](https://github.com/vianhanif/9router-api/pull/22)
 - [PR #68 — pin 9router-api to the fail-fast commit](https://github.com/vianhanif/9router-deploy/pull/68)
-- [Fail fast on timeouts — changelog](https://github.com/vianhanif/9router-api/blob/master/changelog/20261230-ROUTER-021-ttft-fail-fast.md)
-- [Auto-retry guard — the original retry design (changelog)](https://github.com/vianhanif/9router-api/blob/master/changelog/20260814-ROUTER-001-auto-retry-guard.md)
 - [9router-api repository](https://github.com/vianhanif/9router-api)

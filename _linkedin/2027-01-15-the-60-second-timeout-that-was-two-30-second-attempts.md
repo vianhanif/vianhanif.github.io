@@ -1,6 +1,6 @@
 ---
 layout: page
-title: "9router: A 60-Second Timeout That Was Two Retried 30-Second Attempts"
+title: "9router: The 60-Second Timeout That Was Two 30-Second Attempts"
 date: 2027-01-15
 linked_posts:
   - /posts/the-60-second-timeout-that-was-two-30-second-attempts/

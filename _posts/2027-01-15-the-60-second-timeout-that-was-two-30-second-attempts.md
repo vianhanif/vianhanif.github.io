@@ -1,5 +1,5 @@
 ---
-title: "9router: A 60-Second Timeout That Was Two Retried 30-Second Attempts"
+title: "9router: The 60-Second Timeout That Was Two 30-Second Attempts"
 date: 2027-01-15
 tags: [9router, router, technical, postmortem]
 layout: post
@@ -26,7 +26,7 @@ That retry was worse than useless. A TTFT timeout means the upstream never produ
 
 I weighed the alternatives before touching code. Raising the attempt timeout to 60 seconds might let a slow model finish (observed ~63s first byte), but the two-attempt worst case climbs to 120 seconds, and it still wouldn't fall back any sooner. Reordering the combo to put a faster model first was a manual data change that could drift. Only fail-fast attacked the actual defect.
 
-The fix was one condition: classify `ttft_timeout` as non-retryable. Transient upstream errors still retry; a deterministic timeout fails fast so the combo router can move to the next candidate immediately. The test that used to assert "attempted twice" now asserts a single upstream call. It shipped as [PR #22](https://github.com/vianhanif/9router-api/pull/22) and was pinned into the deploy in [PR #68](https://github.com/vianhanif/9router-deploy/pull/68). The deploy went out with the pinned commit and the service came back healthy; the remaining check is whether these failures now surface as a fallback at the first 30-second window instead of the second.
+The fix was one condition: classify `ttft_timeout` as non-retryable. Transient upstream errors still retry; a deterministic timeout fails fast so the combo router can move to the next candidate immediately. The test that used to assert "attempted twice" now asserts a single upstream call. It shipped as [PR #22](https://github.com/vianhanif/9router-api/pull/22) and was pinned into the deploy in [PR #68](https://github.com/vianhanif/9router-deploy/pull/68). The deploy went out with the pinned commit and the service came back healthy. With the fix live, these failures should now surface as a fallback at the first 30-second window instead of the second.
 
 **Final findings**
 
@@ -40,6 +40,4 @@ The fix was one condition: classify `ttft_timeout` as non-retryable. Transient u
 
 - [PR #22 — fail fast on ttft_timeout so the combo router falls back immediately](https://github.com/vianhanif/9router-api/pull/22)
 - [PR #68 — pin 9router-api to the fail-fast commit](https://github.com/vianhanif/9router-deploy/pull/68)
-- [Fail fast on ttft_timeout — changelog](https://github.com/vianhanif/9router-api/blob/master/changelog/20261230-ROUTER-021-ttft-fail-fast.md)
-- [Auto-retry guard — the original retry design (changelog)](https://github.com/vianhanif/9router-api/blob/master/changelog/20260814-ROUTER-001-auto-retry-guard.md)
 - [9router-api repository](https://github.com/vianhanif/9router-api)
