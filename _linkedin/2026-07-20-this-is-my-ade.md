@@ -6,7 +6,7 @@ linked_posts:
   - /posts/the-tunnel/
   - /posts/warp-came-back-around/
   - /posts/this-is-my-ade/
-blog_post: https://vianhanif.link/posts/the-tunnel/
+blog_post: https://vianhanif.link/posts/this-is-my-ade/
 status: draft
 ---
 

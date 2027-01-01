@@ -5,7 +5,7 @@ date: 2026-08-10
 linked_posts:
   - /posts/headroom-integration-autopsy/
   - /posts/headroom-round-two/
-blog_post: https://vianhanif.link/posts/headroom-integration-autopsy/
+blog_post: https://vianhanif.link/posts/headroom-round-two/
 status: draft
 ---
 

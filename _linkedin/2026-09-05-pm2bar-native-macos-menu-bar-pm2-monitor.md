@@ -5,7 +5,7 @@ date: 2026-09-05
 linked_posts:
   - /posts/your-pid-file-is-a-lie-what-cloudflare-tunnel-taught-me-about-process-supervision/
   - /posts/pm2bar-native-macos-menu-bar-pm2-monitor/
-blog_post: https://vianhanif.link/posts/your-pid-file-is-a-lie-what-cloudflare-tunnel-taught-me-about-process-supervision/
+blog_post: https://vianhanif.link/posts/pm2bar-native-macos-menu-bar-pm2-monitor/
 status: draft
 ---
 
