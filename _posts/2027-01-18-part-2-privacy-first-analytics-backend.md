@@ -10,8 +10,6 @@ image:
 
 Part 1 — [Why My Jekyll Blog Needs Privacy-First Analytics](/posts/part-1-why-i-need-analytics-for-my-personal-blog/) — set the goal. I wanted to measure readership without surveillance. This post explains how the counting works.
 
-![Architecture diagram: browser beacon POSTs /a/v to a Go service, HMAC-hashed with a daily key and stored as daily per-post counts in SQLite; a public badge reads GET /a/v/{slug}](/assets/img/part-2-privacy-first-analytics-backend.png)
-
 My blog is a static Jekyll site. Jekyll turns Markdown into plain HTML. My site has no server, no database, and no login. That makes it cheap and private. But it leaves nothing on a server to count readers.
 
 A small Go service does the counting. It runs in a container on the VPS I already use. It is published through my existing Cloudflare Tunnel, a proxy that exposes a local service on a public hostname. The service stores its data in SQLite, a single-file database. It exposes three routes. Anonymity depends on one thing: the visitor fingerprint is keyed with a secret I destroy every night.

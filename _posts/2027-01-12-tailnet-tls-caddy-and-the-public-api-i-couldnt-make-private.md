@@ -11,8 +11,6 @@ image:
 
 9router is my self-hosted LLM (large language model) proxy stack. It runs a Next.js dashboard, the API, and an OpenCode agent sandbox. All three are Docker containers on one rented VPS (virtual private server). This post covers TLS (the certificates that make HTTPS trusted) for its private hostnames. I gave them real certificates with Tailscale and Caddy, without opening a public port. One service, the API, had to stay on the public Cloudflare Tunnel. The main lesson: private networking is per-client.
 
-![Architecture diagram: two access doors to one VPS — a tailnet Caddy serving dashboard and OpenCode sandbox on Let's Encrypt certs bound to 100.x.y.z:443, and a Cloudflare Tunnel reaching caddy:80 → 9router-api:20127 for CLI clients that cannot join a tailnet](/assets/img/tailnet-tls-caddy-and-the-public-api-i-couldnt-make-private.png)
-
 **Problem**
 
 Before this change, every 9router service was reachable through one of two doors. One was a public Cloudflare Tunnel. The other was private. The private door was Tailscale's `tailscale serve` on my tailnet (a private mesh network of my own devices). It owned port `:443` on the server. It served a certificate that didn't match my private hostnames, so browsers warned on every visit. Clicking through a warning is easy, until you stop noticing them. I wanted real, trusted certificates for those private hosts, without opening a public inbound port.

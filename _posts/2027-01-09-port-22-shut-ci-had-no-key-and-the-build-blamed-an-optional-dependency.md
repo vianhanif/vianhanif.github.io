@@ -14,8 +14,6 @@ On December 28 (UTC), I tightened the server firewall. Remote login (SSH) now wo
 
 Once I fixed that, the pipeline failed a second time for a different reason. The build needed a code library that the installer had skipped. The installer skipped it because the library was marked "optional." This post explains both failures. They had two separate root causes in one deploy chain. They also left two lessons that still apply after the fixes.
 
-![Deploy pipeline diagram: push to GitHub Actions, join tailnet, build & push, SSH deploy; failure 1 SSH timeout, failure 2 webpack module not found](/assets/img/port-22-shut-ci-had-no-key-and-the-build-blamed-an-optional-dependency.png)
-
 ## Problem one: port 22 stopped answering
 
 Deploy runs `52369304581` and `52369106117` both died at the first SSH step. The error was `dial tcp <DEPLOY_HOST>:22: i/o timeout`. That timeout was the whole diagnosis.

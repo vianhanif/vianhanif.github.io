@@ -15,8 +15,6 @@ The sandbox has to keep up with the client I actually use. One afternoon I rebui
 
 The fixes were small and forgettable. The lessons were not. All three failures shared one mistake: I trusted what looked healthy instead of testing what mattered.
 
-![Diagram: three sandbox failures — a V2 client cannot attach to a V1 server while the browser works, Cloudflare Access passes browsers but stalls API clients, and an 84 MB folder turned out to be one 51 KB rules file with nothing running](/assets/img/rebuilding-my-agent-sandbox.png)
-
 ## Problem 1: the client could not see the server
 
 **Problem.** My desktop app runs OpenCode V2. The sandbox ran OpenCode V1. V1 to V2 is an intentional breaking change to the server API (the interface that clients talk to). So a V2 client cannot attach to a V1 server.
