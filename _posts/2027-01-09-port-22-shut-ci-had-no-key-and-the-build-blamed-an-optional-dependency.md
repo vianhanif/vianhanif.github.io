@@ -1,5 +1,5 @@
 ---
-title: "9router's Deploy Broke Twice: A Tailnet-Only Firewall, Then an Optional Dependency"
+title: "9router's Deploy Broke Twice: A Firewall That Locked Me Out, Then a Package the Installer Skipped"
 date: 2027-01-09
 tags: [infrastructure, technical, postmortem]
 layout: post
@@ -8,13 +8,13 @@ image:
   alt: "Thumbnail card: closed port and a cut cable, with the post title on a dark gradient"
 ---
 
-I run 9router — a self-hosted LLM routing proxy that routes my AI requests — on a rented cloud server (a VPS), with an automated GitHub Actions pipeline that builds and deploys it whenever I push changes. On December 28 I tightened that server's firewall so remote login (SSH) worked only over my private network — a tailnet (Tailscale's private mesh VPN) — instead of the open internet, and immediately broke my own deploy, because GitHub's build machines are not on that network. Then, once I fixed that, the deploy failed a second time for a completely unrelated reason: the build needed a code library the installer had silently skipped because it was labelled "optional." This is a postmortem of both failures — two root causes in one deploy chain, and two lessons that outlived the fixes.
+I run 9router — a self-hosted LLM routing proxy that routes my AI requests — on a rented cloud server (a VPS), with an automated GitHub Actions pipeline that builds and deploys it whenever I push changes. On December 28 (UTC) I tightened that server's firewall so remote login (SSH) worked only over my private network — a tailnet (Tailscale's private mesh VPN) — instead of the open internet, and immediately broke my own deploy, because GitHub's build machines are not on that network. Then, once I fixed that, the deploy failed a second time for a completely unrelated reason: the build needed a code library the installer had silently skipped because it was labelled "optional." This is a postmortem of both failures — two root causes in one deploy chain, and two lessons that outlived the fixes.
 
 ## Problem one: port 22 stopped answering
 
 Deploy runs `52369304581` and `52369106117` both died at the first SSH step: `dial tcp <DEPLOY_HOST>:22: i/o timeout`. That timeout was the whole diagnosis. I had set `ufw` to `22/tcp ALLOW 100.64.0.0/10` with `INPUT DROP` — SSH open only to the tailnet. GitHub-hosted runners are not on my tailnet, so their packets to the public IP were dropped, silently. A refused connection means something answered and said no; a timeout means nothing answered at all. Production stayed on the previous images — nothing user-facing broke — but my pipeline had lost its way in.
 
-**What I did.** [PR #66](https://github.com/vianhanif/9router-deploy/pull/66) adds a `tailscale/github-action@v3` step right after checkout — `authkey: secrets.<TAILNET_AUTH_KEY>`, `tags: tag:ci` — so the runner is on the tailnet before any SSH step, and set the deploy host secret to the tailnet IP (a separate manual step). The public IP stays blocked.
+**What I did.** [PR #66](https://github.com/vianhanif/9router-deploy/pull/66) adds a `tailscale/github-action@v3` step right after checkout — `authkey: secrets.<TAILNET_AUTH_KEY>`, `tags: tag:ci` — so the runner is on the tailnet before any SSH step; I separately set the deploy host secret to the tailnet IP (a manual step outside the PR). The public IP stays blocked.
 
 **Finding.** A firewall rule is also an auth decision. Closing a door is only safe once the caller you still need has a key — and if you didn't provision one, the failure shows up as a hang, not a rejection, because the packet was dropped before anything could say no. That asymmetry is the diagnostic: `timeout` is a drop, `refused` is a decision.
 
@@ -39,7 +39,7 @@ The Dockerfile copies only `package.json` and runs `npm install`. `@aws-sdk/cred
 - "Optional" is an install-time claim, not a build-time guarantee. If code imports it unconditionally, it's a hard dependency wearing an optional name.
 - Verify at the boundary you control. A require-time resolve gate catches load-bearing gaps the installer won't.
 
-The deploy chain is now merged (`d9e4c4d4`, `c5202c5a`). The next honest step is committing a `package-lock.json` to 9router — the durable fix the guard only stands in for.
+The deploy chain is now merged. The next honest step is committing a `package-lock.json` to 9router — the durable fix the guard only stands in for.
 
 ## Sources
 

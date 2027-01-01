@@ -1,6 +1,6 @@
 ---
 layout: page
-title: "9router's Deploy Broke Twice: A Tailnet-Only Firewall, Then an Optional Dependency"
+title: "9router's Deploy Broke Twice: A Firewall That Locked Me Out, Then a Package the Installer Skipped"
 date: 2027-01-09
 linked_posts:
   - /posts/port-22-shut-ci-had-no-key-and-the-build-blamed-an-optional-dependency/
@@ -11,7 +11,7 @@ status: draft
 
 ## Content to Copy
 
-# 9router's Deploy Broke Twice: A Tailnet-Only Firewall, Then an Optional Dependency
+# 9router's Deploy Broke Twice: A Firewall That Locked Me Out, Then a Package the Installer Skipped
 
 I run 9router, a small service I host myself that routes my AI requests, on a rented cloud server. An automated pipeline (GitHub Actions) builds and deploys it whenever I push changes. In December I tightened the server's security so that remote login worked only over my private network — a tailnet, Tailscale's private mesh VPN — instead of the open internet. That immediately broke my own deploy, because the machines GitHub uses to run my pipeline aren't on that private network. Then, once I fixed that, the deploy failed a second time for a completely unrelated reason: the build needed a code library that the installer had silently skipped because it was labelled "optional."
 
