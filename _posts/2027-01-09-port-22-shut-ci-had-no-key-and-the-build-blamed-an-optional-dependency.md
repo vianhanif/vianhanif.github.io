@@ -8,7 +8,7 @@ image:
   alt: "Thumbnail card: closed port and a cut cable, with the post title on a dark gradient"
 ---
 
-I run 9router — a self-hosted LLM proxy that routes my AI requests — on a rented cloud server (a VPS), with an automated GitHub Actions pipeline that builds and deploys it whenever I push changes. On December 28 (UTC) I tightened that server's firewall so remote login (SSH) worked only over my private network — a tailnet (Tailscale's private mesh VPN) — instead of the open internet, and immediately broke my own deploy, because GitHub's build machines are not on that network. Then, once I fixed that, the deploy failed a second time for a completely unrelated reason: the build needed a code library the installer had silently skipped because it was labelled "optional." This is a postmortem of both failures — two root causes in one deploy chain, and two lessons that outlived the fixes.
+I run 9router — a self-hosted LLM proxy that routes my AI requests — on a rented cloud server (a VPS), with an automated GitHub Actions pipeline that builds and deploys it whenever I push changes. On December 28 (UTC) I tightened that server's firewall so remote login (SSH) worked only over my private network — a tailnet (Tailscale's private mesh VPN) — instead of the open internet, and immediately broke my own deploy, because GitHub's build machines are not on that network. Then, once I fixed that, the pipeline failed a second time for a completely unrelated reason: the build needed a code library the installer had silently skipped because it was labelled "optional." This is a postmortem of both failures — two root causes in one deploy chain, and two lessons that outlived the fixes.
 
 ## Problem one: port 22 stopped answering
 
@@ -27,7 +27,7 @@ Module not found: Can't resolve '@aws-sdk/credential-providers'
 > Build failed because of webpack errors
 ```
 
-The Dockerfile copies only `package.json` and runs `npm install`. `@aws-sdk/credential-providers` sits in 9router's `optionalDependencies` — npm treats those as best-effort, so a missing optional package is not an install failure. The package was absent after a successful install (`added 544 packages`), and nothing failed loudly until webpack tried to resolve it. The same failure had appeared once before, an October run where the same commit built fine eleven minutes later — so it was likely a transient registry/resolution flake; no fetch error was logged, and there was no lockfile to make `npm ci` an option.
+The Dockerfile copies only `package.json` and runs `npm install`. `@aws-sdk/credential-providers` sits in 9router's `optionalDependencies` — npm treats those as best-effort, so a missing optional package is not an install failure. The package was absent after a successful install (`added 544 packages`), and nothing failed loudly until webpack tried to resolve it. The same error had appeared twice before in October, with later builds of the same code passing — so it was intermittent, not deterministic; no fetch error was logged, and there was no lockfile to make `npm ci` an option.
 
 **What I did.** [PR #67](https://github.com/vianhanif/9router-deploy/pull/67) pins fetch retries and backoff, then adds a guard that `require.resolve`s a pinned list of load-bearing packages and re-installs them `--no-save` if absent, failing loudly at install time. The build went green.
 
