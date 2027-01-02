@@ -10,18 +10,17 @@ status: draft
 
 # LinkedIn Post (Text-Only, Teaser)
 
-Twenty-one docs in one repo looked like twenty-one different projects. I fixed that with one small design system.
+Our notes repo grew to about 21 HTML docs. Each new doc brought its own palette, fonts, and spacing. Two pages could look like they came from different teams.
 
-The rules: one set of color tokens, two layout modes, and no build step.
+I wrote a small writing design system to stop the drift. Three rules did most of the work:
 
-Three details did most of the work:
-- The palette is frozen. New docs reuse tokens; they do not add colors.
-- Slides and reading docs share the same tokens. One data attribute picks the mode.
-- Every HTML file stays self-contained. The wiki shows raw files, so inline CSS is the only safe path.
+- One token set, frozen palette. New docs reuse tokens; they do not add new colors. Red means the same thing on every page.
+- Two layout modes, one system. Slides and scrolling docs read the same tokens; one data attribute picks the mode.
+- Every HTML file stays self-contained. The wiki serves raw files with no build step, so CSS is inlined.
 
-A short template and a one-page README beat a long style guide.
+A short template and a one-page README beat a long style guide. Legacy slide decks stay as-is; new docs follow the system.
 
-The same context docs feed my review worker's refs stage. Consistent docs make better review input.
+The same context docs feed my review worker's refs stage. Better-formed docs make better review input.
 
 #SoftwareEngineering #Documentation #DesignSystems #Architecture #TechnicalWriting
 
