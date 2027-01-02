@@ -4,7 +4,8 @@ title: "Mounting AWS Secrets Manager Secrets in Kubernetes: Two Wrong IAM Assump
 date: 2027-01-03
 linked_posts:
   - /posts/the-iam-trust-that-pointed-at-the-wrong-service-account/
-status: draft
+canonical_url: https://vianhanif.link/posts/the-iam-trust-that-pointed-at-the-wrong-service-account/
+status: ready
 ---
 
 # Medium Prep
@@ -46,7 +47,7 @@ aws, kubernetes, security, technical, postmortem
 
 ## Notes
 
-- [ ] Post Medium same day as blog — set canonical URL pointing to the blog post
+- [ ] Post Medium same day as blog (D-0) — set canonical URL to https://vianhanif.link/posts/the-iam-trust-that-pointed-at-the-wrong-service-account/
 - [ ] Schedule LinkedIn via Publora workflow (linkedin-publish.yml) for D+1 09:00 JKT
 - [ ] This is original Medium content, not a cross-post
 - [ ] Ensure all links use full HTTPS URLs (Medium strips relative paths)

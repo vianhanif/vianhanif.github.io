@@ -5,7 +5,7 @@ date: 2027-01-03
 linked_posts:
   - /posts/the-iam-trust-that-pointed-at-the-wrong-service-account/
 blog_post: https://vianhanif.link/posts/the-iam-trust-that-pointed-at-the-wrong-service-account/
-status: draft
+status: ready
 ---
 
 # LinkedIn Post (Text-Only, Teaser)
