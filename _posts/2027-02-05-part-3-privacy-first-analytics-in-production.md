@@ -52,18 +52,16 @@ The public count is a small badge. It appears on the post page, the home-page ca
 
 One small detail stays in the code. The page script still puts `referrer` and `ua` fields in the POST body. The service reads only `slug` from the body. The user agent it hashes comes from the request header (`r.UserAgent()`). Referrers are never stored.
 
-## What the early numbers say
+## What the live system shows
 
-Traffic is very small. At the time of writing, counts are early single-digit numbers. For example:
+The service is live. A count request and its response look like this:
 
 ```
-GET /a/v/rebuilding-my-agent-sandbox
-{"unique_visitors":2,"avg_depth":0}
+GET /a/v/<slug>
+{"unique_visitors":<n>,"avg_depth":0}
 ```
 
-So I cannot yet say which posts hold readers. That was one question from the old stub, and with this many visits it stays open. A single-digit sample says nothing about reader taste.
-
-What the numbers do show is narrower, and still useful:
+The site is still new, so traffic figures are not large enough to support audience conclusions yet. That question can wait for more data. What matters at this stage is whether the pipeline behaves as designed:
 
 1. **The counting logic behaves as designed.** A visit writes one digest per day per slug. A repeat load by the same visitor on the same day hashes to the same digest, so it counts once. Tomorrow brings a new key, so the total grows by day. The tests from Part 2 cover the digest, the key file mode, rollover, and cleanup.
 2. **The aggregate answers the real question.** I want "unique visitors per post per day". That is one small table. The public count is the sum of past histograms plus today's pending digests:

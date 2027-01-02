@@ -52,18 +52,16 @@ The public count is a badge on the post page, the home-page cards, the archives 
 
 One small harm check remains in the code. The page script still sends `referrer` and `ua` fields in the POST body. The service reads only `slug` from the body. The user agent it hashes comes from the request header. Referrers are never stored.
 
-**What the early numbers say**
+**What the live system shows**
 
-Traffic is very small. At the time of writing, counts are early single-digit numbers. One post returns:
+The service is live. A count request and its response look like this:
 
 ```
-GET /a/v/rebuilding-my-agent-sandbox
-{"unique_visitors":2,"avg_depth":0}
+GET /a/v/<slug>
+{"unique_visitors":<n>,"avg_depth":0}
 ```
 
-So I cannot yet say which posts hold readers. That was one question from an old stub, and at this size it stays open. Two visits say nothing about reader taste.
-
-What the numbers do show is narrower and still useful.
+The site is still new, so traffic figures are not large enough to support audience conclusions yet. That question can wait for more data. What matters at this stage is whether the pipeline behaves as designed.
 
 First, the counting logic behaves as designed. A visit writes one digest per day per slug. A repeat load by the same visitor on the same day hashes to the same digest, so it counts once. Tomorrow brings a new key, so the total grows by day. The tests cover the digest, the key file mode, rollover, and cleanup.
 
@@ -101,7 +99,7 @@ Retention is undecided for aggregates. Raw digests die every day. Aggregate rows
 
 Scroll depth does not exist. Adding a reading-depth signal later needs its own privacy design, not a small patch.
 
-None of these block the live setup. They are the edges I can see from here. A privacy-first service is judged by what it refuses to keep. On a small blog, the rest of the answers arrive late.
+None of these block the live setup. They are the edges I can see from here. A privacy-first service is judged by what it refuses to keep. Traffic questions can wait for more data.
 
 [→ Full story: https://vianhanif.link/posts/part-3-privacy-first-analytics-in-production/]
 

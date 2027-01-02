@@ -22,9 +22,7 @@ Three details stand out:
 - The visitor key is 32 random bytes, readable only by its owner, and it is erased at midnight Asia/Jakarta. If the key is missing, the service refuses the write instead of guessing.
 - I planned to measure reading depth too. I dropped it. The field is still there in the API and stays at zero.
 
-The numbers are small. Early single-digit counts. So I cannot yet tell you which posts people read to the end. I can only tell you the counting works from page to badge.
-
-That honesty is the useful part. A privacy design gets praised for what it refuses to collect. A small blog gets the rest of its answers late.
+The site is still new, so traffic patterns can wait. What the live system already shows: counting works from page to badge, the daily aggregate answers the real question, and the privacy rules hold under real traffic.
 
 #Privacy #Analytics #Go #SQLite #SelfHosted #WebDevelopment
 
