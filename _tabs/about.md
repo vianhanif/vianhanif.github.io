@@ -14,4 +14,14 @@ If you're looking for polished answers, you won't find them here. If you want to
 
 Code at [GitHub](https://github.com/vianhanif). Writing at [Medium](https://alvian.medium.com). Based in Depok, West Java.
 
+## Latest writing
+
+<!-- BEGIN:writing -->
+
+- [Rebuilding My Agent Sandbox: OpenCode V2, a Cloudflare Access Lockout, and an 84 MB Rulebook](https://vianhanif.link/posts/rebuilding-my-agent-sandbox/) — 2026-12-31
+- [OpenCode V2 Explained: One Server, Portable Sessions, Custom Providers](https://vianhanif.link/posts/what-changed-in-opencode-v2/) — 2026-10-26
+- [OpenCode V2 + 9router: 9 Traps in a Custom Provider Setup](https://vianhanif.link/posts/opencode-v2-provider-traps/) — 2026-10-23
+
+<!-- END:writing -->
+
 📄 [View my CV](/cv/)
