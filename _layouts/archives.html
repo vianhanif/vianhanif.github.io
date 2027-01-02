@@ -29,7 +29,7 @@ layout: page
       <span class="date month small text-muted ms-1" data-ts="{{ ts }}" data-df="{{ df_dayjs_m }}">
         {{ post.date | date: df_strftime_m }}
       </span>
-      <a href="{{ post.url | relative_url }}">{{ post.title }}</a>
+      <a href="{{ post.url | relative_url }}" title="{{ post.title | escape }}"><span class="archives-title">{{ post.title }}</span></a>
       {% include analytics-stats.html slug=post.slug badge_class="ms-1" %}
     </li>
 
