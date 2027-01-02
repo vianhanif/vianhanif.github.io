@@ -1,0 +1,70 @@
+// Archives rows: keep the per-post reader count visible when a title is long.
+//
+// Chirpy styles #archives ul li as a single nowrap ellipsis line
+// (overflow hidden), so a long title pushes the trailing .analytics-count
+// badge past the clip. Make the row a flex line instead:
+//   date | title (ellipsized) | count (right-aligned column)
+// Geometry (date column, title start, timeline dot) matches the theme's
+// inline-flow layout; the pixel offsets below restore those positions after
+// the flex change and the removal of the floated dot/timeline spacers.
+
+#archives {
+  ul li {
+    position: relative;
+    display: flex;
+    align-items: center;
+    overflow: hidden;
+    white-space: nowrap;
+
+    // Timeline segment: was a float; absolute so it is not a flex item.
+    &::before {
+      position: absolute;
+      left: 77px;
+      top: 0;
+      float: none;
+    }
+  }
+
+  .date {
+    flex: 0 0 auto;
+
+    &.day {
+      margin-left: 12px; // theme: 4px timeline float + relative right offset
+    }
+
+    &.month {
+      margin-left: 8px !important; // overrides Bootstrap .ms-1 (0.25rem !important)
+    }
+  }
+
+  a {
+    flex: 1 1 auto;
+    min-width: 0;
+    display: block;
+    margin-left: 44px; // theme: 2.5rem + 8px reserved by the old float dot
+
+    // Timeline node dot: absolute at the theme's visual position instead of
+    // a float at the start of the line box.
+    &::before {
+      position: absolute;
+      left: -21.7px;
+      top: 1.35rem;
+      float: none;
+    }
+  }
+
+  .archives-title {
+    display: block;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+  }
+
+  .analytics-count {
+    flex: 0 0 auto;
+    margin-left: auto;
+    min-width: 4.5ch;
+    padding-left: 0.4rem;
+    text-align: right;
+  }
+}
